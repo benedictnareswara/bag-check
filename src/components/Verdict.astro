@@ -1,6 +1,12 @@
 ---
 import { verdict } from '../lib/data';
-interface Props { p: number }
+interface Props {
+  p: number;
+}
 const v = verdict(Astro.props.p);
 ---
-<span class:list={['verdict', v.key]}><span aria-hidden="true">{v.mark}</span>{v.label}</span>
+
+<span class:list={['verdict', v.key]}>
+  <span aria-hidden="true">{v.mark}</span>
+  {v.label}
+</span>

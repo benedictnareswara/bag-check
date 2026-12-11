@@ -1,0 +1,156 @@
+{
+  "contracts": [
+    {
+      "player": "Jalen Brunson",
+      "first_season": "2025-26",
+      "years": 4,
+      "options": ["none", "none", "none", "PO"],
+      "note": "2024 extension (took a discount)"
+    },
+    {
+      "player": "Austin Reaves",
+      "first_season": "2023-24",
+      "years": 4,
+      "options": ["none", "none", "none", "PO"],
+      "note": "2023 re-sign after breakout"
+    },
+    {
+      "player": "Alperen Sengun",
+      "first_season": "2025-26",
+      "years": 5,
+      "options": ["none", "none", "none", "none", "none"],
+      "note": "rookie-scale extension"
+    },
+    {
+      "player": "Jalen Johnson",
+      "first_season": "2026-27",
+      "years": 5,
+      "options": ["none", "none", "none", "none", "none"],
+      "note": "rookie-scale extension",
+      "salaries_M": [30.0, 30.0, 30.0, 30.0, 30.0]
+    },
+    {
+      "player": "Jayson Tatum",
+      "first_season": "2025-26",
+      "years": 5,
+      "options": ["none", "none", "none", "none", "PO"],
+      "note": "supermax; Achilles tear May 2025",
+      "base_season": "2024-25",
+      "return_season": "2025-26"
+    },
+    {
+      "player": "Shai Gilgeous-Alexander",
+      "first_season": "2027-28",
+      "years": 4,
+      "options": ["none", "none", "none", "PO"],
+      "note": "supermax extension"
+    },
+    {
+      "player": "Jaylen Brown",
+      "first_season": "2024-25",
+      "years": 5,
+      "options": ["none", "none", "none", "none", "none"],
+      "note": "supermax"
+    },
+    {
+      "player": "Anthony Edwards",
+      "first_season": "2024-25",
+      "years": 5,
+      "options": ["none", "none", "none", "none", "none"],
+      "note": "rookie max extension"
+    },
+    {
+      "player": "Tyrese Haliburton",
+      "first_season": "2024-25",
+      "years": 5,
+      "options": ["none", "none", "none", "none", "none"],
+      "note": "rookie max extension; Achilles tear June 2025",
+      "base_season": "2024-25",
+      "return_season": "2026-27"
+    },
+    {
+      "player": "Josh Giddey",
+      "first_season": "2025-26",
+      "years": 4,
+      "options": ["none", "none", "none", "none"],
+      "note": "re-signed 2025"
+    },
+    {
+      "player": "Zach LaVine",
+      "first_season": "2022-23",
+      "years": 5,
+      "options": ["none", "none", "none", "none", "PO"],
+      "note": "2022 max re-sign"
+    },
+    {
+      "player": "Jordan Poole",
+      "first_season": "2023-24",
+      "years": 4,
+      "options": ["none", "none", "none", "none"],
+      "note": "rookie-scale extension"
+    },
+    {
+      "player": "Cade Cunningham",
+      "first_season": "2025-26",
+      "years": 5,
+      "options": ["none", "none", "none", "none", "none"],
+      "note": "rookie max extension"
+    },
+    {
+      "player": "Evan Mobley",
+      "first_season": "2025-26",
+      "years": 5,
+      "options": ["none", "none", "none", "none", "none"],
+      "note": "rookie max extension"
+    },
+    {
+      "player": "Franz Wagner",
+      "first_season": "2025-26",
+      "years": 5,
+      "options": ["none", "none", "none", "none", "none"],
+      "note": "rookie max extension"
+    },
+    {
+      "player": "Scottie Barnes",
+      "first_season": "2025-26",
+      "years": 5,
+      "options": ["none", "none", "none", "none", "none"],
+      "note": "rookie max extension"
+    },
+    {
+      "player": "Paolo Banchero",
+      "first_season": "2026-27",
+      "years": 5,
+      "options": ["none", "none", "none", "none", "none"],
+      "note": "rookie max extension"
+    },
+    {
+      "player": "Jalen Williams",
+      "first_season": "2026-27",
+      "years": 5,
+      "options": ["none", "none", "none", "none", "none"],
+      "note": "rookie-scale extension"
+    },
+    {
+      "player": "Mikal Bridges",
+      "first_season": "2026-27",
+      "years": 4,
+      "options": ["none", "none", "none", "none"],
+      "note": "veteran extension"
+    },
+    {
+      "player": "De'Aaron Fox",
+      "first_season": "2026-27",
+      "years": 4,
+      "options": ["none", "none", "none", "none"],
+      "note": "veteran extension"
+    },
+    {
+      "player": "Luka Doncic",
+      "first_season": "2026-27",
+      "years": 3,
+      "options": ["none", "none", "PO"],
+      "note": "veteran extension"
+    }
+  ]
+}

@@ -10,10 +10,24 @@ const rows = cards.filter((c) => c.team === t);
 const total = rows.reduce((s, c) => s + c.total_M, 0);
 const net = rows.reduce((s, c) => s + c.surplus_p50_M, 0);
 ---
-<Base title={`${teamName(t)} contracts`} description={`${teamName(t)}: ${rows.length} tracked contracts worth ${money(total)}, with the chance each one pays off.`} path={`/teams/${t.toLowerCase()}/`}>
-  <p class="kicker"><span class="team-chip" style={`color:${teamColor(t)}`}>{t}</span></p>
+
+<Base
+  title={`${teamName(t)} contracts`}
+  description={`${teamName(t)}: ${rows.length} tracked contracts worth ${money(total)}, with the chance each one pays off.`}
+  path={`/teams/${t.toLowerCase()}/`}
+>
+  <p class="kicker">
+    <span class="team-chip" style={`--team:${teamColor(t)}`}>
+      {t}
+    </span>
+  </p>
   <h1>{teamName(t)}</h1>
-  <p class="lede num">{rows.length} tracked contract{rows.length === 1 ? '' : 's'} · {money(total)} committed · middle outcome {money(net, true)}</p>
+  <p class="lede num">
+    {rows.length} tracked contract{rows.length === 1 ? '' : 's'} · {money(total)} committed · middle outcome{' '}
+    {money(net, true)}
+  </p>
   <Board rows={rows} filters={false} />
-  <p class="small muted">Only the league's biggest recent deals are tracked so far, so this isn't the team's full payroll.</p>
+  <p class="small muted">
+    Only the league's biggest recent deals are tracked so far, so this isn't the team's full payroll.
+  </p>
 </Base>

@@ -2,31 +2,68 @@
 import Badge from './Badge.astro';
 import Chance from './Chance.astro';
 import { playerUrl, money, verdict, teamUrl, type Card } from '../lib/data';
-interface Props { rows: Card[]; filters?: boolean }
+interface Props {
+  rows: Card[];
+  filters?: boolean;
+}
 const { rows, filters = true } = Astro.props;
 ---
+
 <div class="board" data-board>
-  {filters && <div class="tools">
-    <div class="seg" role="group" aria-label="Filter by verdict">
-      <button type="button" data-f="all" aria-pressed="true">All</button>
-      <button type="button" data-f="yes" aria-pressed="false">▲ Likely</button>
-      <button type="button" data-f="flip" aria-pressed="false">◆ Coin flip</button>
-      <button type="button" data-f="no" aria-pressed="false">▼ Unlikely</button>
+  {filters && (
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Filter by verdict">
+        <button type="button" data-f="all" aria-pressed="true">
+          All
+        </button>
+        <button type="button" data-f="yes" aria-pressed="false">
+          ▲ Likely
+        </button>
+        <button type="button" data-f="flip" aria-pressed="false">
+          ◆ Coin flip
+        </button>
+        <button type="button" data-f="no" aria-pressed="false">
+          ▼ Unlikely
+        </button>
+      </div>
+      <label class="small">
+        <span class="sr">Find a player</span>
+        <input type="search" placeholder="Find a player or team" data-q />
+      </label>
+      <span class="small muted" aria-live="polite" data-count>
+        {rows.length} contracts
+      </span>
     </div>
-    <label class="small"><span class="sr">Find a player</span><input type="search" placeholder="Find a player or team" data-q /></label>
-    <span class="small muted" aria-live="polite" data-count>{rows.length} contracts</span>
-  </div>}
-  <div class="tbl-wrap">
+  )}
+  <div class="tbl-wrap" tabindex="0" role="region" aria-label="Scrollable table">
     <table>
-      <thead><tr><th>Player</th><th class="l">Team</th><th>Deal</th><th>Seasons</th><th class="l">Chance it's worth it</th><th>Middle outcome</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Player</th>
+          <th class="l">Team</th>
+          <th>Deal</th>
+          <th>Seasons</th>
+          <th class="l">Chance it's worth it</th>
+          <th>Middle outcome</th>
+        </tr>
+      </thead>
       <tbody>
         {rows.map((c) => (
           <tr data-v={verdict(c.p_worth_it).key} data-s={`${c.player} ${c.team}`.toLowerCase()}>
-            <td class="player"><a href={playerUrl(c.player)}><Badge name={c.player} team={c.team} />{c.player}</a></td>
-            <td class="l"><a href={teamUrl(c.team)}>{c.team}</a></td>
+            <td class="player">
+              <a href={playerUrl(c.player)}>
+                <Badge name={c.player} team={c.team} />
+                {c.player}
+              </a>
+            </td>
+            <td class="l">
+              <a href={teamUrl(c.team)}>{c.team}</a>
+            </td>
             <td>{money(c.total_M)}</td>
             <td>{c.seasons.replace(' to ', '–')}</td>
-            <td class="l"><Chance p={c.p_worth_it} /></td>
+            <td class="l">
+              <Chance p={c.p_worth_it} />
+            </td>
             <td>{money(c.surplus_p50_M, true)}</td>
           </tr>
         ))}
@@ -35,9 +72,23 @@ const { rows, filters = true } = Astro.props;
   </div>
 </div>
 <style>
-  .tools { display: flex; gap: var(--s3) var(--s4); align-items: center; flex-wrap: wrap; margin-bottom: var(--s4); }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  tr[hidden] { display: none; }
+  .tools {
+    display: flex;
+    gap: var(--s3) var(--s4);
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: var(--s4);
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  tr[hidden] {
+    display: none;
+  }
 </style>
 <script>
   document.querySelectorAll<HTMLElement>('[data-board]').forEach((b) => {
@@ -49,10 +100,22 @@ const { rows, filters = true } = Astro.props;
     const apply = () => {
       const t = (q?.value || '').trim().toLowerCase();
       let n = 0;
-      rows.forEach((r) => { const show = (f === 'all' || r.dataset.v === f) && (!t || (r.dataset.s || '').includes(t)); r.hidden = !show; if (show) n++; });
-      if (count) count.textContent = n === 0 ? 'No contracts match. Clear the search or pick All.' : `${n} contract${n === 1 ? '' : 's'}`;
+      rows.forEach((r) => {
+        const show = (f === 'all' || r.dataset.v === f) && (!t || (r.dataset.s || '').includes(t));
+        r.hidden = !show;
+        if (show) n++;
+      });
+      if (count)
+        count.textContent =
+          n === 0 ? 'No contracts match. Clear the search or pick All.' : `${n} contract${n === 1 ? '' : 's'}`;
     };
-    btns.forEach((x) => x.addEventListener('click', () => { f = x.dataset.f || 'all'; btns.forEach((y) => y.setAttribute('aria-pressed', String(y === x))); apply(); }));
+    btns.forEach((x) =>
+      x.addEventListener('click', () => {
+        f = x.dataset.f || 'all';
+        btns.forEach((y) => y.setAttribute('aria-pressed', String(y === x)));
+        apply();
+      }),
+    );
     q?.addEventListener('input', apply);
   });
 </script>

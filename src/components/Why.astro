@@ -1,7 +1,9 @@
 ---
 // "Why" panel: the stat evidence behind the verdict, in plain sentences, each with a league percentile bar.
 import { forPlayer, stats, years, lastName, money, type Card } from '../lib/data';
-interface Props { card: Card }
+interface Props {
+  card: Card;
+}
 const { card } = Astro.props;
 const rows = forPlayer(stats, card.player);
 const S = rows[rows.length - 1];
@@ -24,12 +26,38 @@ if (S) {
   });
   if (P && S.worth_M != null && P.worth_M != null) {
     const d = S.worth_M - P.worth_M;
-    items.push({ label: 'Trend', text: `His value ${Math.abs(d) < 2 ? 'held steady' : d > 0 ? `rose by ${money(d)}` : `fell by ${money(-d)}`} from ${P.season} to ${S.season}.`, good: d >= -2 });
+    items.push({
+      label: 'Trend',
+      text: `His value ${Math.abs(d) < 2 ? 'held steady' : d > 0 ? `rose by ${money(d)}` : `fell by ${money(-d)}`} from ${P.season} to ${S.season}.`,
+      good: d >= -2,
+    });
   }
-  items.push({ label: 'Age', text: `He is ${card.age}. The forecast follows what happened to the 60 most similar players at the same age.`, good: card.age <= 28 });
-  if (S.ts_pct != null) items.push({ label: 'Scoring efficiency', text: `True shooting ${(100 * (S.ts ?? 0)).toFixed(1)}%, better than ${S.ts_pct}% of regular players.`, pctile: S.ts_pct, good: S.ts_pct >= 50 });
-  if (S.usg_pct != null) items.push({ label: 'Role', text: `Uses ${S.usg}% of his team's plays while on the floor, more than ${S.usg_pct}% of regular players.`, pctile: S.usg_pct, good: S.usg_pct >= 50 });
-  if (S.stocks36_pct != null) items.push({ label: 'Defense (box score only)', text: `${S.stocks36} steals plus blocks per 36 minutes, more than ${S.stocks36_pct}% of regular players. The current model sees defense only through these numbers.`, pctile: S.stocks36_pct, good: S.stocks36_pct >= 50 });
+  items.push({
+    label: 'Age',
+    text: `He is ${card.age}. The forecast follows what happened to the 60 most similar players at the same age.`,
+    good: card.age <= 28,
+  });
+  if (S.ts_pct != null)
+    items.push({
+      label: 'Scoring efficiency',
+      text: `True shooting ${(100 * (S.ts ?? 0)).toFixed(1)}%, better than ${S.ts_pct}% of regular players.`,
+      pctile: S.ts_pct,
+      good: S.ts_pct >= 50,
+    });
+  if (S.usg_pct != null)
+    items.push({
+      label: 'Role',
+      text: `Uses ${S.usg}% of his team's plays while on the floor, more than ${S.usg_pct}% of regular players.`,
+      pctile: S.usg_pct,
+      good: S.usg_pct >= 50,
+    });
+  if (S.stocks36_pct != null)
+    items.push({
+      label: 'Defense (box score only)',
+      text: `${S.stocks36} steals plus blocks per 36 minutes, more than ${S.stocks36_pct}% of regular players. The current model sees defense only through these numbers.`,
+      pctile: S.stocks36_pct,
+      good: S.stocks36_pct >= 50,
+    });
   items.push({
     label: 'Availability',
     text: card.achilles_adjusted
@@ -39,41 +67,147 @@ if (S) {
   });
 }
 ---
+
 <section class="why" aria-labelledby="why-h">
   <h2 id="why-h">Why</h2>
   <ul>
     {items.map((it) => (
       <li>
-        <span class:list={['mark', it.good ? 'up' : 'down']} aria-hidden="true">{it.good ? '▲' : '▼'}</span>
+        <span class:list={['mark', it.good ? 'up' : 'down']} aria-hidden="true">
+          {it.good ? '▲' : '▼'}
+        </span>
         <div>
-          <div class="kicker">{it.label}<span class="sr">{it.good ? ' (helps the deal)' : ' (hurts the deal)'}</span></div>
+          <div class="kicker">
+            {it.label}
+            <span class="sr">{it.good ? ' (helps the deal)' : ' (hurts the deal)'}</span>
+          </div>
           <p>{it.text}</p>
-          {it.pctile != null && <div class="pbar" aria-hidden="true"><i style={`left:${it.pctile}%`}></i><span>0</span><span>50</span><span>100</span></div>}
+          {it.pctile != null && (
+            <div class="pbar" aria-hidden="true">
+              <i style={`left:${it.pctile}%`}></i>
+              <span>0</span>
+              <span>50</span>
+              <span>100</span>
+            </div>
+          )}
         </div>
       </li>
     ))}
   </ul>
-  <div class="tbl-wrap">
+  <div class="tbl-wrap" tabindex="0" role="region" aria-label="Scrollable table">
     <table>
-      <caption class="small muted l">Last {rows.length} seasons. Value is what that production is typically paid on the market.</caption>
-      <thead><tr><th>Season</th><th>Team</th><th>GP</th><th>MPG</th><th>PTS</th><th>REB</th><th>AST</th><th>TS%</th><th>Prod. rank</th><th>Value</th><th>Salary</th></tr></thead>
+      <caption class="small muted l">
+        Last{rows.length}seasons. Value is what that production is typically paid on the market.
+      </caption>
+      <thead>
+        <tr>
+          <th>Season</th>
+          <th>Team</th>
+          <th>GP</th>
+          <th>MPG</th>
+          <th>PTS</th>
+          <th>REB</th>
+          <th>AST</th>
+          <th>TS%</th>
+          <th>Prod. rank</th>
+          <th>Value</th>
+          <th>Salary</th>
+        </tr>
+      </thead>
       <tbody>
-        {rows.map((r) => <tr><td>{r.season}</td><td>{r.team}</td><td>{r.gp}</td><td>{r.mpg}</td><td>{r.ppg}</td><td>{r.rpg}</td><td>{r.apg}</td><td>{r.ts != null ? (100 * r.ts).toFixed(1) : '–'}</td><td>{r.prod_rank}</td><td>{money(r.worth_M)}</td><td>{money(r.salary_M)}</td></tr>)}
+        {rows.map((r) => (
+          <tr>
+            <td>{r.season}</td>
+            <td>{r.team}</td>
+            <td>{r.gp}</td>
+            <td>{r.mpg}</td>
+            <td>{r.ppg}</td>
+            <td>{r.rpg}</td>
+            <td>{r.apg}</td>
+            <td>{r.ts != null ? (100 * r.ts).toFixed(1) : '–'}</td>
+            <td>{r.prod_rank}</td>
+            <td>{money(r.worth_M)}</td>
+            <td>{money(r.salary_M)}</td>
+          </tr>
+        ))}
       </tbody>
     </table>
   </div>
 </section>
 <style>
-  ul { list-style: none; padding: 0; margin: 0 0 var(--s5); display: grid; gap: var(--s4) var(--s6); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-  li { display: grid; grid-template-columns: 20px 1fr; gap: var(--s2); }
-  li p { margin: 4px 0 6px; }
-  .mark { font-size: .9rem; line-height: 1.4; }
-  .mark.up { color: var(--yes); } .mark.down { color: var(--no); }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .pbar { position: relative; height: 6px; background: linear-gradient(90deg, var(--paper-3), var(--paper-3)); max-width: 260px; margin-bottom: 18px; }
-  .pbar i { position: absolute; top: -4px; width: 3px; height: 14px; background: var(--ink); transform: translateX(-1px); }
-  .pbar span { position: absolute; top: 9px; font: .68rem var(--f-num); color: var(--ink-3); transform: translateX(-50%); }
-  .pbar span:nth-of-type(1) { left: 0; transform: none; } .pbar span:nth-of-type(2) { left: 50%; } .pbar span:nth-of-type(3) { right: 0; left: auto; transform: none; }
-  caption { caption-side: top; padding: 8px 0; text-align: left; }
-  h2 { margin-bottom: var(--s4); }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--s5);
+    display: grid;
+    gap: var(--s4) var(--s6);
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+  li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: var(--s2);
+  }
+  li p {
+    margin: 4px 0 6px;
+  }
+  .mark {
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  .mark.up {
+    color: var(--yes);
+  }
+  .mark.down {
+    color: var(--no);
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .pbar {
+    position: relative;
+    height: 6px;
+    background: linear-gradient(90deg, var(--paper-3), var(--paper-3));
+    max-width: 260px;
+    margin-bottom: 18px;
+  }
+  .pbar i {
+    position: absolute;
+    top: -4px;
+    width: 3px;
+    height: 14px;
+    background: var(--ink);
+    transform: translateX(-1px);
+  }
+  .pbar span {
+    position: absolute;
+    top: 9px;
+    font: 0.68rem var(--f-num);
+    color: var(--ink-3);
+    transform: translateX(-50%);
+  }
+  .pbar span:nth-of-type(1) {
+    left: 0;
+    transform: none;
+  }
+  .pbar span:nth-of-type(2) {
+    left: 50%;
+  }
+  .pbar span:nth-of-type(3) {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+  caption {
+    caption-side: top;
+    padding: 8px 0;
+    text-align: left;
+  }
+  h2 {
+    margin-bottom: var(--s4);
+  }
 </style>

@@ -2,37 +2,98 @@
 import Base from '../layouts/Base.astro';
 import { achilles } from '../lib/data';
 ---
-<Base title="How it works" description="How Bag Check values NBA contracts: production share of the cap, a market price curve, similar-player forecasts and an Achilles adjustment." path="/method/">
+
+<Base
+  title="How it works"
+  description="How Bag Check values NBA contracts: production share of the cap, a market price curve, similar-player forecasts and an Achilles adjustment."
+  path="/method/"
+>
   <h1>How it works</h1>
   <div class="prose">
-    <p class="lede">Bag Check asks one question about each contract: will the player produce more value than he's paid?</p>
+    <p class="lede">
+      Bag Check asks one question about each contract: will the player produce more value than he's paid?
+    </p>
     <h2>1. Value of a season</h2>
-    <p>We score each season with Game Score per 36 minutes above a replacement-level player, times minutes played. That production is turned into a share of what the league spends on salaries that year. A market curve then turns it into dollars: what a player with that production is usually paid. Stars are worth at least their share of production, because max-contract rules cap what they can earn.</p>
+    <p>
+      We score each season with Game Score per 36 minutes above a replacement-level player, times minutes played. That
+      production is turned into a share of what the league spends on salaries that year. A market curve then turns it
+      into dollars: what a player with that production is usually paid. Stars are worth at least their share of
+      production, because max-contract rules cap what they can earn.
+    </p>
     <h2>2. Forecast from similar players</h2>
-    <p>For each player we find the 60 most similar past players at the same age (within a year). Similarity uses production, its trend, minutes, efficiency, usage, passing, rebounding, height and pay. Their next seasons give the range of what may happen: the low case (1 in 10), the middle and the high case (1 in 10). Missed seasons count as zero.</p>
+    <p>
+      For each player we find the 60 most similar past players at the same age (within a year). Similarity uses
+      production, its trend, minutes, efficiency, usage, passing, rebounding, height and pay. Their next seasons give
+      the range of what may happen: the low case (1 in 10), the middle and the high case (1 in 10). Missed seasons count
+      as zero.
+    </p>
     <h2>3. Is the deal worth it?</h2>
-    <p>We add up value minus salary over every season of the deal, 20 equally likely times, and count how often it ends above zero. Seasons already played use real results. Player options are assumed to be used when the player is worth less than his salary, and team options are declined when he is worth less.</p>
+    <p>
+      We add up value minus salary over every season of the deal, 20 equally likely times, and count how often it ends
+      above zero. Seasons already played use real results. Player options are assumed to be used when the player is
+      worth less than his salary, and team options are declined when he is worth less.
+    </p>
     <h2>4. Injuries</h2>
-    <p>For players recovering from a torn Achilles, every forecast is scaled by what happened to past players after the same injury:</p>
-    <div class="tbl-wrap">
+    <p>
+      For players recovering from a torn Achilles, every forecast is scaled by what happened to past players after the
+      same injury:
+    </p>
+    <div class="tbl-wrap" tabindex="0" role="region" aria-label="Scrollable table">
       <table>
-        <thead><tr><th>Player</th><th>Season</th><th>Seasons after</th><th>Projected</th><th>Actual</th><th>Ratio</th></tr></thead>
-        <tbody>{achilles.map((a) => <tr><td>{a.player}</td><td>{a.season}</td><td>{a.years_back}</td><td>{a.projected}</td><td>{a.actual}</td><td>{a.ratio}</td></tr>)}</tbody>
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th>Season</th>
+            <th>Seasons after</th>
+            <th>Projected</th>
+            <th>Actual</th>
+            <th>Ratio</th>
+          </tr>
+        </thead>
+        <tbody>
+          {achilles.map((a) => (
+            <tr>
+              <td>{a.player}</td>
+              <td>{a.season}</td>
+              <td>{a.years_back}</td>
+              <td>{a.projected}</td>
+              <td>{a.actual}</td>
+              <td>{a.ratio}</td>
+            </tr>
+          ))}
+        </tbody>
       </table>
     </div>
     <p class="small muted">Projected and actual are % of the salary cap.</p>
     <h2>Known limits</h2>
     <ul>
-      <li>Defense shows up only through box-score stats such as steals, blocks and rebounds, so strong defenders are underrated.</li>
+      <li>
+        Defense shows up only through box-score stats such as steals, blocks and rebounds, so strong defenders are
+        underrated.
+      </li>
       <li>Young players who suddenly jump a level are hard to foresee. The model has been too cautious about them.</li>
-      <li>Forecasts land inside the 8-in-10 range 78% of the time, against an 80% target. See the <a href="../scorecard/">scorecard</a>.</li>
+      <li>
+        Forecasts land inside the 8-in-10 range 78% of the time, against an 80% target. See the{' '}
+        <a href="../scorecard/">scorecard</a>.
+      </li>
     </ul>
     <h2>Data</h2>
-    <p>Box scores: NBA.com stats from 2010-11 to 2025-26, taken from public data dumps on GitHub. Salaries: ESPN for past seasons, HoopsHype for current contracts. No Basketball-Reference data is used.</p>
+    <p>
+      Box scores: NBA.com stats from 2010-11 to 2025-26, taken from public data dumps on GitHub. Salaries: ESPN for past
+      seasons, HoopsHype for current contracts. No Basketball-Reference data is used.
+    </p>
   </div>
 </Base>
 <style>
-  .prose h2 { margin: var(--s6) 0 var(--s3); font-size: 1.7rem; }
-  .prose ul { max-width: 68ch; padding-left: 1.2em; }
-  .prose li { margin-bottom: var(--s2); }
+  .prose h2 {
+    margin: var(--s6) 0 var(--s3);
+    font-size: 1.7rem;
+  }
+  .prose ul {
+    max-width: 68ch;
+    padding-left: 1.2em;
+  }
+  .prose li {
+    margin-bottom: var(--s2);
+  }
 </style>

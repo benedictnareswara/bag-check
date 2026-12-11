@@ -5,7 +5,23 @@ import Verdict from '../../components/Verdict.astro';
 import DotPlot from '../../components/DotPlot.astro';
 import YearsChart from '../../components/YearsChart.astro';
 import Why from '../../components/Why.astro';
-import { cards, years, comps, dots, quotes, forPlayer, slug, money, pct, teamName, teamColor, teamUrl, verdict, lastName, type Card } from '../../lib/data';
+import {
+  cards,
+  years,
+  comps,
+  dots,
+  quotes,
+  forPlayer,
+  slug,
+  money,
+  pct,
+  teamName,
+  teamColor,
+  teamUrl,
+  verdict,
+  lastName,
+  type Card,
+} from '../../lib/data';
 
 export function getStaticPaths() {
   return cards.map((card) => ({ params: { slug: slug(card.player) }, props: { card } }));
@@ -20,15 +36,23 @@ const good = ds.filter((x) => x >= 0).length;
 const ln = lastName(card.player);
 const desc = `${card.player}'s ${money(card.total_M)} deal (${card.seasons}): ${pct(card.p_worth_it)} chance it's worth it. Season-by-season value ranges, the stats behind it and similar past players.`;
 ---
+
 <Base title={`${card.player} contract`} description={desc} path={`/players/${slug(card.player)}/`}>
   <article>
     <header class="head">
       <Badge name={card.player} team={card.team} size="lg" />
       <div class="who">
-        <a class="team-chip" href={teamUrl(card.team)} style={`color:${teamColor(card.team)}`}>{card.team}</a>
-        <span class="muted small"> {teamName(card.team)} · age {card.age}</span>
+        <a class="team-chip" href={teamUrl(card.team)} style={`--team:${teamColor(card.team)}`}>
+          {card.team}
+        </a>
+        <span class="muted small">
+          {' '}
+          {teamName(card.team)} · age {card.age}
+        </span>
         <h1>{card.player}</h1>
-        <p class="deal num">{money(card.total_M)} · {card.seasons}</p>
+        <p class="deal num">
+          {money(card.total_M)} · {card.seasons}
+        </p>
         <p class="muted small">{card.note}</p>
       </div>
       <div class="score">
@@ -39,54 +63,186 @@ const desc = `${card.player}'s ${money(card.total_M)} deal (${card.seasons}): ${
     </header>
 
     <section class="section">
-      <div class="section-head"><h2>{good} of 20 outcomes pay off</h2>
-        <span class="small muted num">Middle outcome {money(card.surplus_p50_M, true)} · range {money(card.surplus_p10_M, true)} to {money(card.surplus_p90_M, true)}</span></div>
+      <div class="section-head">
+        <h2>{good} of 20 outcomes pay off</h2>
+        <span class="small muted num">
+          Middle outcome {money(card.surplus_p50_M, true)} · range {money(card.surplus_p10_M, true)} to{' '}
+          {money(card.surplus_p90_M, true)}
+        </span>
+      </div>
       <DotPlot values={ds} name={card.player} />
-      {card.banked_M !== 0 && <p class="small">Already banked: {ln} has produced {money(card.banked_M, true)} {card.banked_M >= 0 ? 'more than' : 'versus'} his pay in the seasons played so far on this deal.</p>}
+      {card.banked_M !== 0 && (
+        <p class="small">
+          Already banked: {ln} has produced {money(card.banked_M, true)} {card.banked_M >= 0 ? 'more than' : 'versus'}{' '}
+          his pay in the seasons played so far on this deal.
+        </p>
+      )}
     </section>
 
     <section class="section">
-      <div class="section-head"><h2>Season by season</h2><span class="small muted">{card.projected_from ? `Forecast from ${card.projected_from} data` : 'All seasons played'}</span></div>
+      <div class="section-head">
+        <h2>Season by season</h2>
+        <span class="small muted">
+          {card.projected_from ? `Forecast from ${card.projected_from} data` : 'All seasons played'}
+        </span>
+      </div>
       <YearsChart rows={yrs} name={card.player} />
-      <div class="tbl-wrap">
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Scrollable table">
         <table>
-          <thead><tr><th>Season</th><th>Option</th><th>Salary</th><th>Actual value</th><th>Low (1 in 10)</th><th>Middle</th><th>High (1 in 10)</th><th>Chance worth salary</th></tr></thead>
-          <tbody>{yrs.map((y) => <tr><td>{y.season}</td><td>{y.option || '–'}</td><td>{money(y.salary_M)}</td><td>{money(y.actual_M)}</td><td>{money(y.p10_M)}</td><td>{money(y.p50_M)}</td><td>{money(y.p90_M)}</td><td>{y.p_worth_salary != null ? pct(y.p_worth_salary) : '–'}</td></tr>)}</tbody>
+          <thead>
+            <tr>
+              <th>Season</th>
+              <th>Option</th>
+              <th>Salary</th>
+              <th>Actual value</th>
+              <th>Low (1 in 10)</th>
+              <th>Middle</th>
+              <th>High (1 in 10)</th>
+              <th>Chance worth salary</th>
+            </tr>
+          </thead>
+          <tbody>
+            {yrs.map((y) => (
+              <tr>
+                <td>{y.season}</td>
+                <td>{y.option || '–'}</td>
+                <td>{money(y.salary_M)}</td>
+                <td>{money(y.actual_M)}</td>
+                <td>{money(y.p10_M)}</td>
+                <td>{money(y.p50_M)}</td>
+                <td>{money(y.p90_M)}</td>
+                <td>{y.p_worth_salary != null ? pct(y.p_worth_salary) : '–'}</td>
+              </tr>
+            ))}
+          </tbody>
         </table>
       </div>
     </section>
 
-    <div class="section"><Why card={card} /></div>
+    <div class="section">
+      <Why card={card} />
+    </div>
 
-    {cps.length > 0 && <section class="section">
-      <div class="section-head"><h2>Similar past players</h2><span class="small muted">Closest matches at the same age, by production, role, efficiency, size and pay</span></div>
-      <ol class="comps">
-        {cps.map((c) => <li><span class="num sim">{c.similarity}</span><span><strong>{c.comp}</strong><span class="muted small"> {c.comp_season}, age {c.comp_age}</span></span></li>)}
-      </ol>
-      <p class="small muted">Similarity is out of 100.</p>
-    </section>}
+    {cps.length > 0 && (
+      <section class="section">
+        <div class="section-head">
+          <h2>Similar past players</h2>
+          <span class="small muted">
+            Closest matches at the same age, by production, role, efficiency, size and pay
+          </span>
+        </div>
+        <ol class="comps">
+          {cps.map((c) => (
+            <li>
+              <span class="num sim">{c.similarity}</span>
+              <span>
+                <strong>{c.comp}</strong>
+                <span class="muted small">
+                  {' '}
+                  {c.comp_season}, age {c.comp_age}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p class="small muted">Similarity is out of 100.</p>
+      </section>
+    )}
 
-    {qs.length > 0 && <section class="section">
-      <div class="section-head"><h2>Famous last words</h2></div>
-      {qs.map((q) => <blockquote><p>“{q.quote}”</p><footer class="small">{q.speaker}, {q.said}. {q.context} <a href={q.url} rel="noopener">{q.source}</a></footer></blockquote>)}
-    </section>}
+    {qs.length > 0 && (
+      <section class="section">
+        <div class="section-head">
+          <h2>Famous last words</h2>
+        </div>
+        {qs.map((q) => (
+          <blockquote>
+            <p>“{q.quote}”</p>
+            <footer class="small">
+              {q.speaker}, {q.said}. {q.context}{' '}
+              <a href={q.url} rel="noopener">
+                {q.source}
+              </a>
+            </footer>
+          </blockquote>
+        ))}
+      </section>
+    )}
   </article>
 </Base>
 <style>
-  .head { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s5); align-items: center; border-bottom: 3px solid var(--ink); padding-bottom: var(--s5); }
-  .who h1 { margin: 6px 0 4px; }
-  .deal { font-size: 1.15rem; margin: 0; }
-  .who p { margin: 4px 0 0; }
-  .score { text-align: right; }
-  .big { font: 900 clamp(3.4rem, 9vw, 6rem)/1 var(--f-display); }
-  .big.yes { color: var(--yes); } .big.no { color: var(--no); } .big.flip { color: var(--flip); }
-  .comps { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2) var(--s5); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-  .comps li { display: flex; gap: var(--s3); align-items: baseline; border-bottom: 1px solid var(--rule); padding: 6px 0; }
-  .sim { font-weight: 600; color: var(--accent); min-width: 2ch; }
-  blockquote { margin: 0 0 var(--s5); border-left: 4px solid var(--accent); padding-left: var(--s4); }
-  blockquote p { font: 600 1.25rem/1.35 var(--f-body); margin-bottom: 6px; }
+  .head {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--s5);
+    align-items: center;
+    border-bottom: 3px solid var(--ink);
+    padding-bottom: var(--s5);
+  }
+  .who h1 {
+    margin: 6px 0 4px;
+  }
+  .deal {
+    font-size: 1.15rem;
+    margin: 0;
+  }
+  .who p {
+    margin: 4px 0 0;
+  }
+  .score {
+    text-align: right;
+  }
+  .big {
+    font: 900 clamp(3.4rem, 9vw, 6rem)/1 var(--f-display);
+  }
+  .big.yes {
+    color: var(--yes);
+  }
+  .big.no {
+    color: var(--no);
+  }
+  .big.flip {
+    color: var(--flip);
+  }
+  .comps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--s2) var(--s5);
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+  .comps li {
+    display: flex;
+    gap: var(--s3);
+    align-items: baseline;
+    border-bottom: 1px solid var(--rule);
+    padding: 6px 0;
+  }
+  .sim {
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 2ch;
+  }
+  blockquote {
+    margin: 0 0 var(--s5);
+    border-left: 4px solid var(--accent);
+    padding-left: var(--s4);
+  }
+  blockquote p {
+    font: 600 1.25rem/1.35 var(--f-body);
+    margin-bottom: 6px;
+  }
   @media (max-width: 720px) {
-    .head { grid-template-columns: auto 1fr; }
-    .score { grid-column: 1 / -1; text-align: left; display: flex; gap: var(--s4); align-items: baseline; flex-wrap: wrap; }
+    .head {
+      grid-template-columns: auto 1fr;
+    }
+    .score {
+      grid-column: 1 / -1;
+      text-align: left;
+      display: flex;
+      gap: var(--s4);
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
   }
 </style>

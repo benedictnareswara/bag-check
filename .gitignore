@@ -1,3 +1,9 @@
 node_modules/
 dist/
 .astro/
+.lighthouseci/
+test-results/
+playwright-report/
+model/outputs/
+__pycache__/
+*.pyc
