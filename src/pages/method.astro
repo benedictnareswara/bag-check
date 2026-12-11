@@ -156,7 +156,21 @@ const FEATURES: [string, number, string][] = [
         the 2.5th, 7.5th, …, 97.5th percentiles. Code: <a href={`${CODE}/card.py`}>card.py</a>.
       </p>
 
-      <h3>4. How we test it</h3>
+      <h3>4. Version 2 recalibration (December 2026)</h3>
+      <p>
+        Version 1 was too gloomy: 13.5% of real seasons beat its good case, but only 8.8% fell below its bad case, and
+        deals paid off more often than it said. Version 2 adds 1% of the cap per season to every path and widens the
+        matches' changes by 10%: <code>his worth + 1.1 × (match later − match then) + 1</code>. Now 9.8% of seasons land
+        above the range and 9.1% below, close to the 10% and 10% it should be.
+      </p>
+      <p>
+        We also tested ideas that didn't help and left them out: steals plus blocks per 36 as a defense signal, the
+        change in minutes as a breakout signal, 40 or 100 matches instead of 60, and re-scaling the chance with a
+        logistic fit (checked by leaving one season out at a time). A better defense signal needs play-by-play data
+        (RAPM), which we don't have yet. The two settings above were tuned on the same 246 deals they are scored on.
+      </p>
+
+      <h3>5. How we test it</h3>
       <p>
         We replay history: for {bt.deals} past contracts ({bt.contract_years} contract-seasons), we forecast using only
         data available when the deal started, then compare with what happened.
@@ -190,7 +204,7 @@ const FEATURES: [string, number, string][] = [
       </li>
       <li>Young players who suddenly jump a level are hard to foresee. The model has been too cautious about them.</li>
       <li>
-        Forecasts land inside the 8-in-10 range 78% of the time, against an 80% target. See the{' '}
+        Forecasts land inside the 8-in-10 range {pct(bt.inside_band)} of the time, against an 80% target. See the{' '}
         <a href="../scorecard/">scorecard</a>.
       </li>
     </ul>

@@ -67,10 +67,15 @@ def future_values(df, horizon):
 
 
 class CompModel:
-    def __init__(self, df, features=None, horizon=6, k=60, age_window=1, pay_filter=True):
+    def __init__(self, df, features=None, horizon=6, k=60, age_window=1, pay_filter=True, shift=1.0, spread=1.1):
         self.df = df
         self.features = features or DEFAULT_FEATURES
         self.horizon, self.k, self.age_window, self.pay_filter = horizon, k, age_window, pay_filter
+        # v2 recalibration, fit on the backtest of 246 past deals: v1 under-predicted (13.5% of seasons above
+        # the 90th percentile, 8.8% below the 10th). shift adds 1% of cap per season; spread widens the comps'
+        # changes by 10%. Tested and not kept: steals+blocks per 36 and minutes trend as extra features,
+        # k=40 or 100, and a logistic recalibration of the chance (no gain in leave-one-season-out tests).
+        self.shift, self.spread = shift, spread
         self.feat = build_features(df)
         keys, fut = future_values(df, horizon)
         self.feat = keys.merge(self.feat, on=["player_id", "season"], how="left")
@@ -118,7 +123,7 @@ class CompModel:
         t, comps, fut = self.comps(player_id, season, max_comp_season)
         base_t = t.val_w
         delta = fut - comps.val_w.to_numpy()[:, None]
-        paths = np.clip(base_t + delta, 0, None)
+        paths = np.clip(base_t + self.spread * delta + self.shift, 0, None)
         return t, comps, paths  # paths may contain NaN where comp future unobserved
 
 

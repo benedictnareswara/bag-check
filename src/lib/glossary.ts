@@ -28,11 +28,11 @@ export const GLOSSARY = {
   cases: {
     term: 'Bad case and good case',
     short: 'Results so bad (or so good) that only about 1 future in 10 is worse (or better).',
-    long: 'The bad case is the 10th percentile and the good case is the 90th. Together they mark the likely range: about 8 in 10 real results should land between them. In our tests on past contracts, 78% did.',
+    long: 'The bad case is the 10th percentile and the good case is the 90th. Together they mark the likely range: about 8 in 10 real results should land between them. In our tests on past contracts, 81% did.',
   },
   range: {
     term: 'Likely range',
-    short: 'Where about 8 in 10 results should land for a season. On past contracts, 78% did.',
+    short: 'Where about 8 in 10 results should land for a season. On past contracts, 81% did.',
     long: 'The shaded bar on each season shows the range between the bad case and the good case for that season.',
   },
   similar: {

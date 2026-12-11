@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 - 2026-12-12
+
+- Model v2: forecasts recalibrated on the backtest. The 8-in-10 range now holds 81% of real seasons (was 78%), with misses split evenly above (9.8%) and below (9.1%). Brier score 0.138 (was 0.139).
+- Tested and not kept: a steals-plus-blocks defense signal, a minutes-trend breakout signal, other match counts and a logistic recalibration of the chance.
+
 ## 0.4.0 - 2026-12-11
 
 - Risk cards for every current contract with two or more seasons left from 2026-27 (228, up from 21). The home board shows big deals ($20M+ a year, or featured); a new All contracts page lists every one.
