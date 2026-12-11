@@ -8,7 +8,7 @@
         "http://127.0.0.1:4322/bag-check/players/jalen-brunson/",
         "http://127.0.0.1:4322/bag-check/scorecard/"
       ],
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "settings": { "chromeFlags": "--no-sandbox --headless=new", "budgetPath": "budget.json" }
     },
     "assert": {
