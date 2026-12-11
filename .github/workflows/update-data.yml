@@ -29,6 +29,9 @@ jobs:
             model/requirements.txt
             pipeline/requirements.txt
       - run: pip install -r model/requirements.txt -r pipeline/requirements.txt
+      - name: Fetch this season's stats so far (public NBA.com data dumps on GitHub)
+        continue-on-error: true
+        run: python pipeline/fetch_season_dump.py 2026-27 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Rebuild forecasts and player list
         working-directory: model
         run: |
@@ -42,7 +45,7 @@ jobs:
       - name: Commit changes
         id: commit
         run: |
-          git add src/data public/players
+          git add src/data public/players model/data/sources
           if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git -c user.name="bag-check-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "chore(data): weekly data refresh"
           git push

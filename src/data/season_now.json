@@ -1,0 +1,8 @@
+{
+ "season": "2026-27",
+ "source_repo": "vuksannemanja-sketch/nba-quant-engine",
+ "source_url": "https://raw.githubusercontent.com/vuksannemanja-sketch/nba-quant-engine/HEAD/data/players_2026-27_base.csv",
+ "players": 492,
+ "max_games": 25,
+ "fetched": "2026-12-11"
+}

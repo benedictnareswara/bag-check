@@ -53,6 +53,7 @@ export type Player = {
     bpg: number | null;
   };
   seasons: Season[];
+  now: Season | null;
   position: string | null;
   college: string | null;
   country: string | null;
@@ -103,6 +104,10 @@ export function bioFor(p: Omit<Player, 'bio' | 'bioIsCustom'>): string {
     parts.push(
       `In ${last.season} he averaged ${last.ppg} points, ${last.rpg} rebounds and ${last.apg} assists in ${last.gp} games.`,
     );
+  if (p.now && p.now.gp)
+    parts.push(
+      `So far in ${p.now.season}, he's averaging ${p.now.ppg} points, ${p.now.rpg} rebounds and ${p.now.apg} assists in ${p.now.gp} games.`,
+    );
   return parts.join(' ');
 }
 
@@ -121,6 +126,7 @@ export const players: Player[] = playersRaw.map((raw) => {
     };
   const base = {
     ...raw,
+    now: (raw.now as Season | null) ?? null,
     position: o?.position ?? cleanPosition(f.positions),
     college: f.colleges?.[0] ?? null,
     country: f.country ?? null,
