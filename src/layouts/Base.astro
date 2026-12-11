@@ -11,6 +11,8 @@ import bs800 from '@fontsource/big-shoulders-display/files/big-shoulders-display
 import bs900 from '@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2?url';
 import ss400 from '@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2?url';
 import mono400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+import mono600 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2?url';
+import ss700 from '@fontsource/source-sans-3/files/source-sans-3-latin-700-normal.woff2?url';
 import { url } from '../lib/data';
 import Search from '../components/Search.astro';
 
@@ -48,7 +50,7 @@ const here = url(path);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{full}</title>
     <meta name="description" content={description} />
-    {[bs800, bs900, ss400, mono400].map((f) => (
+    {[bs800, bs900, ss400, ss700, mono400, mono600].map((f) => (
       <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />
     ))}
     <link rel="canonical" href={canonical} />
