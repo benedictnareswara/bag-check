@@ -2,7 +2,7 @@
 
 ## 0.4.0 - 2026-12-11
 
-- Risk cards for every current contract with two or more seasons left from 2026-27 (228, up from 21). The board shows big deals first ($20M+ a year, or featured), with a button for all.
+- Risk cards for every current contract with two or more seasons left from 2026-27 (228, up from 21). The home board shows big deals ($20M+ a year, or featured); a new All contracts page lists every one.
 - Plain-language cards: a "short version" box, a how-to-read guide, "?" explanations and a glossary page.
 - Why panel fixed: each reason says "Helps the deal" or "Hurts the deal" in words, names the salary seasons it compares and explains forecast drops. Tested on every card.
 - Readability: chart labels are HTML so they don't shrink on phones; no text under 13px, checked on phone and desktop in light and dark.

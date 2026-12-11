@@ -14,6 +14,7 @@ export function GET({ site }: { site: URL }) {
     'method/',
     'about/',
     'glossary/',
+    'contracts/',
     ...players.map((p) => `players/${p.slug}/`),
     ...Object.keys(TEAMS).map((t) => `teams/${t.toLowerCase()}/`),
   ];

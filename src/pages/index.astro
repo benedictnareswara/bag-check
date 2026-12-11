@@ -4,6 +4,8 @@ import Board from '../components/Board.astro';
 import Badge from '../components/Badge.astro';
 import { cards, bt, playerUrl, url } from '../lib/data';
 import { facts } from '../lib/facts';
+import { isBig } from '../lib/words';
+const big = cards.filter(isBig);
 const likely = cards.filter((c) => c.p_worth_it >= 0.6).length;
 const unlikely = cards.filter((c) => c.p_worth_it < 0.4).length;
 const committed = cards.reduce((s, c) => s + c.total_M, 0);
@@ -78,10 +80,13 @@ const byName = new Map(cards.map((c) => [c.player, c]));
 
   <section class="section">
     <div class="section-head">
-      <h2>The board</h2>
-      <span class="small muted">Sorted by chance the deal is worth it</span>
+      <h2>The board: big deals</h2>
+      <span class="small muted">$20M+ a year, sorted by chance the deal is worth it</span>
     </div>
-    <Board rows={cards} />
+    <Board rows={big} />
+    <p>
+      <a href={url('/contracts/')}>See all {cards.length} contracts</a>, including smaller and rookie-scale deals.
+    </p>
   </section>
 
   <section class="section">

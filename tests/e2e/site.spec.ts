@@ -16,6 +16,7 @@ const pages = [
   'method/',
   'about/',
   'glossary/',
+  'contracts/',
   'players/jaylen-brown/',
 ];
 
