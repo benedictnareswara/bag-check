@@ -1,14 +1,14 @@
 ---
 // A small "?" button that opens a one-line explanation. Uses the HTML popover attribute: works by tap,
 // click and keyboard, needs no script, and Esc closes it.
-import { GLOSSARY } from '../lib/glossary';
+import { GLOSSARY, termId } from '../lib/glossary';
 import { url } from '../lib/data';
 interface Props {
   id: keyof typeof GLOSSARY;
 }
 const { id } = Astro.props;
 const g = GLOSSARY[id];
-const pid = `t-${id}-${Math.random().toString(36).slice(2, 8)}`;
+const pid = termId(id);
 ---
 
 <button type="button" class="term" popovertarget={pid} aria-label={`What is "${g.term}"?`}>
@@ -32,7 +32,7 @@ const pid = `t-${id}-${Math.random().toString(36).slice(2, 8)}`;
     border-radius: 50%;
     background: var(--paper);
     color: var(--ink-2);
-    font: 700 0.75rem/1 var(--f-body);
+    font: 700 0.8125rem/1 var(--f-body);
     cursor: pointer;
     vertical-align: middle;
     text-transform: none;

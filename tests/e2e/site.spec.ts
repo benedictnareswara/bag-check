@@ -15,6 +15,8 @@ const pages = [
   'scorecard/',
   'method/',
   'about/',
+  'glossary/',
+  'players/jaylen-brown/',
 ];
 
 for (const p of pages) {
@@ -42,7 +44,7 @@ test('board filters by verdict and search', async ({ page }) => {
   const unlikely = await rows.count();
   expect(unlikely).toBeGreaterThan(0);
   expect(unlikely).toBeLessThan(total);
-  await page.getByRole('button', { name: 'All' }).click();
+  await page.getByRole('button', { name: 'All', exact: true }).click();
   await page.getByPlaceholder('Find a player or team').fill('brunson');
   await expect(rows).toHaveCount(1);
   await rows.first().getByRole('link').first().click();
@@ -82,3 +84,30 @@ test('players list filters by team', async ({ page }) => {
   expect(await rows.count()).toBeGreaterThan(8);
   for (const t of await rows.locator('td:nth-child(2)').allTextContents()) expect(t).toBe('NYK');
 });
+
+for (const scheme of ['light', 'dark'] as const) {
+  test(`all text is at least 13 px (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    for (const p of ['', 'players/jaylen-brown/', 'players/jalen-brunson/', 'scorecard/', 'method/', 'glossary/']) {
+      await page.goto(p);
+      await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+      const small = await page.evaluate(() => {
+        const out: string[] = [];
+        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          const el = n.parentElement;
+          if (!el || !n.textContent?.trim() || el.closest('.sr, [hidden], [popover], title, script, style')) continue;
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
+          let px = parseFloat(getComputedStyle(el).fontSize);
+          const svg = el.closest('svg');
+          const m = svg && el instanceof SVGGraphicsElement ? el.getScreenCTM() : null;
+          if (m) px *= Math.hypot(m.a, m.b);
+          if (px < 12.9) out.push(`${px.toFixed(1)}px "${n.textContent.trim().slice(0, 30)}"`);
+        }
+        return out.slice(0, 8);
+      });
+      expect(small, p || 'home').toEqual([]);
+    }
+  });
+}

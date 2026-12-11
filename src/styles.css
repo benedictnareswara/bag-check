@@ -118,7 +118,7 @@ table {
   font-size: 0.86rem;
 }
 .kicker {
-  font: 700 0.78rem/1 var(--f-body);
+  font: 700 0.8125rem/1 var(--f-body);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -246,7 +246,7 @@ main {
   font-size: 2.2rem;
 }
 .team-chip {
-  font: 600 0.78rem/1 var(--f-num);
+  font: 600 0.8125rem/1 var(--f-num);
   padding: 3px 6px;
   color: var(--ink);
   border: 1px solid var(--rule);
@@ -292,7 +292,7 @@ td {
   white-space: nowrap;
 }
 th {
-  font: 700 0.72rem/1.2 var(--f-body);
+  font: 700 0.8125rem/1.2 var(--f-body);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -349,7 +349,7 @@ td.player .badge {
   overflow: hidden;
 }
 .seg button {
-  font: 700 0.8rem/1 var(--f-body);
+  font: 700 0.8125rem/1 var(--f-body);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   background: none;

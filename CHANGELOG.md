@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 - 2026-12-11
+
+- Risk cards for every current contract with two or more seasons left from 2026-27 (228, up from 21). The board shows big deals first ($20M+ a year, or featured), with a button for all.
+- Plain-language cards: a "short version" box, a how-to-read guide, "?" explanations and a glossary page.
+- Why panel fixed: each reason says "Helps the deal" or "Hurts the deal" in words, names the salary seasons it compares and explains forecast drops. Tested on every card.
+- Readability: chart labels are HTML so they don't shrink on phones; no text under 13px, checked on phone and desktop in light and dark.
+- "Show the math" on each card, and a "For stats nerds" section on How it works.
+
 ## 0.3.0 - 2026-12-11
 
 - Admin view at /admin (Sveltia CMS): edit player bios and photos, Famous last words quotes, tracked contracts and the About page. Every edit is a commit; CI validates it before it deploys.

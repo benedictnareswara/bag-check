@@ -2,16 +2,26 @@
 import Badge from './Badge.astro';
 import Chance from './Chance.astro';
 import { playerUrl, money, verdict, teamUrl, type Card } from '../lib/data';
+import { isBig } from '../lib/words';
 interface Props {
   rows: Card[];
   filters?: boolean;
 }
 const { rows, filters = true } = Astro.props;
+const big = rows.filter(isBig).length;
 ---
 
 <div class="board" data-board>
   {filters && (
     <div class="tools">
+      <div class="seg" role="group" aria-label="Which contracts">
+        <button type="button" data-size="big" aria-pressed="true">
+          Big deals ({big})
+        </button>
+        <button type="button" data-size="all" aria-pressed="false">
+          All {rows.length}
+        </button>
+      </div>
       <div class="seg" role="group" aria-label="Filter by verdict">
         <button type="button" data-f="all" aria-pressed="true">
           All
@@ -31,7 +41,7 @@ const { rows, filters = true } = Astro.props;
         <input type="search" placeholder="Find a player or team" data-q />
       </label>
       <span class="small muted" aria-live="polite" data-count>
-        {rows.length} contracts
+        {filters ? big : rows.length} contracts
       </span>
     </div>
   )}
@@ -49,7 +59,12 @@ const { rows, filters = true } = Astro.props;
       </thead>
       <tbody>
         {rows.map((c) => (
-          <tr data-v={verdict(c.p_worth_it).key} data-s={`${c.player} ${c.team}`.toLowerCase()}>
+          <tr
+            data-v={verdict(c.p_worth_it).key}
+            data-big={String(isBig(c))}
+            hidden={filters && !isBig(c)}
+            data-s={`${c.player} ${c.team}`.toLowerCase()}
+          >
             <td class="player">
               <a href={playerUrl(c.player)}>
                 <Badge name={c.player} team={c.team} />
@@ -94,6 +109,8 @@ const { rows, filters = true } = Astro.props;
   document.querySelectorAll<HTMLElement>('[data-board]').forEach((b) => {
     const rows = [...b.querySelectorAll<HTMLTableRowElement>('tbody tr')];
     const btns = [...b.querySelectorAll<HTMLButtonElement>('[data-f]')];
+    const sizes = [...b.querySelectorAll<HTMLButtonElement>('[data-size]')];
+    let size = sizes.length ? 'big' : 'all';
     const q = b.querySelector<HTMLInputElement>('[data-q]');
     const count = b.querySelector('[data-count]');
     let f = 'all';
@@ -101,7 +118,10 @@ const { rows, filters = true } = Astro.props;
       const t = (q?.value || '').trim().toLowerCase();
       let n = 0;
       rows.forEach((r) => {
-        const show = (f === 'all' || r.dataset.v === f) && (!t || (r.dataset.s || '').includes(t));
+        const show =
+          (f === 'all' || r.dataset.v === f) &&
+          (size === 'all' || !!t || r.dataset.big === 'true') &&
+          (!t || (r.dataset.s || '').includes(t));
         r.hidden = !show;
         if (show) n++;
       });
@@ -113,6 +133,13 @@ const { rows, filters = true } = Astro.props;
       x.addEventListener('click', () => {
         f = x.dataset.f || 'all';
         btns.forEach((y) => y.setAttribute('aria-pressed', String(y === x)));
+        apply();
+      }),
+    );
+    sizes.forEach((x) =>
+      x.addEventListener('click', () => {
+        size = x.dataset.size || 'all';
+        sizes.forEach((y) => y.setAttribute('aria-pressed', String(y === x)));
         apply();
       }),
     );

@@ -24,8 +24,9 @@ const byName = new Map(cards.map((c) => [c.player, c]));
       the bag?
     </h1>
     <p class="lede">
-      For {cards.length} of the league's biggest deals, Bag Check shows what each season is likely to be worth and the
-      chance the whole contract pays off. It works this out from what happened to similar players at the same age.
+      For {cards.length} NBA contracts with two or more seasons left, Bag Check shows what each season is likely to be
+      worth and the chance the whole deal pays off. It works this out from what happened to similar players at the same
+      age.
     </p>
     <dl class="kpis num">
       <div>
@@ -51,6 +52,28 @@ const byName = new Map(cards.map((c) => [c.player, c]));
         </dd>
       </div>
     </dl>
+  </section>
+
+  <section class="section explain" aria-labelledby="how30">
+    <h2 id="how30">How to read it in 30 seconds</h2>
+    <ol>
+      <li>
+        <strong>We play out 20 possible futures</strong> for each player, based on what happened to the players most
+        like him at the same age.
+      </li>
+      <li>
+        <strong>In each future, we compare what he's worth with what he's paid.</strong> "Worth" is what teams usually
+        pay for that much production.
+      </li>
+      <li>
+        <strong>The verdict counts the good futures.</strong> 12 or more of 20: ▲ likely worth it. 8 to 11: ◆ coin flip.
+        Under 8: ▼ unlikely to pay off.
+      </li>
+    </ol>
+    <p class="small">
+      New words are explained in the <a href={url('/glossary/')}>glossary</a>. The full math is on
+      <a href={url('/method/')}>How it works</a>.
+    </p>
   </section>
 
   <section class="section">
@@ -108,7 +131,7 @@ const byName = new Map(cards.map((c) => [c.player, c]));
     padding-left: var(--s3);
   }
   .kpis dt {
-    font: 700 0.72rem/1.2 var(--f-body);
+    font: 700 0.8125rem/1.2 var(--f-body);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ink-3);
@@ -135,6 +158,13 @@ const byName = new Map(cards.map((c) => [c.player, c]));
   .who :global(.badge) {
     width: 28px;
     height: 28px;
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
+  }
+  .explain ol {
+    display: grid;
+    gap: var(--s3) var(--s5);
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    padding-left: 1.4rem;
+    margin: var(--s3) 0;
   }
 </style>

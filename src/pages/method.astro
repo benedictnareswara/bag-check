@@ -1,6 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
-import { achilles } from '../lib/data';
+import { achilles, bt, pct } from '../lib/data';
+const CODE = 'https://github.com/benedictnareswara/bag-check/blob/main/model/riskcard';
+const FEATURES: [string, number, string][] = [
+  ['Recent worth (3 seasons, weighted 5:3:2)', 3, 'val_w'],
+  ['Last season worth', 1.5, 'val_0'],
+  ['Pay next season, % of cap', 1.5, 'next_pay'],
+  ['Change in worth from the season before', 1, 'val_trend'],
+  ['Recent minutes', 1, 'min_w'],
+  ['Production per 36 minutes', 1, 'rate_w'],
+  ['Usage rate', 0.5, 'usg'],
+  ['True shooting', 0.5, 'ts'],
+  ['Assist rate', 0.5, 'ast_pct'],
+  ['Rebound rate', 0.5, 'reb_pct'],
+  ['Height', 0.5, 'height'],
+];
 ---
 
 <Base
@@ -65,6 +79,109 @@ import { achilles } from '../lib/data';
       </table>
     </div>
     <p class="small muted">Projected and actual are % of the salary cap.</p>
+    <details class="nerd" id="nerds">
+      <summary>
+        <span class="h2">For stats nerds: the full model</span>
+        <span class="small muted">Formulas, features, weights and test scores</span>
+      </summary>
+
+      <h3>What kind of model is it?</h3>
+      <p>
+        It's a nearest-neighbour model (k-NN), in the style of FiveThirtyEight's old CARMELO forecasts. There is no
+        neural network and no black box: every forecast comes from real past players you can name. It's written in
+        Python with numpy and pandas.
+      </p>
+
+      <h3>1. Worth of a season</h3>
+      <p>
+        Production is Game Score (John Hollinger's box-score formula) per 36 minutes. Replacement level is the
+        minutes-weighted rate of players outside the top 300 in minutes. Value over replacement is{' '}
+        <code>(rate − replacement) × minutes ÷ 36</code>, floored at zero.
+      </p>
+      <p>
+        That value is shared out of a league-wide pool: <code>30 teams × 108% of cap − 450 roster spots × 1.5%</code>,
+        plus the 1.5% minimum for anyone with real minutes. The result is "worth as % of the salary cap".
+      </p>
+      <p>
+        A <strong>market curve</strong> then turns that into dollars. For every season, we sort players by worth and by
+        salary and pair them up by rank (quantile matching), then smooth the pairs into a curve that never goes down.
+        Stars get at least their raw share, because the max contract caps what they can be paid. Code:
+        <a href={`${CODE}/value.py`}>value.py</a>.
+      </p>
+
+      <h3>2. Finding similar players</h3>
+      <p>
+        Every player-season is described by these features, turned into z-scores. Distance is the weighted Euclidean
+        distance, plus 0.25 if the age isn't exactly the same. Only players within one year of age are allowed, and if a
+        player is paid at least 5% of the cap, matches must have been paid at least half as much (the market knows
+        things the box score doesn't, like defense and health).
+      </p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Model features and weights, scrolls sideways">
+        <table>
+          <thead>
+            <tr>
+              <th class="l">Feature</th>
+              <th>Weight</th>
+              <th class="l">Code name</th>
+            </tr>
+          </thead>
+          <tbody>
+            {FEATURES.map(([f, w, c]) => (
+              <tr>
+                <td class="l">{f}</td>
+                <td>{w}</td>
+                <td class="l">
+                  <code>{c}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The closest 60 are kept. Each gets a weight from a Gaussian kernel: <code>exp(−(d ÷ median d)² ÷ 2)</code>. The
+        match score shown on cards is <code>100 × exp(−d)</code>. Code: <a href={`${CODE}/comps.py`}>comps.py</a>.
+      </p>
+
+      <h3>3. Turning matches into futures</h3>
+      <p>
+        Each match gives a path: <code>his recent worth + (match's worth later − match's worth then)</code>, floored at
+        zero. A season the match missed counts as zero. Paths go through the market curve to get dollars per season. The
+        season-by-season range is the weighted 10th, 50th and 90th percentile of the 60 paths.
+      </p>
+      <p>
+        For the whole deal, each path's <code>worth − salary</code> is summed over the contract, with seasons already
+        played using real results. Options: a player opts out when he's worth more than his salary, and a team declines
+        when he's worth less. The chance it's worth it is the weighted share of paths at or above zero. The 20 dots are
+        the 2.5th, 7.5th, …, 97.5th percentiles. Code: <a href={`${CODE}/card.py`}>card.py</a>.
+      </p>
+
+      <h3>4. How we test it</h3>
+      <p>
+        We replay history: for {bt.deals} past contracts ({bt.contract_years} contract-seasons), we forecast using only
+        data available when the deal started, then compare with what happened.
+      </p>
+      <ul>
+        <li>
+          Real results landed inside the 8-in-10 range {pct(bt.inside_band)} of the time (target 80%).{' '}
+          {pct(bt.below_p10)}
+          fell below and {pct(bt.above_p90)} above.
+        </li>
+        <li>
+          Brier score for "worth it?" is {bt.brier_model} (lower is better), against {bt.brier_base_rate} for always
+          guessing the base rate and {bt.brier_persistence} for "last season repeats". That's a skill score of
+          {bt.brier_skill}.
+        </li>
+        <li>
+          Typical miss per season: ${bt.mae_model}M a year, against ${bt.mae_persistence}M for "last season repeats".
+        </li>
+      </ul>
+      <p>
+        Every number is on the <a href="../scorecard/">scorecard</a>, and the tests run on every change in
+        <a href="https://github.com/benedictnareswara/bag-check/actions">GitHub Actions</a>.
+      </p>
+    </details>
+
     <h2>Known limits</h2>
     <ul>
       <li>
@@ -92,6 +209,25 @@ import { achilles } from '../lib/data';
   .prose ul {
     max-width: 68ch;
     padding-left: 1.2em;
+  }
+  .nerd {
+    border-top: 3px solid var(--ink);
+    margin-top: var(--s6);
+    padding-top: var(--s3);
+  }
+  .nerd summary {
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px var(--s3);
+    align-items: baseline;
+  }
+  .nerd .h2 {
+    font: 800 1.7rem/1.1 var(--f-display);
+    text-transform: uppercase;
+  }
+  .nerd h3 {
+    margin: var(--s5) 0 var(--s2);
   }
   .prose li {
     margin-bottom: var(--s2);

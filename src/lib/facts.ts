@@ -1,4 +1,8 @@
-import { cards, comps, btDeals, fa2027 } from './data';
+import { cards as allCards, comps, btDeals, fa2027 } from './data';
+import { isBig } from './words';
+
+// Fun facts only use big deals, so a small rookie-scale contract never tops a list.
+const cards = allCards.filter(isBig);
 
 export type Fact = { id: string; kicker: string; headline: string; player?: string; detail: string };
 const top = <T>(arr: T[], f: (x: T) => number) => [...arr].sort((a, b) => f(b) - f(a))[0];

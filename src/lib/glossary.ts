@@ -48,3 +48,7 @@ export const GLOSSARY = {
 } as const;
 
 export type TermId = keyof typeof GLOSSARY;
+
+let termCount = 0;
+/** Unique, build-stable id for a popover. */
+export const termId = (id: string) => `t-${id}-${++termCount}`;

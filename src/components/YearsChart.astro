@@ -16,10 +16,10 @@ interface Props {
 const { rows, name } = Astro.props;
 const W = 640,
   H = 260,
-  padL = 52,
-  padR = 12,
+  padL = 4,
+  padR = 4,
   padT = 12,
-  padB = 36;
+  padB = 4;
 const vals = rows.flatMap((r) => [r.salary_M, r.actual_M, r.p10_M, r.p90_M]).filter((v): v is number => v != null);
 const hi = Math.max(...vals) * 1.08,
   lo = 0;
@@ -32,89 +32,79 @@ for (let g = 0; g <= hi; g += gstep) grid.push(g);
 ---
 
 <figure class="yrs">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${name}: value by season against salary.`}>
-    {grid.map((g) => (
-      <g>
-        <line x1={padL} x2={W - padR} y1={y(g)} y2={y(g)} stroke="var(--rule)" stroke-width="1" />
-        <text x={padL - 8} y={y(g) + 4} text-anchor="end" font-size="12" font-family="var(--f-num)" fill="var(--ink-3)">
-          ${g}M
-        </text>
-      </g>
-    ))}
-    {rows.map((r, i) => (
-      <g>
-        {r.p10_M != null && r.p90_M != null && (
-          <>
-            <rect
-              x={cx(i) - 14}
-              y={y(r.p90_M)}
-              width="28"
-              height={Math.max(1, y(r.p10_M) - y(r.p90_M))}
-              fill="var(--band)"
-            />
-            <line x1={cx(i)} x2={cx(i)} y1={y(r.p90_M)} y2={y(r.p10_M)} stroke="var(--accent)" stroke-width="2" />
-            <line
-              x1={cx(i) - 6}
-              x2={cx(i) + 6}
-              y1={y(r.p90_M)}
-              y2={y(r.p90_M)}
-              stroke="var(--accent)"
-              stroke-width="2"
-            />
-            <line
-              x1={cx(i) - 6}
-              x2={cx(i) + 6}
-              y1={y(r.p10_M)}
-              y2={y(r.p10_M)}
-              stroke="var(--accent)"
-              stroke-width="2"
-            />
-          </>
-        )}
-        {r.p50_M != null && (
-          <circle cx={cx(i)} cy={y(r.p50_M)} r="5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.5">
-            <title>{`Middle forecast ${r.season}: $${r.p50_M}M`}</title>
-          </circle>
-        )}
-        {r.actual_M != null && (
-          <circle cx={cx(i)} cy={y(r.actual_M)} r="6" fill="var(--ink)">
-            <title>{`Actual ${r.season}: $${r.actual_M}M`}</title>
-          </circle>
-        )}
-        <line
-          x1={cx(i) - step * 0.38}
-          x2={cx(i) + step * 0.38}
-          y1={y(r.salary_M)}
-          y2={y(r.salary_M)}
-          stroke="var(--ink)"
-          stroke-width="3"
-          stroke-dasharray="6 3"
-        />
-        <text
-          x={cx(i)}
-          y={H - padB + 18}
-          text-anchor="middle"
-          font-size="12"
-          font-family="var(--f-num)"
-          fill="var(--ink-2)"
-        >
-          {r.season}
-        </text>
-        {r.option && (
-          <text
-            x={cx(i)}
-            y={H - padB + 32}
-            text-anchor="middle"
-            font-size="10"
-            font-family="var(--f-body)"
-            fill="var(--ink-3)"
-          >
-            {r.option} option
-          </text>
-        )}
-      </g>
-    ))}
-  </svg>
+  <div class="plot">
+    <div class="yaxis num" aria-hidden="true">
+      {grid.map((g) => (
+        <span style={`top:${((y(g) / H) * 100).toFixed(2)}%`}>${g}M</span>
+      ))}
+    </div>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${name}: value by season against salary.`}>
+      {grid.map((g) => (
+        <g>
+          <line x1={padL} x2={W - padR} y1={y(g)} y2={y(g)} stroke="var(--rule)" stroke-width="1" />
+        </g>
+      ))}
+      {rows.map((r, i) => (
+        <g>
+          {r.p10_M != null && r.p90_M != null && (
+            <>
+              <rect
+                x={cx(i) - 14}
+                y={y(r.p90_M)}
+                width="28"
+                height={Math.max(1, y(r.p10_M) - y(r.p90_M))}
+                fill="var(--band)"
+              />
+              <line x1={cx(i)} x2={cx(i)} y1={y(r.p90_M)} y2={y(r.p10_M)} stroke="var(--accent)" stroke-width="2" />
+              <line
+                x1={cx(i) - 6}
+                x2={cx(i) + 6}
+                y1={y(r.p90_M)}
+                y2={y(r.p90_M)}
+                stroke="var(--accent)"
+                stroke-width="2"
+              />
+              <line
+                x1={cx(i) - 6}
+                x2={cx(i) + 6}
+                y1={y(r.p10_M)}
+                y2={y(r.p10_M)}
+                stroke="var(--accent)"
+                stroke-width="2"
+              />
+            </>
+          )}
+          {r.p50_M != null && (
+            <circle cx={cx(i)} cy={y(r.p50_M)} r="5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.5">
+              <title>{`Most likely ${r.season}: $${r.p50_M}M`}</title>
+            </circle>
+          )}
+          {r.actual_M != null && (
+            <circle cx={cx(i)} cy={y(r.actual_M)} r="6" fill="var(--ink)">
+              <title>{`What he was worth ${r.season}: $${r.actual_M}M`}</title>
+            </circle>
+          )}
+          <line
+            x1={cx(i) - step * 0.38}
+            x2={cx(i) + step * 0.38}
+            y1={y(r.salary_M)}
+            y2={y(r.salary_M)}
+            stroke="var(--ink)"
+            stroke-width="3"
+            stroke-dasharray="6 3"
+          />
+        </g>
+      ))}
+    </svg>
+    <div class="xaxis" aria-hidden="true">
+      {rows.map((r) => (
+        <span>
+          <span class="num">{r.season}</span>
+          {r.option && <span class="opt">{r.option} option</span>}
+        </span>
+      ))}
+    </div>
+  </div>
   <figcaption class="legend small">
     <span>
       <svg width="22" height="10" aria-hidden="true">
@@ -126,20 +116,20 @@ for (let g = 0; g <= hi; g += gstep) grid.push(g);
       <svg width="12" height="12" aria-hidden="true">
         <circle cx="6" cy="6" r="5" fill="var(--ink)" />
       </svg>
-      Value produced
+      What he was worth
     </span>
     <span>
       <svg width="12" height="12" aria-hidden="true">
         <circle cx="6" cy="6" r="4" fill="none" stroke="var(--accent)" stroke-width="2.5" />
       </svg>
-      Middle forecast
+      Most likely
     </span>
     <span>
       <svg width="14" height="14" aria-hidden="true">
         <rect x="2" y="0" width="10" height="14" fill="var(--band)" />
         <line x1="7" x2="7" y1="0" y2="14" stroke="var(--accent)" stroke-width="2" />
       </svg>
-      8 in 10 range
+      Likely range (8 in 10)
     </span>
   </figcaption>
 </figure>
@@ -147,7 +137,40 @@ for (let g = 0; g <= hi; g += gstep) grid.push(g);
   .yrs {
     margin: 0;
   }
-  svg {
+  .plot {
+    display: grid;
+    grid-template-columns: 3.4rem 1fr;
+  }
+  .yaxis {
+    position: relative;
+    font-size: 0.8125rem;
+    color: var(--ink-3);
+  }
+  .yaxis span {
+    position: absolute;
+    right: 8px;
+    transform: translateY(-50%);
+    white-space: nowrap;
+  }
+  .xaxis {
+    grid-column: 2;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    padding: 4px 4px 0;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+    text-align: center;
+  }
+  .xaxis > span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .opt {
+    color: var(--ink-3);
+  }
+  .plot svg {
     width: 100%;
     height: auto;
     display: block;

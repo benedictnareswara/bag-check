@@ -4,7 +4,7 @@ import { bt, btCoverage, btCalibration, btDeals, money, pct } from '../lib/data'
 // Calibration chart: predicted chance vs share that actually paid off, dot size by number of deals.
 const W = 420,
   H = 420,
-  p = 48;
+  p = 64;
 const sx = (v: number) => p + v * (W - 2 * p);
 const sy = (v: number) => H - p - v * (H - 2 * p);
 const maxN = Math.max(...btCalibration.map((r) => r.deals));
@@ -56,9 +56,9 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
             <line x1={sx(0)} x2={sx(1)} y1={sy(t)} y2={sy(t)} stroke="var(--rule)" />
             <text
               x={sx(t)}
-              y={H - p + 18}
+              y={H - p + 24}
               text-anchor="middle"
-              font-size="12"
+              font-size="19"
               font-family="var(--f-num)"
               fill="var(--ink-3)"
             >
@@ -68,7 +68,7 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
               x={p - 8}
               y={sy(t) + 4}
               text-anchor="end"
-              font-size="12"
+              font-size="19"
               font-family="var(--f-num)"
               fill="var(--ink-3)"
             >
@@ -77,7 +77,7 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
           </g>
         ))}
         <line x1={sx(0)} y1={sy(0)} x2={sx(1)} y2={sy(1)} stroke="var(--ink-3)" stroke-dasharray="4 4" />
-        <text x={sx(0.62)} y={sy(0.55)} font-size="12" fill="var(--ink-3)" font-family="var(--f-body)">
+        <text x={sx(0.62)} y={sy(0.55)} font-size="19" fill="var(--ink-3)" font-family="var(--f-body)">
           perfect
         </text>
         {btCalibration.map((r) => (
@@ -92,13 +92,13 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
             <title>{`Predicted ${pct(r.predicted)}, actual ${pct(r.actual)}, ${r.deals} deals`}</title>
           </circle>
         ))}
-        <text x={W / 2} y={H - 8} text-anchor="middle" font-size="12" fill="var(--ink-2)" font-family="var(--f-body)">
+        <text x={W / 2} y={H - 8} text-anchor="middle" font-size="19" fill="var(--ink-2)" font-family="var(--f-body)">
           Predicted chance
         </text>
         <text
-          transform={`translate(12 ${H / 2}) rotate(-90)`}
+          transform={`translate(18 ${H / 2}) rotate(-90)`}
           text-anchor="middle"
-          font-size="12"
+          font-size="19"
           fill="var(--ink-2)"
           font-family="var(--f-body)"
         >
@@ -187,7 +187,7 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
     padding-left: var(--s3);
   }
   .kpis dt {
-    font: 700 0.72rem/1.2 var(--f-body);
+    font: 700 0.8125rem/1.2 var(--f-body);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ink-3);
@@ -203,11 +203,11 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
   .two {
     display: grid;
     gap: var(--s6);
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   }
   svg {
     width: 100%;
-    max-width: 460px;
+    max-width: 420px;
     height: auto;
     display: block;
   }

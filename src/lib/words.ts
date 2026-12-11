@@ -39,3 +39,6 @@ export function cases(c: Card) {
     good: `Good case (1 in 10): ${word(c.surplus_p90_M)}.`,
   };
 }
+
+/** Featured deals, and any deal paying 20M dollars or more a year. */
+export const isBig = (c: Card) => !!c.featured || perYear(c) >= 20;
