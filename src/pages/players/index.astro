@@ -1,0 +1,154 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url, teamColor, initials, TEAMS } from '../../lib/data';
+import { players, feet } from '../../lib/players';
+const rows = [...players].sort((a, b) => a.name.split(' ').slice(-1)[0].localeCompare(b.name.split(' ').slice(-1)[0]));
+const teams = Object.keys(TEAMS).sort();
+const last = (p: (typeof players)[number]) => p.seasons[p.seasons.length - 1];
+---
+
+<Base
+  title="Players"
+  description="Every current NBA player: team, age, height, position and this season's stats, with a full profile page for each."
+  path="/players/"
+>
+  <h1>Players</h1>
+  <p class="lede">All {players.length} players who have played this season. Pick one for the full profile.</p>
+  <div class="tools" data-plist>
+    <label class="small">
+      Team
+      <select data-team>
+        <option value="">All teams</option>
+        {teams.map((t) => (
+          <option value={t}>{TEAMS[t].name}</option>
+        ))}
+      </select>
+    </label>
+    <label class="small">
+      Name
+      <input type="search" placeholder="Filter by name" data-name />
+    </label>
+    <span class="small muted" aria-live="polite" data-count>
+      {rows.length} players
+    </span>
+  </div>
+  <div class="tbl-wrap" tabindex="0" role="region" aria-label="Players, scrolls sideways">
+    <table>
+      <thead>
+        <tr>
+          <th>Player</th>
+          <th class="l">Team</th>
+          <th>Age</th>
+          <th>Height</th>
+          <th class="l">Position</th>
+          <th>GP</th>
+          <th>PTS</th>
+          <th>REB</th>
+          <th>AST</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((p) => {
+          const s = last(p);
+          return (
+            <tr data-t={p.team} data-n={p.name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()}>
+              <td class="player">
+                <a href={url(`/players/${p.slug}/`)}>
+                  {p.photo ? (
+                    <img
+                      class="thumb"
+                      src={url('/' + p.photo.file)}
+                      alt=""
+                      width="32"
+                      height="40"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span class="badge" style={`background:${teamColor(p.team)}`} aria-hidden="true">
+                      {initials(p.name)}
+                    </span>
+                  )}
+                  {p.name}
+                </a>
+              </td>
+              <td class="l">{p.team}</td>
+              <td>{p.age ?? '–'}</td>
+              <td>{feet(p.height_in) ?? '–'}</td>
+              <td class="l">{p.position ?? '–'}</td>
+              <td>{s?.gp}</td>
+              <td>{s?.ppg}</td>
+              <td>{s?.rpg}</td>
+              <td>{s?.apg}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+</Base>
+
+<style>
+  .tools {
+    display: flex;
+    gap: var(--s3) var(--s4);
+    align-items: end;
+    flex-wrap: wrap;
+    margin: var(--s5) 0 var(--s4);
+  }
+  .tools label {
+    display: grid;
+    gap: 4px;
+    font-weight: 600;
+  }
+  select {
+    font: 1rem var(--f-body);
+    padding: 9px 10px;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: var(--r);
+    min-height: 40px;
+  }
+  .thumb {
+    width: 32px;
+    height: 40px;
+    object-fit: cover;
+    object-position: 50% 15%;
+    background: var(--paper-3);
+  }
+  tr[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-plist]');
+  if (box) {
+    const rows = [...document.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+    const team = box.querySelector<HTMLSelectElement>('[data-team]')!;
+    const name = box.querySelector<HTMLInputElement>('[data-name]')!;
+    const count = box.querySelector('[data-count]')!;
+    const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    const apply = () => {
+      const t = team.value;
+      const q = fold(name.value);
+      let n = 0;
+      for (const r of rows) {
+        const show = (!t || r.dataset.t === t) && (!q || (r.dataset.n || '').includes(q));
+        r.hidden = !show;
+        if (show) n++;
+      }
+      count.textContent = n
+        ? `${n} player${n === 1 ? '' : 's'}`
+        : 'No players match. Clear the filters to see everyone.';
+    };
+    team.addEventListener('change', apply);
+    name.addEventListener('input', apply);
+    const fromUrl = new URLSearchParams(location.search).get('team');
+    if (fromUrl) {
+      team.value = fromUrl.toUpperCase();
+      apply();
+    }
+  }
+</script>

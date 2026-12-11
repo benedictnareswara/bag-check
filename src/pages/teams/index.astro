@@ -1,37 +1,37 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { cards, TEAMS, teamUrl, teamColor, money } from '../../lib/data';
-const teams = [...new Set(cards.map((c) => c.team))]
+import { roster } from '../../lib/players';
+const teams = Object.keys(TEAMS)
   .map((t) => {
     const cs = cards.filter((c) => c.team === t);
     return {
       t,
+      players: roster(t).length,
       n: cs.length,
       total: cs.reduce((s, c) => s + c.total_M, 0),
       net: cs.reduce((s, c) => s + c.surplus_p50_M, 0),
     };
   })
-  .sort((a, b) => b.net - a.net);
+  .sort((a, b) => TEAMS[a.t].name.localeCompare(TEAMS[b.t].name));
 ---
 
 <Base
   title="Teams"
-  description="Every tracked NBA contract grouped by team: money committed and the middle-outcome value of each team's big deals."
+  description="All 30 NBA teams: rosters, and the tracked big contracts with the chance each pays off."
   path="/teams/"
 >
   <h1>Teams</h1>
-  <p class="lede">
-    Teams with at least one tracked contract, sorted by how much value their deals are expected to return in the middle
-    outcome.
-  </p>
-  <div class="tbl-wrap" tabindex="0" role="region" aria-label="Scrollable table">
+  <p class="lede">All 30 teams. Each page has the roster and any tracked big contracts.</p>
+  <div class="tbl-wrap" tabindex="0" role="region" aria-label="Teams, scrolls sideways">
     <table>
       <thead>
         <tr>
           <th>Team</th>
-          <th>Contracts</th>
+          <th>Players this season</th>
+          <th>Tracked contracts</th>
           <th>Committed</th>
-          <th>Middle outcome, all deals</th>
+          <th>Middle outcome</th>
         </tr>
       </thead>
       <tbody>
@@ -39,15 +39,16 @@ const teams = [...new Set(cards.map((c) => c.team))]
           <tr>
             <td class="player">
               <a href={teamUrl(x.t)}>
-                <span class="badge" style={`background:${teamColor(x.t)};font-size:.75rem`} aria-hidden="true">
+                <span class="badge" style={`background:${teamColor(x.t)};font-size:.72rem`} aria-hidden="true">
                   {x.t}
                 </span>
-                {TEAMS[x.t]?.name ?? x.t}
+                {TEAMS[x.t].name}
               </a>
             </td>
-            <td>{x.n}</td>
-            <td>{money(x.total)}</td>
-            <td>{money(x.net, true)}</td>
+            <td>{x.players}</td>
+            <td>{x.n || '–'}</td>
+            <td>{x.n ? money(x.total) : '–'}</td>
+            <td>{x.n ? money(x.net, true) : '–'}</td>
           </tr>
         ))}
       </tbody>

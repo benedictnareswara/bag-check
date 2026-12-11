@@ -1,18 +1,17 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Badge from '../../components/Badge.astro';
 import Verdict from '../../components/Verdict.astro';
 import DotPlot from '../../components/DotPlot.astro';
 import YearsChart from '../../components/YearsChart.astro';
 import Why from '../../components/Why.astro';
+import PlayerPhoto from '../../components/PlayerPhoto.astro';
+import CareerTable from '../../components/CareerTable.astro';
 import {
-  cards,
   years,
   comps,
   dots,
   quotes,
   forPlayer,
-  slug,
   money,
   pct,
   teamName,
@@ -20,108 +19,171 @@ import {
   teamUrl,
   verdict,
   lastName,
-  type Card,
+  url,
 } from '../../lib/data';
+import { players, feet, type Player } from '../../lib/players';
 
 export function getStaticPaths() {
-  return cards.map((card) => ({ params: { slug: slug(card.player) }, props: { card } }));
+  return players.map((player) => ({ params: { slug: player.slug }, props: { player } }));
 }
-const { card } = Astro.props as { card: Card };
-const yrs = forPlayer(years, card.player);
-const cps = forPlayer(comps, card.player);
-const ds = forPlayer(dots, card.player).map((d) => d.surplus_M);
-const qs = forPlayer(quotes, card.player);
-const v = verdict(card.p_worth_it);
+const { player } = Astro.props as { player: Player };
+const card = player.card;
+const yrs = card ? forPlayer(years, card.player) : [];
+const cps = card ? forPlayer(comps, card.player) : [];
+const ds = card ? forPlayer(dots, card.player).map((d) => d.surplus_M) : [];
+const qs = card ? forPlayer(quotes, card.player) : [];
+const v = card ? verdict(card.p_worth_it) : null;
 const good = ds.filter((x) => x >= 0).length;
-const ln = lastName(card.player);
-const desc = `${card.player}'s ${money(card.total_M)} deal (${card.seasons}): ${pct(card.p_worth_it)} chance it's worth it. Season-by-season value ranges, the stats behind it and similar past players.`;
+const ln = lastName(player.name);
+const last = player.seasons[player.seasons.length - 1];
+const desc = card
+  ? `${player.name}'s ${money(card.total_M)} deal (${card.seasons}): ${pct(card.p_worth_it)} chance it's worth it. Value by season, the stats behind it and similar past players.`
+  : `${player.name} (${teamName(player.team)}): profile, bio and season stats${last ? `. ${last.season}: ${last.ppg} PPG, ${last.rpg} RPG, ${last.apg} APG` : ''}.`;
+const facts: [string, string | null][] = [
+  ['Team', teamName(player.team)],
+  ['Age', player.age != null ? String(player.age) : null],
+  ['Height', feet(player.height_in)],
+  ['Position', player.position],
+  [
+    'Draft',
+    player.draft?.year ? `${player.draft.year}${player.draft.pick ? `, pick ${player.draft.pick}` : ''}` : null,
+  ],
+  ['College', player.college],
+  ['From', player.country],
+];
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: player.name,
+  ...(player.birthdate ? { birthDate: player.birthdate } : {}),
+  ...(player.height_in ? { height: { '@type': 'QuantitativeValue', value: player.height_in, unitCode: 'INH' } } : {}),
+  memberOf: { '@type': 'SportsTeam', name: teamName(player.team) },
+};
 ---
 
-<Base title={`${card.player} contract`} description={desc} path={`/players/${slug(card.player)}/`}>
+<Base
+  title={card ? `${player.name} contract` : player.name}
+  description={desc}
+  path={`/players/${player.slug}/`}
+  jsonLd={ld}
+>
+  <nav class="crumbs small" aria-label="Breadcrumb">
+    <a href={url('/players/')}>Players</a>
+    <span aria-hidden="true">/</span>
+    <a href={teamUrl(player.team)}>{teamName(player.team)}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{player.name}</span>
+  </nav>
   <article>
     <header class="head">
-      <Badge name={card.player} team={card.team} size="lg" />
+      <PlayerPhoto player={player} />
       <div class="who">
-        <a class="team-chip" href={teamUrl(card.team)} style={`--team:${teamColor(card.team)}`}>
-          {card.team}
+        <a class="team-chip" href={teamUrl(player.team)} style={`--team:${teamColor(player.team)}`}>
+          {player.team}
         </a>
-        <span class="muted small">
-          {' '}
-          {teamName(card.team)} · age {card.age}
-        </span>
-        <h1>{card.player}</h1>
-        <p class="deal num">
-          {money(card.total_M)} · {card.seasons}
-        </p>
-        <p class="muted small">{card.note}</p>
+        <h1>{player.name}</h1>
+        {card && (
+          <p class="deal num">
+            {money(card.total_M)} · {card.seasons}
+          </p>
+        )}
+        {card && <p class="muted small">{card.note}</p>}
+        <dl class="facts">
+          {facts
+            .filter(([, val]) => val)
+            .map(([k, val]) => (
+              <div>
+                <dt>{k}</dt>
+                <dd>{val}</dd>
+              </div>
+            ))}
+        </dl>
       </div>
-      <div class="score">
-        <div class="kicker">Chance it's worth it</div>
-        <div class:list={['big', v.key]}>{pct(card.p_worth_it)}</div>
-        <Verdict p={card.p_worth_it} />
-      </div>
+      {card && v && (
+        <div class="score">
+          <div class="kicker">Chance it's worth it</div>
+          <div class:list={['big', v.key]}>{pct(card.p_worth_it)}</div>
+          <Verdict p={card.p_worth_it} />
+        </div>
+      )}
     </header>
 
-    <section class="section">
-      <div class="section-head">
-        <h2>{good} of 20 outcomes pay off</h2>
-        <span class="small muted num">
-          Middle outcome {money(card.surplus_p50_M, true)} · range {money(card.surplus_p10_M, true)} to{' '}
-          {money(card.surplus_p90_M, true)}
-        </span>
-      </div>
-      <DotPlot values={ds} name={card.player} />
-      {card.banked_M !== 0 && (
-        <p class="small">
-          Already banked: {ln} has produced {money(card.banked_M, true)} {card.banked_M >= 0 ? 'more than' : 'versus'}{' '}
-          his pay in the seasons played so far on this deal.
-        </p>
+    <section class="section bio">
+      <p>{player.bio}</p>
+      {!card && (
+        <p class="small muted">There's no risk card for {ln} yet. Cards cover the league's biggest recent contracts.</p>
       )}
     </section>
 
+    {card && (
+      <>
+        <section class="section">
+          <div class="section-head">
+            <h2>{good} of 20 outcomes pay off</h2>
+            <span class="small muted num">
+              Middle outcome {money(card.surplus_p50_M, true)} · range {money(card.surplus_p10_M, true)} to{' '}
+              {money(card.surplus_p90_M, true)}
+            </span>
+          </div>
+          <DotPlot values={ds} name={player.name} />
+          {card.banked_M !== 0 && (
+            <p class="small">
+              Already banked: {ln} has produced {money(card.banked_M, true)}{' '}
+              {card.banked_M >= 0 ? 'more than' : 'versus'} his pay in the seasons played so far on this deal.
+            </p>
+          )}
+        </section>
+        <section class="section">
+          <div class="section-head">
+            <h2>Season by season</h2>
+            <span class="small muted">
+              {card.projected_from ? `Forecast from ${card.projected_from} data` : 'All seasons played'}
+            </span>
+          </div>
+          <YearsChart rows={yrs} name={player.name} />
+          <div class="tbl-wrap" tabindex="0" role="region" aria-label="Contract seasons, scrolls sideways">
+            <table>
+              <thead>
+                <tr>
+                  <th>Season</th>
+                  <th>Option</th>
+                  <th>Salary</th>
+                  <th>Actual value</th>
+                  <th>Low (1 in 10)</th>
+                  <th>Middle</th>
+                  <th>High (1 in 10)</th>
+                  <th>Chance worth salary</th>
+                </tr>
+              </thead>
+              <tbody>
+                {yrs.map((y) => (
+                  <tr>
+                    <td>{y.season}</td>
+                    <td>{y.option || '–'}</td>
+                    <td>{money(y.salary_M)}</td>
+                    <td>{money(y.actual_M)}</td>
+                    <td>{money(y.p10_M)}</td>
+                    <td>{money(y.p50_M)}</td>
+                    <td>{money(y.p90_M)}</td>
+                    <td>{y.p_worth_salary != null ? pct(y.p_worth_salary) : '–'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <div class="section">
+          <Why card={card} />
+        </div>
+      </>
+    )}
+
     <section class="section">
       <div class="section-head">
-        <h2>Season by season</h2>
-        <span class="small muted">
-          {card.projected_from ? `Forecast from ${card.projected_from} data` : 'All seasons played'}
-        </span>
+        <h2>Stats</h2>
       </div>
-      <YearsChart rows={yrs} name={card.player} />
-      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Scrollable table">
-        <table>
-          <thead>
-            <tr>
-              <th>Season</th>
-              <th>Option</th>
-              <th>Salary</th>
-              <th>Actual value</th>
-              <th>Low (1 in 10)</th>
-              <th>Middle</th>
-              <th>High (1 in 10)</th>
-              <th>Chance worth salary</th>
-            </tr>
-          </thead>
-          <tbody>
-            {yrs.map((y) => (
-              <tr>
-                <td>{y.season}</td>
-                <td>{y.option || '–'}</td>
-                <td>{money(y.salary_M)}</td>
-                <td>{money(y.actual_M)}</td>
-                <td>{money(y.p10_M)}</td>
-                <td>{money(y.p50_M)}</td>
-                <td>{money(y.p90_M)}</td>
-                <td>{y.p_worth_salary != null ? pct(y.p_worth_salary) : '–'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <CareerTable player={player} />
     </section>
-
-    <div class="section">
-      <Why card={card} />
-    </div>
 
     {cps.length > 0 && (
       <section class="section">
@@ -169,17 +231,25 @@ const desc = `${card.player}'s ${money(card.total_M)} deal (${card.seasons}): ${
     )}
   </article>
 </Base>
+
 <style>
+  .crumbs {
+    color: var(--ink-3);
+    margin-bottom: var(--s4);
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
   .head {
     display: grid;
     grid-template-columns: auto 1fr auto;
     gap: var(--s5);
-    align-items: center;
+    align-items: start;
     border-bottom: 3px solid var(--ink);
     padding-bottom: var(--s5);
   }
   .who h1 {
-    margin: 6px 0 4px;
+    margin: 8px 0 4px;
   }
   .deal {
     font-size: 1.15rem;
@@ -188,11 +258,27 @@ const desc = `${card.player}'s ${money(card.total_M)} deal (${card.seasons}): ${
   .who p {
     margin: 4px 0 0;
   }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s5);
+    margin: var(--s4) 0 0;
+  }
+  .facts dt {
+    font: 700 0.68rem/1.2 var(--f-body);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .facts dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+  }
   .score {
     text-align: right;
   }
   .big {
-    font: 900 clamp(3.4rem, 9vw, 6rem)/1 var(--f-display);
+    font: 900 clamp(3.4rem, 9vw, 6rem) / 1 var(--f-display);
   }
   .big.yes {
     color: var(--yes);
@@ -202,6 +288,10 @@ const desc = `${card.player}'s ${money(card.total_M)} deal (${card.seasons}): ${
   }
   .big.flip {
     color: var(--flip);
+  }
+  .bio p:first-child {
+    font-size: 1.15rem;
+    max-width: 70ch;
   }
   .comps {
     list-style: none;
@@ -235,6 +325,7 @@ const desc = `${card.player}'s ${money(card.total_M)} deal (${card.seasons}): ${
   @media (max-width: 720px) {
     .head {
       grid-template-columns: auto 1fr;
+      gap: var(--s4);
     }
     .score {
       grid-column: 1 / -1;

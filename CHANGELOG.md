@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 - 2026-12-11
+- A profile page for every player who has played this season (583), with bio facts, season and career stats, and photos where a freely licensed one exists.
+- Player search in the header (accent-insensitive), a filterable players list, and rosters on all 30 team pages.
+- Weekly data job that fetches player facts from Wikidata and credited photos from Wikimedia Commons.
+
 ## 0.2.0 - 2026-12-11
 
 - Tests and checks: type check, lint, formatting, unit and data tests, link check, end-to-end and accessibility tests, Lighthouse budgets, model tests.

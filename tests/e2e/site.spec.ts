@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const pages = [
+  'players/',
+  'players/amen-thompson/',
+  'teams/hou/',
   '',
   'players/jalen-brunson/',
   'teams/',
@@ -48,11 +51,34 @@ test('board filters by verdict and search', async ({ page }) => {
 
 test('page does not scroll sideways at 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  for (const p of ['', 'players/jalen-brunson/']) {
+  for (const p of ['', 'players/jalen-brunson/', 'players/shai-gilgeous-alexander/', 'teams/hou/']) {
     await page.goto(p);
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
+    const wide = await page.evaluate(() => {
+      const w = document.documentElement.clientWidth;
+      return [...document.querySelectorAll('body *')]
+        .filter((el) => !el.closest('.tbl-wrap, .nav') && el.getBoundingClientRect().right > w + 1)
+        .slice(0, 5)
+        .map(
+          (el) => `${el.tagName.toLowerCase()}.${el.className} right=${Math.round(el.getBoundingClientRect().right)}`,
+        );
+    });
+    expect(wide, `/${p}`).toEqual([]);
   }
+});
+
+test('header search finds a player by name without accents', async ({ page }) => {
+  await page.goto('');
+  const box = page.getByRole('combobox', { name: 'Search players' });
+  await box.fill('doncic');
+  await expect(page.getByRole('option').first()).toContainText('Luka');
+  await box.press('Enter');
+  await expect(page.locator('h1')).toContainText('Luka');
+});
+
+test('players list filters by team', async ({ page }) => {
+  await page.goto('players/');
+  await page.getByLabel('Team').selectOption('NYK');
+  const rows = page.locator('tbody tr:visible');
+  expect(await rows.count()).toBeGreaterThan(8);
+  for (const t of await rows.locator('td:nth-child(2)').allTextContents()) expect(t).toBe('NYK');
 });

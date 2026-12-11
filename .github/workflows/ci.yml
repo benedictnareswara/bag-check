@@ -35,6 +35,7 @@ jobs:
           python run_all.py > /dev/null
           python export_page_data.py
           python export_site_data.py
+          python export_players.py
           git diff --exit-code -- ../src/data || (echo "::error::src/data is out of date. Run the model and commit the result." && exit 1)
 
   checks:

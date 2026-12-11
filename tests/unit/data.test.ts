@@ -65,3 +65,37 @@ describe('fun facts', () => {
     expect(best?.player).not.toBe(banked?.player);
   });
 });
+
+import { players, bioFor, feet } from '../../src/lib/players';
+
+describe('player profiles', () => {
+  it('has a profile for every current player and every tracked contract', () => {
+    expect(players.length).toBeGreaterThan(500);
+    for (const c of cards) expect(players.some((p) => p.card?.player === c.player)).toBe(true);
+  });
+  it('has unique slugs', () => {
+    expect(new Set(players.map((p) => p.slug)).size).toBe(players.length);
+  });
+  it('formats heights', () => {
+    expect(feet(74)).toBe('6-2');
+    expect(feet(null)).toBeNull();
+  });
+  it('writes a bio from facts only', () => {
+    const p = players.find((x) => x.slug === 'jalen-brunson')!;
+    const bio = bioFor({
+      ...p,
+      position: 'guard',
+      draft: { team: 'Dallas Mavericks', year: 2018, pick: 33 },
+      college: 'Villanova University',
+      country: null,
+    });
+    expect(bio).toContain('Jalen Brunson is a 6-2 guard for the New York Knicks.');
+    expect(bio).toContain('picked 33rd in the 2018 draft by the Dallas Mavericks, out of Villanova University');
+  });
+  it('credits every photo', () => {
+    for (const p of players.filter((x) => x.photo)) {
+      expect(p.photo!.author.length).toBeGreaterThan(0);
+      expect(p.photo!.license.length).toBeGreaterThan(0);
+    }
+  });
+});

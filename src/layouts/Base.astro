@@ -12,18 +12,20 @@ import bs900 from '@fontsource/big-shoulders-display/files/big-shoulders-display
 import ss400 from '@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2?url';
 import mono400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
 import { url } from '../lib/data';
+import Search from '../components/Search.astro';
 
 interface Props {
   title: string;
   description: string;
   path: string;
-  ogImage?: string;
+  jsonLd?: Record<string, unknown>;
 }
-const { title, description, path } = Astro.props;
+const { title, description, path, jsonLd } = Astro.props;
 const full = title === 'Bag Check' ? "Bag Check: who's worth the bag?" : `${title} | Bag Check`;
 const canonical = new URL(url(path), Astro.site).href;
 const nav = [
   ['/', 'Board'],
+  ['/players/', 'Players'],
   ['/teams/', 'Teams'],
   ['/free-agency-2027/', '2027 free agents'],
   ['/fun-facts/', 'Fun facts'],
@@ -57,6 +59,7 @@ const here = url(path);
     <meta name="twitter:card" content="summary" />
     <meta name="theme-color" content="#16130f" />
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <link rel="sitemap" href={url('/sitemap.xml')} />
   </head>
   <body>
@@ -71,6 +74,7 @@ const here = url(path);
             24
           </span>
         </a>
+        <Search />
         <nav class="nav" aria-label="Main">
           {nav.map(([p, label]) => (
             <a

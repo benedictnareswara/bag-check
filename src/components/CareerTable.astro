@@ -1,0 +1,83 @@
+---
+import { money } from '../lib/data';
+import type { Player } from '../lib/players';
+interface Props {
+  player: Player;
+}
+const { player } = Astro.props;
+const rows = [...player.seasons].reverse();
+const c = player.career;
+const f1 = (x: number | null) => (x == null ? '–' : x.toFixed(1));
+---
+
+<div class="tbl-wrap" tabindex="0" role="region" aria-label="Season stats, scrolls sideways">
+  <table>
+    <caption class="small muted">Per game. Seasons since 2010-11.</caption>
+    <thead>
+      <tr>
+        <th>Season</th>
+        <th class="l">Team</th>
+        <th>GP</th>
+        <th>MIN</th>
+        <th>PTS</th>
+        <th>REB</th>
+        <th>AST</th>
+        <th>STL</th>
+        <th>BLK</th>
+        <th>FG%</th>
+        <th>3PM</th>
+        <th>FT%</th>
+        <th>TS%</th>
+        <th>Salary</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <td>{r.season}</td>
+          <td class="l">{r.team}</td>
+          <td>{r.gp}</td>
+          <td>{r.mpg}</td>
+          <td>{r.ppg}</td>
+          <td>{r.rpg}</td>
+          <td>{r.apg}</td>
+          <td>{r.spg}</td>
+          <td>{r.bpg}</td>
+          <td>{r.fg_pct ?? '–'}</td>
+          <td>{r.tpm}</td>
+          <td>{r.ft_pct ?? '–'}</td>
+          <td>{r.ts_pct ?? '–'}</td>
+          <td>{r.salary_M != null ? money(r.salary_M) : '–'}</td>
+        </tr>
+      ))}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row">Career</th>
+        <td class="l"></td>
+        <td>{c.gp}</td>
+        <td></td>
+        <td>{f1(c.ppg)}</td>
+        <td>{f1(c.rpg)}</td>
+        <td>{f1(c.apg)}</td>
+        <td>{f1(c.spg)}</td>
+        <td>{f1(c.bpg)}</td>
+        <td colspan="5"></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<style>
+  caption {
+    caption-side: top;
+    text-align: left;
+    padding: 8px 0;
+  }
+  tfoot th,
+  tfoot td {
+    font-weight: 600;
+    border-top: 2px solid var(--ink);
+    color: var(--ink);
+  }
+</style>

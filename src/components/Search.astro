@@ -1,0 +1,158 @@
+---
+import { url } from '../lib/data';
+---
+
+<div class="search" data-search data-index={url('/search.json')} data-base={url('/players/')}>
+  <label for="q" class="sr">
+    Search players
+  </label>
+  <input
+    id="q"
+    type="search"
+    placeholder="Search 580+ players"
+    autocomplete="off"
+    role="combobox"
+    aria-expanded="false"
+    aria-controls="q-list"
+    aria-autocomplete="list"
+  />
+  <ul id="q-list" role="listbox" aria-label="Players" hidden></ul>
+</div>
+
+<style>
+  .search {
+    position: relative;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  input {
+    min-width: 220px;
+    width: 100%;
+  }
+  ul {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    min-width: 260px;
+    margin: 0;
+    padding: 4px 0;
+    list-style: none;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+    max-height: 60vh;
+    overflow: auto;
+  }
+  li a {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    text-decoration: none;
+    min-height: 44px;
+    align-items: center;
+  }
+  li a .t {
+    font: 600 0.75rem var(--f-num);
+    color: var(--ink-3);
+  }
+  li[aria-selected='true'] a,
+  li a:hover {
+    background: var(--paper-3);
+  }
+  li.none {
+    padding: 10px 12px;
+    color: var(--ink-3);
+  }
+</style>
+
+<script>
+  type Row = [string, string, string, string];
+  const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  document.querySelectorAll<HTMLElement>('[data-search]').forEach((box) => {
+    const input = box.querySelector('input')!;
+    const list = box.querySelector('ul')!;
+    let rows: Row[] | null = null;
+    let active = -1;
+    let hits: Row[] = [];
+    const load = async () => {
+      if (!rows) rows = await (await fetch(box.dataset.index!)).json();
+      return rows!;
+    };
+    const close = () => {
+      list.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+      active = -1;
+    };
+    const paint = () => {
+      list.replaceChildren(
+        ...(hits.length
+          ? hits.map((r, i) => {
+              const li = document.createElement('li');
+              li.id = `q-opt-${i}`;
+              li.setAttribute('role', 'option');
+              li.setAttribute('aria-selected', String(i === active));
+              const a = document.createElement('a');
+              a.href = box.dataset.base + r[2] + '/';
+              a.tabIndex = -1;
+              const n = document.createElement('span');
+              n.textContent = r[0];
+              const t = document.createElement('span');
+              t.className = 't';
+              t.textContent = r[1];
+              a.append(n, t);
+              li.append(a);
+              return li;
+            })
+          : [
+              Object.assign(document.createElement('li'), {
+                className: 'none',
+                textContent: 'No players match. Try a last name.',
+              }),
+            ]),
+      );
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      if (active >= 0) input.setAttribute('aria-activedescendant', `q-opt-${active}`);
+      else input.removeAttribute('aria-activedescendant');
+    };
+    input.addEventListener('focus', () => void load());
+    input.addEventListener('input', async () => {
+      const q = fold(input.value);
+      if (!q) return close();
+      const all = await load();
+      const words = q.split(/\s+/);
+      hits = all
+        .filter((r) => words.every((w) => r[3].includes(w) || r[1].toLowerCase() === w))
+        .sort((a, b) => Number(!a[3].startsWith(q)) - Number(!b[3].startsWith(q)))
+        .slice(0, 8);
+      active = hits.length ? 0 : -1;
+      paint();
+    });
+    input.addEventListener('keydown', (e) => {
+      if (list.hidden) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!hits.length) return;
+        active = (active + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length;
+        paint();
+      } else if (e.key === 'Enter' && active >= 0) {
+        e.preventDefault();
+        location.href = box.dataset.base + hits[active][2] + '/';
+      } else if (e.key === 'Escape') {
+        close();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!box.contains(e.target as Node)) close();
+    });
+  });
+</script>
