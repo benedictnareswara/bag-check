@@ -27,6 +27,26 @@ def r1(x):
     return None if pd.isna(x) else round(float(x), 1)
 
 
+# This season so far (public per-game dump, see pipeline/fetch_season_dump.py). Display only: the model
+# waits for complete seasons.
+NOW_SEASON = "2026-27"
+now_path = f"data/sources/nbacom_player_pergame_{NOW_SEASON}.csv"
+now_rows, now_meta = {}, None
+try:
+    nd = pd.read_csv(now_path)
+    now_meta = json.load(open(now_path.replace(".csv", ".meta.json")))
+    for r in nd.itertuples():
+        tsa = 2 * (r.FGA + 0.44 * r.FTA)
+        now_rows[int(r.PLAYER_ID)] = {
+            "season": NOW_SEASON, "team": r.TEAM_ABBREVIATION, "gp": int(r.GP), "mpg": r1(r.MIN),
+            "ppg": r1(r.PTS), "rpg": r1(r.OREB + r.DREB), "apg": r1(r.AST), "spg": r1(r.STL), "bpg": r1(r.BLK),
+            "fg_pct": r1(100 * r.FGM / r.FGA) if r.FGA else None,
+            "ft_pct": r1(100 * r.FTM / r.FTA) if r.FTA else None,
+            "tpm": r1(r.FG3M), "ts_pct": r1(100 * r.PTS / tsa) if tsa else None, "salary_M": None,
+        }
+except FileNotFoundError:
+    pass
+
 out = []
 for p in current.itertuples():
     rows = df[df.player_id == p.player_id].sort_values("season")
@@ -54,8 +74,11 @@ for p in current.itertuples():
         "career": {"gp": int(tot.gp), "ppg": r1(tot.pts / gp), "rpg": r1((tot.oreb + tot.dreb) / gp),
                    "apg": r1(tot.ast / gp), "spg": r1(tot.stl / gp), "bpg": r1(tot.blk / gp)},
         "seasons": seasons,
+        "now": now_rows.get(int(p.player_id)),
     })
 slugs = [o["slug"] for o in out]
 assert len(slugs) == len(set(slugs)), "duplicate player slugs"
 json.dump(out, open("../src/data/players.json", "w"), allow_nan=False, separators=(",", ":"))
+json.dump(now_meta or {}, open("../src/data/season_now.json", "w"), indent=1)
+print(f"players: {len(out)}, with {NOW_SEASON} stats: {sum(1 for o in out if o['now'])}")
 print(len(out), "players")

@@ -1,1 +1,1 @@
-[{"deals": 246, "contract_years": 886, "inside_band": 0.777, "below_p10": 0.088, "above_p90": 0.135, "base_rate": 0.264, "brier_model": 0.139, "brier_base_rate": 0.194, "brier_persistence": 0.244, "brier_skill": 0.285, "corr_surplus": 0.649, "mae_model": 6.47, "mae_persistence": 7.38}]
+[{"deals": 246, "contract_years": 886, "inside_band": 0.81, "below_p10": 0.091, "above_p90": 0.098, "base_rate": 0.264, "brier_model": 0.138, "brier_base_rate": 0.194, "brier_persistence": 0.244, "brier_skill": 0.29, "corr_surplus": 0.652, "mae_model": 6.46, "mae_persistence": 7.38}]

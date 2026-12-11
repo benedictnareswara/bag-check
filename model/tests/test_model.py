@@ -45,3 +45,19 @@ def test_market_curve_is_monotone_and_respects_star_floor():
     ys = curve(xs)
     assert np.all(np.diff(ys) >= -1e-9)
     assert np.all(ys >= xs - 1e-9)
+
+
+def test_backtest_range_is_calibrated():
+    """v2 guard: the 8-in-10 range should hold about 80% of real seasons, with misses split on both sides."""
+    from riskcard import nba, backtest as B
+    from riskcard.comps import CompModel
+    from riskcard.card import CAP
+    df = value.add_value(nba.load())
+    curve = value.MarketCurve(df, CAP)
+    con = B.detect_contracts(df, pd.read_csv("data/salaries_by_season.csv"))
+    years, deals = B.run(CompModel(df, horizon=6, k=60), curve, df, con)
+    assert len(deals) >= 200
+    assert 0.76 <= years.inside.mean() <= 0.86
+    assert (years.actual > years.p90).mean() <= 0.12
+    assert (years.actual < years.p10).mean() <= 0.12
+    assert ((deals.p_worth_it - deals.worth_it) ** 2).mean() < 0.15

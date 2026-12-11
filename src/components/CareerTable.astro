@@ -1,18 +1,23 @@
 ---
 import { money } from '../lib/data';
+import meta from '../data/season_now.json';
 import type { Player } from '../lib/players';
 interface Props {
   player: Player;
 }
 const { player } = Astro.props;
-const rows = [...player.seasons].reverse();
+const now = player.now ?? null;
+const rows = [...(now ? [now] : []), ...[...player.seasons].reverse()];
 const c = player.career;
 const f1 = (x: number | null) => (x == null ? '–' : x.toFixed(1));
 ---
 
 <div class="tbl-wrap" tabindex="0" role="region" aria-label="Season stats, scrolls sideways">
   <table>
-    <caption class="small muted">Per game. Seasons since 2010-11.</caption>
+    <caption class="small muted">
+      Per game. Seasons since 2010-11.
+      {now && meta.fetched && ` ${now.season} is the season so far, updated ${meta.fetched}.`}
+    </caption>
     <thead>
       <tr>
         <th>Season</th>
@@ -33,8 +38,8 @@ const f1 = (x: number | null) => (x == null ? '–' : x.toFixed(1));
     </thead>
     <tbody>
       {rows.map((r) => (
-        <tr>
-          <td>{r.season}</td>
+        <tr class:list={[{ now: r === now }]}>
+          <td>{r === now ? `${r.season} so far` : r.season}</td>
           <td class="l">{r.team}</td>
           <td>{r.gp}</td>
           <td>{r.mpg}</td>
@@ -69,6 +74,10 @@ const f1 = (x: number | null) => (x == null ? '–' : x.toFixed(1));
 </div>
 
 <style>
+  tr.now td {
+    font-weight: 600;
+    background: var(--paper-2);
+  }
   caption {
     caption-side: top;
     text-align: left;
