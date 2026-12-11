@@ -1,92 +1,522 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Badge from '../../components/Badge.astro';
 import Verdict from '../../components/Verdict.astro';
 import DotPlot from '../../components/DotPlot.astro';
 import YearsChart from '../../components/YearsChart.astro';
 import Why from '../../components/Why.astro';
-import { cards, years, comps, dots, quotes, forPlayer, slug, money, pct, teamName, teamColor, teamUrl, verdict, lastName, type Card } from '../../lib/data';
+import PlayerPhoto from '../../components/PlayerPhoto.astro';
+import CareerTable from '../../components/CareerTable.astro';
+import Term from '../../components/Term.astro';
+import { lead, cases } from '../../lib/words';
+import {
+  years,
+  comps,
+  dots,
+  quotes,
+  forPlayer,
+  money,
+  pct,
+  teamName,
+  teamColor,
+  teamUrl,
+  verdict,
+  lastName,
+  url,
+} from '../../lib/data';
+import { players, feet, type Player } from '../../lib/players';
 
 export function getStaticPaths() {
-  return cards.map((card) => ({ params: { slug: slug(card.player) }, props: { card } }));
+  return players.map((player) => ({ params: { slug: player.slug }, props: { player } }));
 }
-const { card } = Astro.props as { card: Card };
-const yrs = forPlayer(years, card.player);
-const cps = forPlayer(comps, card.player);
-const ds = forPlayer(dots, card.player).map((d) => d.surplus_M);
-const qs = forPlayer(quotes, card.player);
-const v = verdict(card.p_worth_it);
+const { player } = Astro.props as { player: Player };
+const card = player.card;
+const yrs = card ? forPlayer(years, card.player) : [];
+const cps = card ? forPlayer(comps, card.player) : [];
+const ds = card ? forPlayer(dots, card.player).map((d) => d.surplus_M) : [];
+const qs = card ? forPlayer(quotes, card.player) : [];
+const v = card ? verdict(card.p_worth_it) : null;
 const good = ds.filter((x) => x >= 0).length;
-const ln = lastName(card.player);
-const desc = `${card.player}'s ${money(card.total_M)} deal (${card.seasons}): ${pct(card.p_worth_it)} chance it's worth it. Season-by-season value ranges, the stats behind it and similar past players.`;
+const ld1 = card ? lead(card) : null;
+const cs = card ? cases(card) : null;
+const sorted = [...ds].sort((a, b) => a - b);
+const CODE = 'https://github.com/benedictnareswara/bag-check/blob/main/model/riskcard';
+const ln = lastName(player.name);
+const last = player.seasons[player.seasons.length - 1];
+const desc = card
+  ? `${player.name}'s ${money(card.total_M)} deal (${card.seasons}): ${pct(card.p_worth_it)} chance it's worth it. Value by season, the stats behind it and similar past players.`
+  : `${player.name} (${teamName(player.team)}): profile, bio and season stats${last ? `. ${last.season}: ${last.ppg} PPG, ${last.rpg} RPG, ${last.apg} APG` : ''}.`;
+const facts: [string, string | null][] = [
+  ['Team', teamName(player.team)],
+  ['Age', player.age != null ? String(player.age) : null],
+  ['Height', feet(player.height_in)],
+  ['Position', player.position],
+  [
+    'Draft',
+    player.draft?.year ? `${player.draft.year}${player.draft.pick ? `, pick ${player.draft.pick}` : ''}` : null,
+  ],
+  ['College', player.college],
+  ['From', player.country],
+];
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: player.name,
+  ...(player.birthdate ? { birthDate: player.birthdate } : {}),
+  ...(player.height_in ? { height: { '@type': 'QuantitativeValue', value: player.height_in, unitCode: 'INH' } } : {}),
+  memberOf: { '@type': 'SportsTeam', name: teamName(player.team) },
+};
 ---
-<Base title={`${card.player} contract`} description={desc} path={`/players/${slug(card.player)}/`}>
+
+<Base
+  title={card ? `${player.name} contract` : player.name}
+  description={desc}
+  path={`/players/${player.slug}/`}
+  jsonLd={ld}
+>
+  <nav class="crumbs small" aria-label="Breadcrumb">
+    <a href={url('/players/')}>Players</a>
+    <span aria-hidden="true">/</span>
+    <a href={teamUrl(player.team)}>{teamName(player.team)}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{player.name}</span>
+  </nav>
   <article>
     <header class="head">
-      <Badge name={card.player} team={card.team} size="lg" />
+      <PlayerPhoto player={player} />
       <div class="who">
-        <a class="team-chip" href={teamUrl(card.team)} style={`color:${teamColor(card.team)}`}>{card.team}</a>
-        <span class="muted small"> {teamName(card.team)} · age {card.age}</span>
-        <h1>{card.player}</h1>
-        <p class="deal num">{money(card.total_M)} · {card.seasons}</p>
-        <p class="muted small">{card.note}</p>
+        <a class="team-chip" href={teamUrl(player.team)} style={`--team:${teamColor(player.team)}`}>
+          {player.team}
+        </a>
+        <h1>{player.name}</h1>
+        {card && (
+          <p class="deal num">
+            {money(card.total_M)} · {card.seasons}
+          </p>
+        )}
+        {card && <p class="muted small">{card.note}</p>}
+        <dl class="facts">
+          {facts
+            .filter(([, val]) => val)
+            .map(([k, val]) => (
+              <div>
+                <dt>{k}</dt>
+                <dd>{val}</dd>
+              </div>
+            ))}
+        </dl>
       </div>
-      <div class="score">
-        <div class="kicker">Chance it's worth it</div>
-        <div class:list={['big', v.key]}>{pct(card.p_worth_it)}</div>
-        <Verdict p={card.p_worth_it} />
-      </div>
+      {card && v && (
+        <div class="score">
+          <div class="kicker">
+            Chance it's worth it
+            <Term id="verdict" />
+          </div>
+          <div class:list={['big', v.key]}>{pct(card.p_worth_it)}</div>
+          <Verdict p={card.p_worth_it} />
+        </div>
+      )}
     </header>
 
-    <section class="section">
-      <div class="section-head"><h2>{good} of 20 outcomes pay off</h2>
-        <span class="small muted num">Middle outcome {money(card.surplus_p50_M, true)} · range {money(card.surplus_p10_M, true)} to {money(card.surplus_p90_M, true)}</span></div>
-      <DotPlot values={ds} name={card.player} />
-      {card.banked_M !== 0 && <p class="small">Already banked: {ln} has produced {money(card.banked_M, true)} {card.banked_M >= 0 ? 'more than' : 'versus'} his pay in the seasons played so far on this deal.</p>}
+    {card && ld1 && cs && (
+      <section class="section plain" aria-labelledby="short">
+        <h2 id="short">The short version</h2>
+        <p class="lead-line">{ld1.sentence}</p>
+        <ul>
+          <li>{cs.likely}</li>
+          <li>{cs.bad}</li>
+          <li>{cs.good}</li>
+        </ul>
+        <details class="howto">
+          <summary>How to read this card</summary>
+          <ol>
+            <li>
+              <strong>Possible futures.</strong> We play out 20 equally likely ways his next seasons could go, using
+              what happened to the players most like him at the same age.
+            </li>
+            <li>
+              <strong>Worth vs pay.</strong> In each future we add up what he's worth each season (what teams usually
+              pay for that much production) minus his salary.
+            </li>
+            <li>
+              <strong>The dots.</strong> Each dot below is one future. Green dots end with the team getting more than it
+              pays. Red dots end with less.
+            </li>
+            <li>
+              <strong>The verdict.</strong> 12 or more green dots: likely worth it. 8 to 11: coin flip. Under 8:
+              unlikely to pay off.
+            </li>
+            <li>
+              <strong>Season by season.</strong> The chart shows his salary as a dashed line and the likely range of his
+              worth as a shaded bar. About 8 in 10 real results should land inside the bar.
+            </li>
+          </ol>
+          <p class="small">
+            Words like these are explained in the <a href={url('/glossary/')}>glossary</a>.
+          </p>
+        </details>
+      </section>
+    )}
+
+    <section class="section bio">
+      <p>{player.bio}</p>
+      {!card && (
+        <p class="small muted">There's no risk card for {ln} yet. Cards cover the league's biggest recent contracts.</p>
+      )}
     </section>
 
+    {card && (
+      <>
+        <section class="section">
+          <div class="section-head">
+            <h2>
+              {good} of 20 possible futures pay off
+              <Term id="futures" />
+            </h2>
+            <span class="small muted num">
+              Most likely {money(card.surplus_p50_M, true)} · bad case {money(card.surplus_p10_M, true)} · good case{' '}
+              {money(card.surplus_p90_M, true)}
+              <Term id="value_vs_pay" />
+            </span>
+          </div>
+          <DotPlot values={ds} name={player.name} />
+          {card.banked_M !== 0 && (
+            <p class="small">
+              So far on this deal, {ln} has been worth {money(Math.abs(card.banked_M))}{' '}
+              {card.banked_M >= 0 ? 'more' : 'less'} than he's been paid.
+            </p>
+          )}
+        </section>
+        <section class="section">
+          <div class="section-head">
+            <h2>Season by season</h2>
+            <span class="small muted">
+              {card.projected_from ? `Forecast from ${card.projected_from} data` : 'All seasons played'}
+            </span>
+          </div>
+          <YearsChart rows={yrs} name={player.name} />
+          <div class="tbl-wrap" tabindex="0" role="region" aria-label="Contract seasons, scrolls sideways">
+            <table>
+              <thead>
+                <tr>
+                  <th>Season</th>
+                  <th>Option</th>
+                  <th>Salary</th>
+                  <th>What he was worth</th>
+                  <th>Bad case</th>
+                  <th>Most likely</th>
+                  <th>Good case</th>
+                  <th>Chance he's worth his salary</th>
+                </tr>
+              </thead>
+              <tbody>
+                {yrs.map((y) => (
+                  <tr>
+                    <td>{y.season}</td>
+                    <td>{y.option || '–'}</td>
+                    <td>{money(y.salary_M)}</td>
+                    <td>{money(y.actual_M)}</td>
+                    <td>{money(y.p10_M)}</td>
+                    <td>{money(y.p50_M)}</td>
+                    <td>{money(y.p90_M)}</td>
+                    <td>{y.p_worth_salary != null ? pct(y.p_worth_salary) : '–'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <div class="section">
+          <Why card={card} />
+        </div>
+        <details class="section math">
+          <summary>
+            <span class="h3">Show the math</span>
+            <span class="small muted">For stats nerds: the numbers behind this card</span>
+          </summary>
+          <h3>The 20 futures, worst to best</h3>
+          <p class="small">
+            Each is worth minus pay over the {card.featured ? 'deal' : 'rest of the deal'}, in dollars.
+          </p>
+          <ol class="futures num">
+            {sorted.map((d) => (
+              <li class:list={[d >= 0 ? 'yes' : 'no']}>{money(d, true)}</li>
+            ))}
+          </ol>
+          <h3>How the verdict is computed</h3>
+          <p>
+            Each of the 60 most similar past players gives one path: his base worth plus how that player's worth changed
+            in the seasons after the same age. For each path we add up <code>worth − salary</code> over every season of
+            the deal (seasons already played use his real worth). The chance it's worth it is the share of paths that
+            end at or above zero, weighted by match score: {pct(card.p_worth_it)}. The 20 futures above are that spread
+            cut into 20 equal slices. "Most likely" is the middle (median), the bad case the 10th percentile and the
+            good case the 90th.
+          </p>
+          <h3>Inputs for this card</h3>
+          <dl class="inputs">
+            <div>
+              <dt>Forecast made from</dt>
+              <dd>
+                {card.projected_from ? `${card.projected_from} season and the two before it` : 'all seasons played'}
+              </dd>
+            </div>
+            <div>
+              <dt>Age at forecast</dt>
+              <dd>{card.age}</dd>
+            </div>
+            <div>
+              <dt>Similar players used</dt>
+              <dd>60, weighted by match score (top {cps.length} shown above)</dd>
+            </div>
+            <div>
+              <dt>Injury adjustment</dt>
+              <dd>{card.achilles_adjusted ? 'Yes: torn Achilles, scaled by past recoveries' : 'None'}</dd>
+            </div>
+            <div>
+              <dt>Options</dt>
+              <dd>
+                {card.featured ? 'Modeled from the contract terms' : 'Not modeled: every season treated as guaranteed'}
+              </dd>
+            </div>
+            <div>
+              <dt>Already banked</dt>
+              <dd class="num">{money(card.banked_M, true)}</dd>
+            </div>
+          </dl>
+          <p class="small">
+            Full method: <a href={url('/method/')}>How it works</a>. Code: <a href={`${CODE}/value.py`}>value.py</a>{' '}
+            (what a season is worth), <a href={`${CODE}/comps.py`}>comps.py</a> (similar players and futures),{' '}
+            <a href={`${CODE}/card.py`}>card.py</a> (the card).
+          </p>
+        </details>
+      </>
+    )}
+
     <section class="section">
-      <div class="section-head"><h2>Season by season</h2><span class="small muted">{card.projected_from ? `Forecast from ${card.projected_from} data` : 'All seasons played'}</span></div>
-      <YearsChart rows={yrs} name={card.player} />
-      <div class="tbl-wrap">
-        <table>
-          <thead><tr><th>Season</th><th>Option</th><th>Salary</th><th>Actual value</th><th>Low (1 in 10)</th><th>Middle</th><th>High (1 in 10)</th><th>Chance worth salary</th></tr></thead>
-          <tbody>{yrs.map((y) => <tr><td>{y.season}</td><td>{y.option || '–'}</td><td>{money(y.salary_M)}</td><td>{money(y.actual_M)}</td><td>{money(y.p10_M)}</td><td>{money(y.p50_M)}</td><td>{money(y.p90_M)}</td><td>{y.p_worth_salary != null ? pct(y.p_worth_salary) : '–'}</td></tr>)}</tbody>
-        </table>
+      <div class="section-head">
+        <h2>Stats</h2>
       </div>
+      <CareerTable player={player} />
     </section>
 
-    <div class="section"><Why card={card} /></div>
+    {cps.length > 0 && (
+      <section class="section">
+        <div class="section-head">
+          <h2>
+            Players most like him at the same age
+            <Term id="similar" />
+          </h2>
+          <span class="small muted">Matched on production, role, efficiency, size and pay</span>
+        </div>
+        <ol class="comps">
+          {cps.map((c) => (
+            <li>
+              <span class="num sim">{c.similarity}</span>
+              <span>
+                <strong>{c.comp}</strong>
+                <span class="muted small">
+                  {' '}
+                  {c.comp_season}, age {c.comp_age}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p class="small muted">The number is a match score out of 100.</p>
+      </section>
+    )}
 
-    {cps.length > 0 && <section class="section">
-      <div class="section-head"><h2>Similar past players</h2><span class="small muted">Closest matches at the same age, by production, role, efficiency, size and pay</span></div>
-      <ol class="comps">
-        {cps.map((c) => <li><span class="num sim">{c.similarity}</span><span><strong>{c.comp}</strong><span class="muted small"> {c.comp_season}, age {c.comp_age}</span></span></li>)}
-      </ol>
-      <p class="small muted">Similarity is out of 100.</p>
-    </section>}
-
-    {qs.length > 0 && <section class="section">
-      <div class="section-head"><h2>Famous last words</h2></div>
-      {qs.map((q) => <blockquote><p>“{q.quote}”</p><footer class="small">{q.speaker}, {q.said}. {q.context} <a href={q.url} rel="noopener">{q.source}</a></footer></blockquote>)}
-    </section>}
+    {qs.length > 0 && (
+      <section class="section">
+        <div class="section-head">
+          <h2>Famous last words</h2>
+        </div>
+        {qs.map((q) => (
+          <blockquote>
+            <p>“{q.quote}”</p>
+            <footer class="small">
+              {q.speaker}, {q.said}. {q.context}{' '}
+              <a href={q.url} rel="noopener">
+                {q.source}
+              </a>
+            </footer>
+          </blockquote>
+        ))}
+      </section>
+    )}
   </article>
 </Base>
+
 <style>
-  .head { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s5); align-items: center; border-bottom: 3px solid var(--ink); padding-bottom: var(--s5); }
-  .who h1 { margin: 6px 0 4px; }
-  .deal { font-size: 1.15rem; margin: 0; }
-  .who p { margin: 4px 0 0; }
-  .score { text-align: right; }
-  .big { font: 900 clamp(3.4rem, 9vw, 6rem)/1 var(--f-display); }
-  .big.yes { color: var(--yes); } .big.no { color: var(--no); } .big.flip { color: var(--flip); }
-  .comps { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2) var(--s5); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-  .comps li { display: flex; gap: var(--s3); align-items: baseline; border-bottom: 1px solid var(--rule); padding: 6px 0; }
-  .sim { font-weight: 600; color: var(--accent); min-width: 2ch; }
-  blockquote { margin: 0 0 var(--s5); border-left: 4px solid var(--accent); padding-left: var(--s4); }
-  blockquote p { font: 600 1.25rem/1.35 var(--f-body); margin-bottom: 6px; }
+  .crumbs {
+    color: var(--ink-3);
+    margin-bottom: var(--s4);
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .head {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--s5);
+    align-items: start;
+    border-bottom: 3px solid var(--ink);
+    padding-bottom: var(--s5);
+  }
+  .who h1 {
+    margin: 8px 0 4px;
+  }
+  .deal {
+    font-size: 1.15rem;
+    margin: 0;
+  }
+  .who p {
+    margin: 4px 0 0;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s5);
+    margin: var(--s4) 0 0;
+  }
+  .facts dt {
+    font: 700 0.8125rem/1.2 var(--f-body);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .facts dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+  }
+  .score {
+    text-align: right;
+  }
+  .big {
+    font: 900 clamp(3.4rem, 9vw, 6rem) / 1 var(--f-display);
+  }
+  .big.yes {
+    color: var(--yes);
+  }
+  .big.no {
+    color: var(--no);
+  }
+  .big.flip {
+    color: var(--flip);
+  }
+  .bio p:first-child {
+    font-size: 1.15rem;
+    max-width: 70ch;
+  }
+  .plain {
+    border: 2px solid var(--ink);
+    padding: var(--s4) var(--s5);
+    background: var(--paper-2);
+  }
+  .plain h2 {
+    margin: 0 0 var(--s2);
+  }
+  .lead-line {
+    font: 600 1.25rem/1.4 var(--f-body);
+    margin: 0 0 var(--s2);
+    max-width: 60ch;
+  }
+  .plain ul {
+    margin: 0 0 var(--s3);
+    padding-left: 1.2rem;
+  }
+  .howto summary,
+  .math summary {
+    cursor: pointer;
+    font-weight: 700;
+    min-height: 24px;
+  }
+  .howto ol {
+    padding-left: 1.4rem;
+  }
+  .howto li {
+    margin-bottom: 6px;
+  }
+  .math summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px var(--s3);
+    align-items: baseline;
+    border-top: 3px solid var(--ink);
+    padding-top: var(--s3);
+  }
+  .math .h3 {
+    font: 800 1.4rem/1.1 var(--f-display);
+    text-transform: uppercase;
+  }
+  .math h3 {
+    margin: var(--s5) 0 4px;
+  }
+  .futures {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: 4px var(--s3);
+    padding-left: 2rem;
+    margin: var(--s2) 0;
+  }
+  .futures .yes {
+    color: var(--yes);
+  }
+  .futures .no {
+    color: var(--no);
+  }
+  .inputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: var(--s3) var(--s5);
+  }
+  .inputs dt {
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  .inputs dd {
+    margin: 2px 0 0;
+  }
+  .comps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--s2) var(--s5);
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+  .comps li {
+    display: flex;
+    gap: var(--s3);
+    align-items: baseline;
+    border-bottom: 1px solid var(--rule);
+    padding: 6px 0;
+  }
+  .sim {
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 2ch;
+  }
+  blockquote {
+    margin: 0 0 var(--s5);
+    border-left: 4px solid var(--accent);
+    padding-left: var(--s4);
+  }
+  blockquote p {
+    font: 600 1.25rem/1.35 var(--f-body);
+    margin-bottom: 6px;
+  }
   @media (max-width: 720px) {
-    .head { grid-template-columns: auto 1fr; }
-    .score { grid-column: 1 / -1; text-align: left; display: flex; gap: var(--s4); align-items: baseline; flex-wrap: wrap; }
+    .head {
+      grid-template-columns: auto 1fr;
+      gap: var(--s4);
+    }
+    .score {
+      grid-column: 1 / -1;
+      text-align: left;
+      display: flex;
+      gap: var(--s4);
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
   }
 </style>

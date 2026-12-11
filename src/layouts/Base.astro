@@ -7,54 +7,108 @@ import '@fontsource/source-sans-3/700';
 import '@fontsource/ibm-plex-mono/400';
 import '@fontsource/ibm-plex-mono/600';
 import '../styles.css';
+import bs800 from '@fontsource/big-shoulders-display/files/big-shoulders-display-latin-800-normal.woff2?url';
+import bs900 from '@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2?url';
+import ss400 from '@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2?url';
+import mono400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+import mono600 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2?url';
+import ss700 from '@fontsource/source-sans-3/files/source-sans-3-latin-700-normal.woff2?url';
 import { url } from '../lib/data';
+import Search from '../components/Search.astro';
 
-interface Props { title: string; description: string; path: string; ogImage?: string }
-const { title, description, path } = Astro.props;
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  jsonLd?: Record<string, unknown>;
+}
+const { title, description, path, jsonLd } = Astro.props;
 const full = title === 'Bag Check' ? "Bag Check: who's worth the bag?" : `${title} | Bag Check`;
 const canonical = new URL(url(path), Astro.site).href;
 const nav = [
-  ['/', 'Board'], ['/teams/', 'Teams'], ['/free-agency-2027/', '2027 free agents'], ['/fun-facts/', 'Fun facts'],
-  ['/last-words/', 'Famous last words'], ['/scorecard/', 'Scorecard'], ['/method/', 'How it works'],
+  ['/', 'Board'],
+  ['/players/', 'Players'],
+  ['/teams/', 'Teams'],
+  ['/free-agency-2027/', '2027 free agents'],
+  ['/fun-facts/', 'Fun facts'],
+  ['/last-words/', 'Famous last words'],
+  ['/scorecard/', 'Scorecard'],
+  ['/method/', 'How it works'],
 ];
 const here = url(path);
 ---
+
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{full}</title>
-  <meta name="description" content={description} />
-  <link rel="canonical" href={canonical} />
-  <meta property="og:title" content={full} />
-  <meta property="og:description" content={description} />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content={canonical} />
-  <meta name="twitter:card" content="summary" />
-  <meta name="theme-color" content="#16130f" />
-  <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
-  <link rel="sitemap" href={url('/sitemap.xml')} />
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="mast">
-    <div class="wrap">
-      <a class="brand" href={url('/')} aria-label="Bag Check home">
-        <span class="brand-word">Bag Check</span><span class="brand-clock" aria-hidden="true">24</span>
-      </a>
-      <nav class="nav" aria-label="Main">
-        {nav.map(([p, label]) => <a href={url(p)} aria-current={here === url(p) || (p !== '/' && here.startsWith(url(p))) ? 'page' : undefined}>{label}</a>)}
-      </nav>
-    </div>
-  </header>
-  <main id="main"><div class="wrap"><slot /></div></main>
-  <footer class="foot">
-    <div class="wrap">
-      <p><strong>Bag Check</strong> is an independent fan project. It is not affiliated with, endorsed by or connected to the NBA or any team.</p>
-      <p>Stats: NBA.com, via public data dumps on GitHub. Salaries: ESPN (past seasons) and HoopsHype (current deals). Model outputs are estimates, not facts, and are for entertainment and discussion only.</p>
-      <p><a href={url('/method/')}>How it works</a> · <a href={url('/about/')}>About and contact</a></p>
-    </div>
-  </footer>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    {[bs800, bs900, ss400, ss700, mono400, mono600].map((f) => (
+      <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />
+    ))}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#16130f" />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <link rel="sitemap" href={url('/sitemap.xml')} />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="mast">
+      <div class="wrap">
+        <a class="brand" href={url('/')}>
+          <span class="brand-word">Bag Check</span>
+          <span class="brand-clock" aria-hidden="true">
+            24
+          </span>
+        </a>
+        <Search />
+        <nav class="nav" aria-label="Main">
+          {nav.map(([p, label]) => (
+            <a
+              href={url(p)}
+              aria-current={here === url(p) || (p !== '/' && here.startsWith(url(p))) ? 'page' : undefined}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="wrap">
+        <slot />
+      </div>
+    </main>
+    <footer class="foot">
+      <div class="wrap">
+        <p>
+          <strong>Bag Check</strong> is an independent fan project. It is not affiliated with, endorsed by or connected
+          to the NBA or any team.
+        </p>
+        <p>
+          Stats: NBA.com, via public data dumps on GitHub. Salaries: ESPN (past seasons) and HoopsHype (current deals).
+          Model outputs are estimates, not facts, and are for entertainment and discussion only.
+        </p>
+        <p>
+          <a href={url('/method/')}>How it works</a> · <a href={url('/glossary/')}>Glossary</a> ·{' '}
+          <a href={url('/about/')}>About and contact</a>
+        </p>
+      </div>
+    </footer>
+  </body>
 </html>

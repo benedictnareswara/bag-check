@@ -1,6 +1,13 @@
 ---
 import { initials, teamColor } from '../lib/data';
-interface Props { name: string; team: string; size?: 'lg' }
+interface Props {
+  name: string;
+  team: string;
+  size?: 'lg';
+}
 const { name, team, size } = Astro.props;
 ---
-<span class:list={['badge', size]} style={`background:${teamColor(team)}`} aria-hidden="true">{initials(name)}</span>
+
+<span class:list={['badge', size]} style={`background:${teamColor(team)}`} aria-hidden="true">
+  {initials(name)}
+</span>

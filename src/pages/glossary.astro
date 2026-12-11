@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { GLOSSARY } from '../lib/glossary';
+import { url } from '../lib/data';
+---
+
+<Base
+  title="Glossary"
+  description="Plain-English meanings of the words used on Bag Check: possible futures, what a player is worth, the verdict, bad and good cases, and more."
+  path="/glossary/"
+>
+  <h1>Glossary</h1>
+  <div class="prose">
+    <p class="lede">Every word on a Bag Check card, in plain English.</p>
+    <dl class="gloss">
+      {Object.entries(GLOSSARY).map(([id, g]) => (
+        <div id={id}>
+          <dt>{g.term}</dt>
+          <dd>
+            <p>
+              <strong>{g.short}</strong>
+            </p>
+            <p>{g.long}</p>
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <p>
+      Want the full math? See <a href={url('/method/')}>How it works</a>.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .gloss > div {
+    border-top: 1px solid var(--rule);
+    padding: var(--s4) 0;
+    scroll-margin-top: var(--s6);
+  }
+  .gloss > div:target {
+    background: var(--paper-2);
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  .gloss dt {
+    font: 800 1.5rem/1.1 var(--f-display);
+    text-transform: uppercase;
+  }
+  .gloss dd {
+    margin: var(--s2) 0 0;
+  }
+  .gloss p {
+    margin: 0 0 var(--s2);
+  }
+</style>

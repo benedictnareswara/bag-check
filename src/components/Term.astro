@@ -1,0 +1,62 @@
+---
+// A small "?" button that opens a one-line explanation. Uses the HTML popover attribute: works by tap,
+// click and keyboard, needs no script, and Esc closes it.
+import { GLOSSARY, termId } from '../lib/glossary';
+import { url } from '../lib/data';
+interface Props {
+  id: keyof typeof GLOSSARY;
+}
+const { id } = Astro.props;
+const g = GLOSSARY[id];
+const pid = termId(id);
+---
+
+<button type="button" class="term" popovertarget={pid} aria-label={`What is "${g.term}"?`}>
+  ?
+</button>
+<div id={pid} popover class="term-pop" role="note">
+  <strong>{g.term}</strong>
+  <p>{g.short}</p>
+  <a href={url(`/glossary/#${id}`)}>More in the glossary</a>
+</div>
+
+<style>
+  .term {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin-left: 4px;
+    padding: 0;
+    border: 1px solid var(--ink-3);
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink-2);
+    font: 700 0.8125rem/1 var(--f-body);
+    cursor: pointer;
+    vertical-align: middle;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .term:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .term-pop {
+    max-width: min(340px, calc(100vw - 32px));
+    padding: 14px 16px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 0.95rem/1.45 var(--f-body);
+    text-transform: none;
+    letter-spacing: 0;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  }
+  .term-pop p {
+    margin: 6px 0 8px;
+  }
+  .term-pop a {
+    font-size: 0.85rem;
+  }
+</style>

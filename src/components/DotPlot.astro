@@ -1,19 +1,31 @@
 ---
 // Quantile dot plot: 20 equally likely outcomes of total surplus (value minus pay), stacked in bins.
-interface Props { values: number[]; name: string }
+interface Props {
+  values: number[];
+  name: string;
+}
 const { values, name } = Astro.props;
-const W = 640, H = 170, padL = 16, padR = 16, padB = 34, r = 9;
-const lo = Math.min(0, ...values), hi = Math.max(0, ...values);
+const W = 640,
+  H = 170,
+  padL = 16,
+  padR = 16,
+  padB = 6,
+  r = 9;
+const lo = Math.min(0, ...values),
+  hi = Math.max(0, ...values);
 const span = hi - lo || 1;
 const nb = 18;
 const bw = span / nb;
 const x = (v: number) => padL + ((v - lo) / span) * (W - padL - padR);
 const stacks = new Map<number, number>();
-const pts = [...values].sort((a, b) => a - b).map((v) => {
-  const b = Math.min(nb - 1, Math.floor((v - lo) / bw));
-  const k = stacks.get(b) ?? 0; stacks.set(b, k + 1);
-  return { v, cx: x(lo + (b + 0.5) * bw), cy: H - padB - r - k * (2 * r + 2), ok: v >= 0 };
-});
+const pts = [...values]
+  .sort((a, b) => a - b)
+  .map((v) => {
+    const b = Math.min(nb - 1, Math.floor((v - lo) / bw));
+    const k = stacks.get(b) ?? 0;
+    stacks.set(b, k + 1);
+    return { v, cx: x(lo + (b + 0.5) * bw), cy: H - padB - r - k * (2 * r + 2), ok: v >= 0 };
+  });
 const good = values.filter((v) => v >= 0).length;
 const ticks = (() => {
   const step = [10, 20, 25, 50, 100, 200].find((s) => span / s <= 6) ?? 500;
@@ -23,18 +35,70 @@ const ticks = (() => {
 })();
 const fmt = (t: number) => (t === 0 ? '$0' : `${t > 0 ? '+' : '−'}$${Math.abs(t)}M`);
 ---
+
 <figure class="dots">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${name}: ${good} of 20 likely outcomes end with the deal worth it.`}>
+  <svg
+    viewBox={`0 0 ${W} ${H}`}
+    role="img"
+    aria-label={`${name}: ${good} of 20 likely outcomes end with the deal worth it.`}
+  >
     <rect x={padL} y="8" width={x(0) - padL} height={H - padB - 8} fill="var(--no)" opacity=".06" />
     <rect x={x(0)} y="8" width={W - padR - x(0)} height={H - padB - 8} fill="var(--yes)" opacity=".06" />
     <line x1={x(0)} x2={x(0)} y1="4" y2={H - padB} stroke="var(--ink)" stroke-width="1.5" />
-    {pts.map((p) => <circle cx={p.cx} cy={p.cy} r={r} fill={p.ok ? 'var(--yes)' : 'var(--no)'} stroke="var(--paper)" stroke-width="1.5"><title>{fmt(Math.round(p.v))}</title></circle>)}
+    {pts.map((p) => (
+      <circle
+        cx={p.cx}
+        cy={p.cy}
+        r={r}
+        fill={p.ok ? 'var(--yes)' : 'var(--no)'}
+        stroke="var(--paper)"
+        stroke-width="1.5"
+      >
+        <title>{fmt(Math.round(p.v))}</title>
+      </circle>
+    ))}
     <line x1={padL} x2={W - padR} y1={H - padB} y2={H - padB} stroke="var(--rule)" />
-    {ticks.map((t) => <text x={x(t)} y={H - padB + 18} text-anchor="middle" font-size="12" font-family="var(--f-num)" fill="var(--ink-3)">{fmt(t)}</text>)}
   </svg>
-  <figcaption class="small muted">Each dot is 1 of 20 equally likely outcomes for the whole deal: value produced minus salary paid. Green dots end with the deal worth it.</figcaption>
+  <div class="axis num" aria-hidden="true">
+    {ticks.map((t) => (
+      <span
+        class:list={[{ start: x(t) / W < 0.08, end: x(t) / W > 0.92 }]}
+        style={`left:${((x(t) / W) * 100).toFixed(2)}%`}
+      >
+        {fmt(t)}
+      </span>
+    ))}
+  </div>
+  <figcaption class="small muted">
+    Each dot is one of 20 equally likely futures for the whole deal: what he's worth minus what he's paid. Green dots
+    end with the team getting more than it pays.
+  </figcaption>
 </figure>
 <style>
-  .dots { margin: 0; }
-  svg { width: 100%; height: auto; display: block; }
+  .dots {
+    margin: 0;
+  }
+  .axis {
+    position: relative;
+    height: 1.5rem;
+    font-size: 0.8125rem;
+    color: var(--ink-3);
+  }
+  .axis span {
+    position: absolute;
+    top: 2px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .axis span.start {
+    transform: none;
+  }
+  .axis span.end {
+    transform: translateX(-100%);
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
 </style>

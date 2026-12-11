@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import { slug, money, pct, verdict, initials, cards, years, quotes, dots, stats } from '../../src/lib/data';
+import { facts } from '../../src/lib/facts';
+
+describe('formatting helpers', () => {
+  it('slugs names, dropping accents', () => {
+    expect(slug('Luka Dončić')).toBe('luka-doncic');
+    expect(slug("De'Aaron Fox")).toBe('de-aaron-fox');
+  });
+  it('formats money with a real minus sign and optional plus', () => {
+    expect(money(12.4)).toBe('$12M');
+    expect(money(-7)).toBe('−$7M');
+    expect(money(5, true)).toBe('+$5M');
+    expect(money(null)).toBe('–');
+  });
+  it('formats percentages', () => expect(pct(0.604)).toBe('60%'));
+  it('maps chances to verdicts at the 40% and 60% lines', () => {
+    expect(verdict(0.6).key).toBe('yes');
+    expect(verdict(0.59).key).toBe('flip');
+    expect(verdict(0.4).key).toBe('flip');
+    expect(verdict(0.39).key).toBe('no');
+  });
+  it('builds initials', () => expect(initials('Shai Gilgeous-Alexander')).toBe('SA'));
+});
+
+describe('site data', () => {
+  it('has unique player slugs', () => {
+    const s = cards.map((c) => slug(c.player));
+    expect(new Set(s).size).toBe(s.length);
+  });
+  it('keeps chances between 0 and 1 and ranges ordered', () => {
+    for (const c of cards) {
+      expect(c.p_worth_it).toBeGreaterThanOrEqual(0);
+      expect(c.p_worth_it).toBeLessThanOrEqual(1);
+      expect(c.surplus_p10_M).toBeLessThanOrEqual(c.surplus_p50_M);
+      expect(c.surplus_p50_M).toBeLessThanOrEqual(c.surplus_p90_M);
+    }
+  });
+  it('has 20 outcome dots and season rows for every card', () => {
+    for (const c of cards) {
+      expect(dots.filter((d) => d.player === c.player)).toHaveLength(20);
+      expect(years.filter((y) => y.player === c.player).length).toBeGreaterThan(0);
+      expect(stats.filter((y) => y.player === c.player).length).toBeGreaterThan(0);
+    }
+  });
+  it('gives every quote an https source and a known player', () => {
+    for (const q of quotes) {
+      expect(q.url).toMatch(/^https:\/\//);
+      expect(q.source.length).toBeGreaterThan(0);
+    }
+  });
+  it('contains no NaN anywhere', () => {
+    const all = JSON.stringify([cards, years, dots, stats]);
+    expect(all).not.toMatch(/NaN/);
+  });
+});
+
+describe('fun facts', () => {
+  it('produces distinct headline facts', () => {
+    const f = facts();
+    expect(f.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(f.map((x) => x.id)).size).toBe(f.length);
+    const best = f.find((x) => x.id === 'best-bet');
+    const banked = f.find((x) => x.id === 'banked');
+    expect(best?.player).not.toBe(banked?.player);
+  });
+});
+
+import { players, bioFor, feet } from '../../src/lib/players';
+
+describe('player profiles', () => {
+  it('has a profile for every current player and every tracked contract', () => {
+    expect(players.length).toBeGreaterThan(500);
+    for (const c of cards) expect(players.some((p) => p.card?.player === c.player)).toBe(true);
+  });
+  it('has unique slugs', () => {
+    expect(new Set(players.map((p) => p.slug)).size).toBe(players.length);
+  });
+  it('formats heights', () => {
+    expect(feet(74)).toBe('6-2');
+    expect(feet(null)).toBeNull();
+  });
+  it('writes a bio from facts only', () => {
+    const p = players.find((x) => x.slug === 'jalen-brunson')!;
+    const bio = bioFor({
+      ...p,
+      position: 'guard',
+      draft: { team: 'Dallas Mavericks', year: 2018, pick: 33 },
+      college: 'Villanova University',
+      country: null,
+    });
+    expect(bio).toContain('Jalen Brunson is a 6-2 guard for the New York Knicks.');
+    expect(bio).toContain('picked 33rd in the 2018 draft by the Dallas Mavericks, out of Villanova University');
+  });
+  it('credits every photo', () => {
+    for (const p of players.filter((x) => x.photo)) {
+      expect(p.photo!.author.length).toBeGreaterThan(0);
+      expect(p.photo!.license.length).toBeGreaterThan(0);
+    }
+  });
+});

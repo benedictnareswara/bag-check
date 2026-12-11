@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Board from '../components/Board.astro';
+import { cards, url } from '../lib/data';
+---
+
+<Base
+  title="All contracts"
+  description={`All ${cards.length} NBA contracts with two or more seasons left, with the chance each one is worth it.`}
+  path="/contracts/"
+>
+  <h1>All {cards.length} contracts</h1>
+  <p class="lede">
+    Every NBA contract with two or more seasons left from 2026-27, sorted by the chance it's worth it. New to this? Read
+    <a href={url('/glossary/')}>the glossary</a> first.
+  </p>
+  <Board rows={cards} />
+</Base>

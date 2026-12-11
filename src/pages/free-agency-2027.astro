@@ -4,23 +4,52 @@ import { fa2027, money, teamColor, initials } from '../lib/data';
 const max = Math.max(...fa2027.map((r) => r.four_year_p90_M));
 const x = (v: number) => (100 * v) / max;
 ---
-<Base title="2027 free agents" description="What next summer's NBA free agents project to be worth over four seasons from 2027-28, with low, middle and high cases." path="/free-agency-2027/">
+
+<Base
+  title="2027 free agents"
+  description="What next summer's NBA free agents project to be worth over four seasons from 2027-28, with low, middle and high cases."
+  path="/free-agency-2027/"
+>
   <h1>2027 free agents</h1>
-  <p class="lede">What each player projects to be worth over four seasons from 2027-28, before anyone signs. We'll grade these against the real contracts next summer.</p>
-  <div class="tbl-wrap">
+  <p class="lede">
+    What each player projects to be worth over four seasons from 2027-28, before anyone signs. We'll grade these against
+    the real contracts next summer.
+  </p>
+  <div class="tbl-wrap" tabindex="0" role="region" aria-label="Scrollable table">
     <table>
-      <thead><tr><th>Player</th><th>Age in 2027-28</th><th>Pay now</th><th>Year 1 value</th><th class="l range-h">4-year value: low · middle · high</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Player</th>
+          <th>Age in 2027-28</th>
+          <th>Pay now</th>
+          <th>Year 1 value</th>
+          <th class="l range-h">4-year value: low · middle · high</th>
+        </tr>
+      </thead>
       <tbody>
         {fa2027.map((r) => (
           <tr>
-            <td class="player"><span class="badge" style={`background:${teamColor(r.team)}`} aria-hidden="true">{initials(r.player)}</span> {r.player} <span class="muted small">{r.team}</span></td>
+            <td class="player">
+              <span class="badge" style={`background:${teamColor(r.team)}`} aria-hidden="true">
+                {initials(r.player)}
+              </span>{' '}
+              {r.player} <span class="muted small">{r.team}</span>
+            </td>
             <td>{r.age_2027_28}</td>
             <td>{money(r.salary_2026_27_M)}</td>
             <td>{money(r.y1_p50_M)}</td>
             <td class="l">
-              <span class="rng" aria-label={`${money(r.four_year_p10_M)} to ${money(r.four_year_p90_M)}, middle ${money(r.four_year_p50_M)}`}>
-                <span class="track"><i style={`left:${x(r.four_year_p10_M)}%;width:${x(r.four_year_p90_M) - x(r.four_year_p10_M)}%`}></i><b style={`left:${x(r.four_year_p50_M)}%`}></b></span>
-                <span class="num small">{money(r.four_year_p10_M)} · <strong>{money(r.four_year_p50_M)}</strong> · {money(r.four_year_p90_M)}</span>
+              <span
+                class="rng"
+                aria-label={`${money(r.four_year_p10_M)} to ${money(r.four_year_p90_M)}, middle ${money(r.four_year_p50_M)}`}
+              >
+                <span class="track">
+                  <i style={`left:${x(r.four_year_p10_M)}%;width:${x(r.four_year_p90_M) - x(r.four_year_p10_M)}%`}></i>
+                  <b style={`left:${x(r.four_year_p50_M)}%`}></b>
+                </span>
+                <span class="num small">
+                  {money(r.four_year_p10_M)} · <strong>{money(r.four_year_p50_M)}</strong> · {money(r.four_year_p90_M)}
+                </span>
               </span>
             </td>
           </tr>
@@ -31,9 +60,38 @@ const x = (v: number) => (100 * v) / max;
   <p class="small muted">Low and high are the 1-in-10 cases on either side.</p>
 </Base>
 <style>
-  .player .badge { width: 28px; height: 28px; font-size: .78rem; vertical-align: middle; margin-right: 6px; }
-  .rng { display: inline-flex; gap: var(--s3); align-items: center; }
-  .track { position: relative; width: 180px; height: 12px; background: var(--paper-2); display: inline-block; }
-  .track i { position: absolute; top: 4px; height: 4px; background: var(--accent); opacity: .5; }
-  .track b { position: absolute; top: 0; width: 4px; height: 12px; background: var(--accent); transform: translateX(-2px); }
+  .player .badge {
+    width: 28px;
+    height: 28px;
+    font-size: 0.8125rem;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  .rng {
+    display: inline-flex;
+    gap: var(--s3);
+    align-items: center;
+  }
+  .track {
+    position: relative;
+    width: 180px;
+    height: 12px;
+    background: var(--paper-2);
+    display: inline-block;
+  }
+  .track i {
+    position: absolute;
+    top: 4px;
+    height: 4px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+  .track b {
+    position: absolute;
+    top: 0;
+    width: 4px;
+    height: 12px;
+    background: var(--accent);
+    transform: translateX(-2px);
+  }
 </style>

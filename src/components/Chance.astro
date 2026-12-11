@@ -1,10 +1,15 @@
 ---
 import { verdict, pct } from '../lib/data';
-interface Props { p: number }
+interface Props {
+  p: number;
+}
 const { p } = Astro.props;
 const v = verdict(p);
 ---
+
 <span class:list={['chance', 'verdict', v.key]} title={v.label}>
-  <span class="bar" aria-hidden="true"><i style={`width:${Math.round(100 * p)}%`}></i></span>
+  <span class="bar" aria-hidden="true">
+    <i style={`width:${Math.round(100 * p)}%`}></i>
+  </span>
   <span class="num">{pct(p)}</span>
 </span>

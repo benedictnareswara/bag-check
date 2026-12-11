@@ -1,19 +1,108 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Board from '../../components/Board.astro';
-import { cards, teamName, teamColor, money } from '../../lib/data';
+import { cards, teamName, teamColor, money, TEAMS, url, initials } from '../../lib/data';
+import { roster, feet } from '../../lib/players';
 export function getStaticPaths() {
-  return [...new Set(cards.map((c) => c.team))].map((t) => ({ params: { team: t.toLowerCase() }, props: { t } }));
+  return Object.keys(TEAMS).map((t) => ({ params: { team: t.toLowerCase() }, props: { t } }));
 }
 const { t } = Astro.props as { t: string };
-const rows = cards.filter((c) => c.team === t);
-const total = rows.reduce((s, c) => s + c.total_M, 0);
-const net = rows.reduce((s, c) => s + c.surplus_p50_M, 0);
+const deals = cards.filter((c) => c.team === t);
+const total = deals.reduce((s, c) => s + c.total_M, 0);
+const net = deals.reduce((s, c) => s + c.surplus_p50_M, 0);
+const players = roster(t);
 ---
-<Base title={`${teamName(t)} contracts`} description={`${teamName(t)}: ${rows.length} tracked contracts worth ${money(total)}, with the chance each one pays off.`} path={`/teams/${t.toLowerCase()}/`}>
-  <p class="kicker"><span class="team-chip" style={`color:${teamColor(t)}`}>{t}</span></p>
+
+<Base
+  title={`${teamName(t)} roster and contracts`}
+  description={`${teamName(t)}: the ${players.length} players who have played this season, and the chance the team's biggest contracts pay off.`}
+  path={`/teams/${t.toLowerCase()}/`}
+>
+  <p class="kicker">
+    <span class="team-chip" style={`--team:${teamColor(t)}`}>
+      {t}
+    </span>
+  </p>
   <h1>{teamName(t)}</h1>
-  <p class="lede num">{rows.length} tracked contract{rows.length === 1 ? '' : 's'} · {money(total)} committed · middle outcome {money(net, true)}</p>
-  <Board rows={rows} filters={false} />
-  <p class="small muted">Only the league's biggest recent deals are tracked so far, so this isn't the team's full payroll.</p>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Big contracts</h2>
+      {deals.length > 0 && (
+        <span class="small muted num">
+          {money(total)} committed · middle outcome {money(net, true)}
+        </span>
+      )}
+    </div>
+    {deals.length ? (
+      <Board rows={deals} filters={false} />
+    ) : (
+      <p>None of this team's contracts are tracked yet. Risk cards cover the league's biggest recent deals.</p>
+    )}
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Roster</h2>
+      <span class="small muted">{players.length} players this season</span>
+    </div>
+    <ul class="roster">
+      {players.map((p) => {
+        const s = p.seasons[p.seasons.length - 1];
+        return (
+          <li>
+            <a href={url(`/players/${p.slug}/`)}>
+              {p.photo ? (
+                <img src={url('/' + p.photo.file)} alt="" width="64" height="80" loading="lazy" decoding="async" />
+              ) : (
+                <span class="badge" style={`background:${teamColor(t)}`} aria-hidden="true">
+                  {initials(p.name)}
+                </span>
+              )}
+              <span>
+                <strong>{p.name}</strong>
+                <span class="small muted num">
+                  {[p.position, feet(p.height_in), s ? `${s.ppg} PPG` : null].filter(Boolean).join(' · ')}
+                </span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
 </Base>
+
+<style>
+  .roster {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--s3) var(--s5);
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+  .roster a {
+    display: flex;
+    gap: var(--s3);
+    align-items: center;
+    text-decoration: none;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--rule);
+    min-height: 64px;
+  }
+  .roster a > span:last-child {
+    display: grid;
+  }
+  .roster img {
+    width: 48px;
+    height: 60px;
+    object-fit: cover;
+    object-position: 50% 15%;
+    background: var(--paper-3);
+  }
+  .roster .badge {
+    width: 48px;
+    height: 48px;
+  }
+</style>

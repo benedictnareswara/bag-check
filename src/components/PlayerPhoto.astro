@@ -1,0 +1,72 @@
+---
+import Badge from './Badge.astro';
+import { url } from '../lib/data';
+import type { Player } from '../lib/players';
+interface Props {
+  player: Player;
+}
+const { player } = Astro.props;
+const ph = player.photo;
+---
+
+{ph ? (
+  <figure class="ph">
+    <img
+      src={url('/' + ph.file)}
+      alt={`${player.name}`}
+      width={ph.width ?? 320}
+      height={ph.height ?? 400}
+      loading="eager"
+      decoding="async"
+    />
+    <figcaption>
+      Photo: {ph.author}
+      {ph.license_url ? (
+        <>
+          , <a href={ph.license_url}>{ph.license}</a>
+        </>
+      ) : (
+        <>, {ph.license}</>
+      )}
+      {ph.source_url && (
+        <>
+          {' '}
+          · <a href={ph.source_url}>source</a>
+        </>
+      )}
+    </figcaption>
+  </figure>
+) : (
+  <Badge name={player.name} team={player.team} size="lg" />
+)}
+
+<style>
+  .ph {
+    margin: 0;
+    width: 160px;
+  }
+  img {
+    display: block;
+    width: 160px;
+    height: 200px;
+    object-fit: cover;
+    object-position: 50% 20%;
+    background: var(--paper-3);
+    border-bottom: 4px solid var(--ink);
+  }
+  figcaption {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--ink-3);
+    margin-top: 4px;
+  }
+  @media (max-width: 720px) {
+    .ph,
+    img {
+      width: 112px;
+    }
+    img {
+      height: 140px;
+    }
+  }
+</style>
