@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Verdict from '../components/Verdict.astro';
+import { quotes, cards, playerUrl, pct } from '../lib/data';
+const byName = new Map(cards.map((c) => [c.player, c]));
+---
+<Base title="Famous last words" description="What players and executives said about big NBA contracts, next to what the numbers now say." path="/last-words/">
+  <h1>Famous last words</h1>
+  <p class="lede">What players and team executives said about these deals, set next to what the model says now. Every quote links to where it was reported.</p>
+  {quotes.map((q) => { const c = byName.get(q.player); return (
+    <article class="q">
+      <blockquote><p>“{q.quote}”</p></blockquote>
+      <p class="small"><strong>{q.speaker}</strong>, {q.said}. {q.context} <a href={q.url} rel="noopener">{q.source}</a></p>
+      {c && <p class="small model">The model on <a href={playerUrl(c.player)}>{c.player}'s deal</a>: <strong class="num">{pct(c.p_worth_it)}</strong> chance it's worth it. <Verdict p={c.p_worth_it} /></p>}
+    </article>); })}
+</Base>
+<style>
+  .q { border-top: 2px solid var(--ink); padding: var(--s5) 0; }
+  blockquote { margin: 0; }
+  blockquote p { font: 700 clamp(1.4rem, 3vw, 2rem)/1.25 var(--f-body); max-width: 40ch; }
+  .model { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
+</style>

@@ -1,0 +1,16 @@
+{
+  "name": "bag-check",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource/big-shoulders-display": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/source-sans-3": "^5.3.2",
+    "astro": "^7.5.0"
+  }
+}

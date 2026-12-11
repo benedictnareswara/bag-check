@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import { bt, btCoverage, btCalibration, btDeals, money, pct } from '../lib/data';
+// Calibration chart: predicted chance vs share that actually paid off, dot size by number of deals.
+const W = 420, H = 420, p = 48;
+const sx = (v: number) => p + v * (W - 2 * p);
+const sy = (v: number) => H - p - v * (H - 2 * p);
+const maxN = Math.max(...btCalibration.map((r) => r.deals));
+const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
+---
+<Base title="Scorecard" description="How Bag Check's contract forecasts did on 246 past NBA deals signed 2015 to 2022: range coverage, calibration and accuracy." path="/scorecard/">
+  <h1>Scorecard</h1>
+  <p class="lede">Before trusting a forecast, check its record. We ran the model on {bt.deals} contracts signed from 2015 to 2022, using only what was known when each was signed, then compared it with what happened.</p>
+
+  <dl class="kpis num">
+    <div><dt>Seasons inside the 8-in-10 range</dt><dd>{pct(bt.inside_band)}</dd><span class="small muted">Target 80%. {pct(bt.above_p90)} came in above, {pct(bt.below_p10)} below.</span></div>
+    <div><dt>Brier score (lower is better)</dt><dd>{bt.brier_model}</dd><span class="small muted">"Last season repeats" scores {bt.brier_persistence}; guessing the base rate scores {bt.brier_base_rate}.</span></div>
+    <div><dt>Typical miss per deal</dt><dd>{money(bt.mae_model)}</dd><span class="small muted">vs {money(bt.mae_persistence)} for "last season repeats".</span></div>
+  </dl>
+
+  <section class="section two">
+    <div>
+      <div class="section-head"><h2>Calibration</h2></div>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Predicted chance against the share of deals that paid off.">
+        {ticks.map((t) => <g>
+          <line x1={sx(t)} x2={sx(t)} y1={sy(0)} y2={sy(1)} stroke="var(--rule)" />
+          <line x1={sx(0)} x2={sx(1)} y1={sy(t)} y2={sy(t)} stroke="var(--rule)" />
+          <text x={sx(t)} y={H - p + 18} text-anchor="middle" font-size="12" font-family="var(--f-num)" fill="var(--ink-3)">{Math.round(t * 100)}%</text>
+          <text x={p - 8} y={sy(t) + 4} text-anchor="end" font-size="12" font-family="var(--f-num)" fill="var(--ink-3)">{Math.round(t * 100)}%</text>
+        </g>)}
+        <line x1={sx(0)} y1={sy(0)} x2={sx(1)} y2={sy(1)} stroke="var(--ink-3)" stroke-dasharray="4 4" />
+        <text x={sx(0.62)} y={sy(0.55)} font-size="12" fill="var(--ink-3)" font-family="var(--f-body)">perfect</text>
+        {btCalibration.map((r) => <circle cx={sx(r.predicted)} cy={sy(r.actual)} r={5 + 14 * Math.sqrt(r.deals / maxN)} fill="var(--accent)" fill-opacity=".75" stroke="var(--paper)"><title>{`Predicted ${pct(r.predicted)}, actual ${pct(r.actual)}, ${r.deals} deals`}</title></circle>)}
+        <text x={W / 2} y={H - 8} text-anchor="middle" font-size="12" fill="var(--ink-2)" font-family="var(--f-body)">Predicted chance</text>
+        <text transform={`translate(12 ${H / 2}) rotate(-90)`} text-anchor="middle" font-size="12" fill="var(--ink-2)" font-family="var(--f-body)">Share that paid off</text>
+      </svg>
+      <p class="small">Dots above the line mean the model was too cautious. That's the main fix planned for the next model version.</p>
+    </div>
+    <div>
+      <div class="section-head"><h2>Range held, by contract year</h2></div>
+      <table>
+        <thead><tr><th>Contract year</th><th class="l">Inside the 8-in-10 range</th></tr></thead>
+        <tbody>{btCoverage.map((r) => <tr><td>Year {r.contract_year}</td><td class="l"><span class="cov"><i style={`width:${100 * r.inside_band}%`}></i><b></b></span> {pct(r.inside_band)}</td></tr>)}</tbody>
+      </table>
+      <p class="small muted">The mark shows the 80% target.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Sample of past deals</h2></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Deal</th><th>Years</th><th>Total</th><th>Predicted chance</th><th>Projected</th><th>Actual</th><th>Worth it?</th></tr></thead>
+        <tbody>{btDeals.map((d) => <tr><td>{d.deal}</td><td>{d.years}</td><td>{money(d.total_M)}</td><td>{pct(d.p_worth_it)}</td><td>{money(d.projected_surplus_M, true)}</td><td>{money(d.actual_surplus_M, true)}</td><td class:list={['verdict', d.worth_it === 'yes' ? 'yes' : 'no']}>{d.worth_it === 'yes' ? '▲ Yes' : '▼ No'}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+</Base>
+<style>
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s5); margin: var(--s5) 0 0; }
+  .kpis div { border-left: 3px solid var(--wood); padding-left: var(--s3); }
+  .kpis dt { font: 700 .72rem/1.2 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .kpis dd { margin: 4px 0; font-size: 2rem; font-weight: 600; }
+  .two { display: grid; gap: var(--s6); grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  svg { width: 100%; max-width: 460px; height: auto; display: block; }
+  .cov { position: relative; display: inline-block; width: 160px; height: 10px; background: var(--paper-2); vertical-align: middle; margin-right: 8px; }
+  .cov i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+  .cov b { position: absolute; left: 80%; top: -3px; width: 2px; height: 16px; background: var(--ink); }
+</style>

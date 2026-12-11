@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Board from '../components/Board.astro';
+import Badge from '../components/Badge.astro';
+import { cards, bt, playerUrl, url, money } from '../lib/data';
+import { facts } from '../lib/facts';
+const likely = cards.filter((c) => c.p_worth_it >= 0.6).length;
+const unlikely = cards.filter((c) => c.p_worth_it < 0.4).length;
+const committed = cards.reduce((s, c) => s + c.total_M, 0);
+const feat = facts().slice(0, 3);
+const byName = new Map(cards.map((c) => [c.player, c]));
+---
+<Base title="Bag Check" description="Which NBA contracts will be worth it? Season-by-season value ranges and the chance each big deal pays off, tested on 246 past contracts." path="/">
+  <section class="hero">
+    <p class="kicker">NBA contract risk cards · data through 2025-26</p>
+    <h1>Who's worth<br />the bag?</h1>
+    <p class="lede">For {cards.length} of the league's biggest deals, Bag Check shows what each season is likely to be worth and the chance the whole contract pays off. It works this out from what happened to similar players at the same age.</p>
+    <dl class="kpis num">
+      <div><dt>Contracts tracked</dt><dd>{cards.length}</dd></div>
+      <div><dt>Money committed</dt><dd>${(committed / 1000).toFixed(2)}B</dd></div>
+      <div><dt class="yes">▲ Likely worth it</dt><dd>{likely}</dd></div>
+      <div><dt class="no">▼ Unlikely</dt><dd>{unlikely}</dd></div>
+      <div><dt>Past forecasts inside range</dt><dd><a href={url('/scorecard/')}>{Math.round(100 * bt.inside_band)}%</a></dd></div>
+    </dl>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>The board</h2><span class="small muted">Sorted by chance the deal is worth it</span></div>
+    <Board rows={cards} />
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Headlines</h2><a class="small" href={url('/fun-facts/')}>All fun facts</a></div>
+    <div class="grid3">
+      {feat.map((f) => { const c = f.player ? byName.get(f.player) : undefined; return (
+        <div class="tile">
+          <div class="kicker">{f.kicker}</div>
+          <div class="big">{f.headline}</div>
+          {c && <a class="who" href={playerUrl(c.player)}><Badge name={c.player} team={c.team} />{c.player}</a>}
+          <p class="small">{f.detail}</p>
+        </div>); })}
+    </div>
+  </section>
+</Base>
+<style>
+  .hero { border-bottom: 3px solid var(--ink); padding-bottom: var(--s6); }
+  .hero h1 { font-size: clamp(3.4rem, 11vw, 8rem); margin: var(--s3) 0 var(--s4); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s4); margin: var(--s5) 0 0; }
+  .kpis div { border-left: 3px solid var(--wood); padding-left: var(--s3); }
+  .kpis dt { font: 700 .72rem/1.2 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .kpis dt.yes { color: var(--yes); } .kpis dt.no { color: var(--no); }
+  .kpis dd { margin: 4px 0 0; font-size: 1.9rem; font-weight: 600; }
+  .who { display: inline-flex; gap: var(--s2); align-items: center; font-weight: 600; text-decoration: none; margin-bottom: var(--s2); }
+  .who :global(.badge) { width: 28px; height: 28px; font-size: .8rem; }
+</style>

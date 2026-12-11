@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Badge from '../components/Badge.astro';
+import { cards, playerUrl } from '../lib/data';
+import { facts } from '../lib/facts';
+const byName = new Map(cards.map((c) => [c.player, c]));
+const list = facts();
+---
+<Base title="Fun facts" description="Superlatives from Bag Check's NBA contract forecasts: safest bet, toughest contract, biggest gamble and more." path="/fun-facts/">
+  <h1>Fun facts</h1>
+  <p class="lede">All worked out from the same data as the contract cards, and recalculated every time the data updates.</p>
+  <div class="grid3">
+    {list.map((f) => { const c = f.player ? byName.get(f.player) : undefined; return (
+      <div class="tile" id={f.id}>
+        <div class="kicker">{f.kicker}</div>
+        <div class="big">{f.headline}</div>
+        {c && <a class="who" href={playerUrl(c.player)}><Badge name={c.player} team={c.team} />{c.player}</a>}
+        <p class="small">{f.detail}</p>
+      </div>); })}
+  </div>
+</Base>
+<style>
+  .grid3 { margin-top: var(--s5); }
+  .tile .big { font-size: 2.2rem; }
+  .who { display: inline-flex; gap: var(--s2); align-items: center; font-weight: 600; text-decoration: none; margin-bottom: var(--s2); }
+  .who :global(.badge) { width: 28px; height: 28px; font-size: .8rem; }
+</style>

@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/data';
+---
+<Base title="Page not found" description="This page doesn't exist." path="/404">
+  <h1>Air ball</h1>
+  <p class="lede">That page doesn't exist. <a href={url('/')}>Back to the board</a>.</p>
+</Base>
