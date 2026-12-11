@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.3.0 - 2026-12-11
+
 - Admin view at /admin (Sveltia CMS): edit player bios and photos, Famous last words quotes, tracked contracts and the About page. Every edit is a commit; CI validates it before it deploys.
 - CI rebuilds forecasts from the model and content on every run, so content edits go live without a manual step.
 
