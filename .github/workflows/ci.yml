@@ -29,14 +29,20 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Model tests
         run: python -m pytest -q tests
-      - name: Rebuild forecasts and check site data is in sync
+      - name: Rebuild forecasts and site data from the model and content
         run: |
           mkdir -p outputs
           python run_all.py > /dev/null
           python export_page_data.py
           python export_site_data.py
           python export_players.py
-          git diff --exit-code -- ../src/data || (echo "::error::src/data is out of date. Run the model and commit the result." && exit 1)
+      - name: Note if the committed site data is out of date
+        run: git diff --quiet -- ../src/data || echo "::notice::src/data differs from the committed copy; this build uses the fresh data."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-data
+          path: src/data
+          retention-days: 7
 
   checks:
     needs: model
@@ -47,6 +53,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-data
+          path: src/data
       - run: npm ci
       - name: Type check
         run: npm run check

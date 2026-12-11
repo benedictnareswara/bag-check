@@ -113,7 +113,7 @@ export const players: Player[] = playersRaw.map((raw) => {
   if (o?.hide_photo) photo = null;
   if (o?.photo && o.photo_author && o.photo_license)
     photo = {
-      file: o.photo.replace(/^\//, ''),
+      file: o.photo.replace(/^\/(bag-check\/)?/, ''),
       author: o.photo_author,
       license: o.photo_license,
       license_url: o.photo_license_url,

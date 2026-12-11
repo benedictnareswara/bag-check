@@ -1,0 +1,140 @@
+# Bag Check admin (Sveltia CMS). Sign in with a fine-grained GitHub token limited to this repo.
+backend:
+  name: github
+  repo: benedictnareswara/bag-check
+  branch: main
+  commit_messages:
+    create: 'content: add {{collection}} "{{slug}}"'
+    update: 'content: update {{collection}} "{{slug}}"'
+    delete: 'content: delete {{collection}} "{{slug}}"'
+    uploadMedia: 'content: upload "{{path}}"'
+    deleteMedia: 'content: delete "{{path}}"'
+
+site_url: https://benedictnareswara.github.io/bag-check/
+display_url: https://benedictnareswara.github.io/bag-check/
+media_folder: public/players/custom
+public_folder: /players/custom
+
+collections:
+  - name: content
+    label: Site content
+    files:
+      - name: players
+        label: Player bios and photos
+        file: content/players.json
+        format: json
+        description: >-
+          Override the automatic bio or photo for any player. Use the player's name exactly as it appears on the site.
+          Only upload photos you have the right to use, and always fill in the credit.
+        fields:
+          - name: players
+            label: Players
+            widget: list
+            summary: '{{fields.name}}'
+            fields:
+              - { name: name, label: Player name, widget: string }
+              - { name: bio, label: Bio (leave empty to use the automatic one), widget: text, required: false }
+              - {
+                  name: position,
+                  label: Position,
+                  widget: string,
+                  required: false,
+                  hint: 'For example: guard, forward, center',
+                }
+              - { name: photo, label: Photo, widget: image, required: false }
+              - { name: photo_author, label: Photo author, widget: string, required: false }
+              - {
+                  name: photo_license,
+                  label: Photo license,
+                  widget: string,
+                  required: false,
+                  hint: 'For example: CC BY 4.0, or "Own photo"',
+                }
+              - { name: photo_license_url, label: License link, widget: string, required: false }
+              - { name: photo_source, label: Photo source link, widget: string, required: false }
+              - { name: hide_photo, label: Hide the automatic photo, widget: boolean, default: false, required: false }
+
+      - name: quotes
+        label: Famous last words
+        file: content/quotes.json
+        format: json
+        description: Only real quotes, each with a link to where it was published.
+        fields:
+          - name: quotes
+            label: Quotes
+            widget: list
+            summary: '{{fields.speaker}}: {{fields.quote}}'
+            fields:
+              - {
+                  name: id,
+                  label: ID (short,
+                  unique,
+                  e.g. brunson-2024),
+                  widget: string,
+                  pattern: ['^[a-z0-9-]+$', 'Lowercase letters, numbers and dashes only'],
+                }
+              - { name: player, label: Player the quote is about, widget: string }
+              - { name: speaker, label: Who said it, widget: string }
+              - {
+                  name: said,
+                  label: When (YYYY-MM),
+                  widget: string,
+                  pattern: ['^\d{4}-\d{2}$', 'Use the form 2024-08'],
+                }
+              - { name: quote, label: Quote, widget: text }
+              - { name: context, label: Context, widget: text }
+              - { name: source, label: Source name, widget: string, hint: 'For example: ESPN' }
+              - { name: url, label: Source link, widget: string, pattern: ['^https://', 'Must start with https://'] }
+
+      - name: contracts
+        label: Tracked contracts
+        file: content/contracts.json
+        format: json
+        description: >-
+          Contracts that get a risk card. Salaries are looked up automatically; fill them in only if a deal is too new
+          to be in the salary data. Seasons are written like 2025-26.
+        fields:
+          - name: contracts
+            label: Contracts
+            widget: list
+            summary: '{{fields.player}} ({{fields.first_season}}, {{fields.years}} yrs)'
+            fields:
+              - { name: player, label: Player name, widget: string }
+              - {
+                  name: first_season,
+                  label: First season,
+                  widget: string,
+                  pattern: ['^\d{4}-\d{2}$', 'Use the form 2025-26'],
+                }
+              - { name: years, label: Years, widget: number, value_type: int, min: 1, max: 6 }
+              - name: options
+                label: Option for each season, in order
+                widget: list
+                field: { name: option, label: Option, widget: select, options: [none, PO, TO, ETO], default: none }
+              - name: salaries_M
+                label: Salaries in $M, one per season (optional)
+                widget: list
+                required: false
+                field: { name: salary, label: Salary ($M), widget: number, value_type: float }
+              - {
+                  name: base_season,
+                  label: Forecast from season (optional),
+                  widget: string,
+                  required: false,
+                  pattern: ['^(\d{4}-\d{2})?$', 'Use the form 2024-25'],
+                }
+              - {
+                  name: return_season,
+                  label: Returns from Achilles injury in (optional),
+                  widget: string,
+                  required: false,
+                  pattern: ['^(\d{4}-\d{2})?$', 'Use the form 2025-26'],
+                }
+              - { name: note, label: Note, widget: string, required: false }
+
+      - name: about
+        label: About page
+        file: content/about.md
+        fields:
+          - { name: title, label: Title, widget: string }
+          - { name: body, label: Text, widget: markdown }

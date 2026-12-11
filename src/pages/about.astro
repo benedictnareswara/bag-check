@@ -1,19 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
+import { Content, frontmatter } from '../../content/about.md';
 ---
 
 <Base title="About" description="About Bag Check, an independent NBA contract forecasting project." path="/about/">
-  <h1>About</h1>
+  <h1>{frontmatter.title}</h1>
   <div class="prose">
-    <p class="lede">Bag Check is an independent fan project about NBA contracts: who's worth the bag, and who isn't.</p>
-    <p>
-      It is not affiliated with, endorsed by or connected to the NBA, its teams or its players. Team names and
-      abbreviations are used only to say which team is meant. The site uses no NBA logos or NBA photos.
-    </p>
-    <p>Forecasts are estimates for discussion and entertainment. They are not betting or financial advice.</p>
-    <p>
-      Spotted an error, or want something removed?{' '}
-      <a href="https://github.com/benedictnareswara/bag-check/issues">Open an issue on GitHub</a>.
-    </p>
+    <Content />
   </div>
 </Base>
+
+<style>
+  .prose :global(p:first-child) {
+    font-size: 1.2rem;
+    color: var(--ink-2);
+  }
+</style>
