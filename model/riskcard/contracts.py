@@ -49,3 +49,30 @@ def load(path="../content/contracts.json", salaries_path="data/salaries_by_seaso
                         base_season=season_end_year(base) if base else None,
                         return_season=season_end_year(ret) if ret else None))
     return out
+
+
+def auto(df, salaries_path="data/salaries_by_season.csv", first=2027, min_years=2, exclude=()):
+    """Every current multi-year contract: players who played last season and have salaries
+    for at least `min_years` straight seasons from `first` (2026-27). Options aren't in the
+    salary data, so none are modeled for these contracts."""
+    sal = pd.read_csv(salaries_path)
+    last = df[df.season == first - 1].drop_duplicates("player_id", keep="last").copy()
+    last["k"] = last["name"].map(norm_name)
+    skip = {norm_name(x) for x in exclude}
+    by_k = {k: g.set_index("season").salary for k, g in sal[sal.season >= first].groupby("k")}
+    out = []
+    for r in last.itertuples():
+        if r.k in skip or r.k not in by_k:
+            continue
+        s = by_k[r.k]
+        seasons = []
+        y = first
+        while y in s.index and s[y] > 0:
+            seasons.append(y)
+            y += 1
+        if len(seasons) < min_years:
+            continue
+        out.append(dict(player=r.name, first_season=first, salaries=[round(float(s[y]) / 1e6, 2) for y in seasons],
+                        note="Rest of current contract, from 2026-27. Player and team options aren't modeled.",
+                        options=[None] * len(seasons), base_season=None, return_season=None, auto=True))
+    return out

@@ -21,7 +21,7 @@ def dump(name, rows):
     json.dump({"rows": rows, "meta": src + code}, open(f"outputs/page/{name}.json", "w"), default=float, allow_nan=False)
 
 cards = sorted(R["cards"], key=lambda c: -c["p_worth_it"])
-dump("cards", [{"player": c["player"], "team": c["team"], "age": c["age_now"], "note": c["note"],
+dump("cards", [{"player": c["player"], "team": c["team"], "featured": c.get("featured", True), "age": c["age_now"], "note": c["note"],
                 "seasons": f"{c['years'][0]['season']} to {c['years'][-1]['season']}", "total_M": c["total_M"],
                 "p_worth_it": round(c["p_worth_it"], 2), "surplus_p10_M": c["surplus_M"]["p10"],
                 "surplus_p50_M": c["surplus_M"]["p50"], "surplus_p90_M": c["surplus_M"]["p90"],

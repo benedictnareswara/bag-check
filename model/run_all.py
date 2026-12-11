@@ -24,7 +24,10 @@ inj_detail.to_csv("outputs/achilles_cases.csv", index=False)
 
 # ---- risk cards ----
 cards = []
-for c in C.load():
+featured = C.load()
+everyone = featured + C.auto(df, exclude=[c["player"] for c in featured])
+print(f"risk cards: {len(featured)} featured + {len(everyone) - len(featured)} other current contracts")
+for c in everyone:
     pid = nba.find(df, c["player"])
     inj = (ratios, c["return_season"]) if c["return_season"] else None
     k = risk_card(model, curve, df, pid, c["salaries"], c["first_season"], c["options"], now=NOW,
@@ -36,7 +39,7 @@ for c in C.load():
                   "age": int(r.age), "similarity": int(r.similarity)} for r in top.itertuples()]
     y = k["years"]
     cards.append({
-        "player": c["player"], "note": c["note"], "team": df[df.player_id == pid].team.iloc[-1],
+        "player": c["player"], "note": c["note"], "featured": not c.get("auto", False), "team": df[df.player_id == pid].team.iloc[-1],
         "age_now": int(df[(df.player_id == pid)].age.iloc[-1]),
         "total_M": round(float(sum(c["salaries"])), 1), "p_worth_it": round(k["p_worth_it"], 3),
         "surplus_M": {a: float(b) for a, b in k["surplus_M"].items()},
