@@ -62,6 +62,8 @@ jobs:
         run: npm run check
       - name: Lint
         run: npm run lint
+      - name: Admin config matches Sveltia CMS schema
+        run: npm run check:cms
       - name: Formatting
         run: npm run format:check
       - name: Unit and data tests

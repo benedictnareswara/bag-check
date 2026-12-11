@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lhci": "lhci autorun",
-    "check:links": "node scripts/check-links.mjs"
+    "check:links": "node scripts/check-links.mjs",
+    "check:cms": "node scripts/check-cms-config.mjs"
   },
   "dependencies": {
     "@fontsource/big-shoulders-display": "^5.3.1",
@@ -27,9 +28,12 @@
     "@eslint/js": "^10.0.1",
     "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.66.0",
+    "@sveltia/cms": "^5.7.2",
+    "ajv": "^8.20.0",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
     "globals": "^17.15.0",
+    "js-yaml": "^5.6.0",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3",
