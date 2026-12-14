@@ -626,12 +626,12 @@
   "draft_team": "Boston Celtics",
   "draft_year": null,
   "photo": {
-   "author": "Fabien Zaghini",
+   "author": "User:Zafer",
    "file": "players/1627824.webp",
-   "height": 451,
-   "license": "CC BY 2.0",
-   "license_url": "https://creativecommons.org/licenses/by/2.0",
-   "source_url": "https://commons.wikimedia.org/wiki/File:Guerschon_Yabusele_Roanne.jpg",
+   "height": 490,
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Guerschon_Yabusele_28_Panathinaikos_BC_Euroleague_20261204_(2).JPG",
    "width": 400
   },
   "positions": [
@@ -1149,13 +1149,13 @@
   "draft_team": "Utah Jazz",
   "draft_year": 2017,
   "photo": {
-   "author": "TonyTheTiger",
+   "author": "Erik Drost",
    "file": "players/1628404.webp",
    "height": 500,
-   "license": "CC BY-SA 4.0",
-   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "source_url": "https://commons.wikimedia.org/wiki/File:20170213_Villanova-Depaul_Josh_Hart_driving.jpg",
-   "width": 333
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Josh_Hart_-_52977163784_(cropped).jpg",
+   "width": 279
   },
   "positions": [
    "shooting guard"
@@ -1307,13 +1307,13 @@
   "draft_team": null,
   "draft_year": null,
   "photo": {
-   "author": "Zafer",
+   "author": "User:Zafer",
    "file": "players/1628502.webp",
-   "height": 500,
-   "license": "CC BY 4.0",
-   "license_url": "https://creativecommons.org/licenses/by/4.0",
-   "source_url": "https://commons.wikimedia.org/wiki/File:Nigel_Hayes_11_Fenerbah%C3%A7e_Basketbol_Euroleague_20250325_(1).jpg",
-   "width": 333
+   "height": 475,
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Nigel_Hayes_11_Panathinaikos_BC_Euroleague_20261204_(1).jpg",
+   "width": 400
   },
   "positions": [
    "small forward"
@@ -10014,13 +10014,13 @@
   "draft_team": null,
   "draft_year": null,
   "photo": {
-   "author": "Joshua Armstrong",
+   "author": "User:Zafer",
    "file": "players/1642917.webp",
-   "height": 460,
-   "license": "Public domain",
-   "license_url": null,
-   "source_url": "https://commons.wikimedia.org/wiki/File:Max_Shulga.jpg",
-   "width": 305
+   "height": 500,
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Max_Shulga_2_Real_Madrid_Baloncesto_Euroleague_20261118_(7).JPG",
+   "width": 333
   },
   "positions": [],
   "wikidata": "Q106817997"
@@ -10965,8 +10965,8 @@
    "height": 500,
    "license": "CC BY-SA 2.0",
    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "source_url": "https://commons.wikimedia.org/wiki/File:Klay_Thompson_(cropped).jpg",
-   "width": 336
+   "source_url": "https://commons.wikimedia.org/wiki/File:Klay_Thompson_(cropped2).jpg",
+   "width": 360
   },
   "positions": [
    "small forward",
