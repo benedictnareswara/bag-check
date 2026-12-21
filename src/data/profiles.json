@@ -151,8 +151,8 @@
    "height": 500,
    "license": "CC BY-SA 4.0",
    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "source_url": "https://commons.wikimedia.org/wiki/File:Cameron_Payne_22_Anadolu_Efes_Euroleague_20261113_(9).JPG",
-   "width": 333
+   "source_url": "https://commons.wikimedia.org/wiki/File:Cameron_Payne_22_Anadolu_Efes_Euroleague_20261215_(4)_(cropped).JPG",
+   "width": 392
   },
   "positions": [
    "point guard"
@@ -4924,13 +4924,13 @@
   "draft_team": null,
   "draft_year": null,
   "photo": {
-   "author": "MGoBlog",
+   "author": "User:Zafer",
    "file": "players/1630623.webp",
-   "height": 500,
-   "license": "CC BY-SA 2.0",
-   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "source_url": "https://commons.wikimedia.org/wiki/File:Tyson_Etienne_(cropped).jpg",
-   "width": 382
+   "height": 470,
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Tyson_Etienne_9_Paris_Basketball_Euroleague_20261124_(5).JPG",
+   "width": 400
   },
   "positions": [],
   "wikidata": "Q100786837"
@@ -5735,6 +5735,15 @@
   "draft_pick": null,
   "draft_team": null,
   "draft_year": null,
+  "photo": {
+   "author": "User:Zafer",
+   "file": "players/1631116.webp",
+   "height": 480,
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Patrick_Baldwin_Jr._24_KK_Crvena_zvezda_EuroLeague_20261203_(8)_(cropped).JPG",
+   "width": 400
+  },
   "positions": [],
   "wikidata": "Q106473512"
  },
@@ -5950,13 +5959,13 @@
   "draft_team": null,
   "draft_year": null,
   "photo": {
-   "author": "MGoBlog",
+   "author": "User:Zafer",
    "file": "players/1631132.webp",
-   "height": 500,
-   "license": "CC BY-SA 2.0",
-   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "source_url": "https://commons.wikimedia.org/wiki/File:Christian_Koloko.jpg",
-   "width": 344
+   "height": 465,
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Christian_Koloko_35_KK_Crvena_zvezda_EuroLeague_20261203_(4)_(cropped).JPG",
+   "width": 400
   },
   "positions": [
    "center"
@@ -7848,6 +7857,15 @@
   "draft_pick": null,
   "draft_team": null,
   "draft_year": null,
+  "photo": {
+   "author": "User:Zafer",
+   "file": "players/1641810.webp",
+   "height": 500,
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Antonio_Reeves_12_KK_Partizan_Euroleague_20261215_(7)_(cropped).JPG",
+   "width": 385
+  },
   "positions": [],
   "wikidata": "Q100910316"
  },

@@ -1,8 +1,8 @@
 {
  "season": "2026-27",
- "source_repo": "vuksannemanja-sketch/nba-quant-engine",
- "source_url": "https://raw.githubusercontent.com/vuksannemanja-sketch/nba-quant-engine/HEAD/data/players_2026-27_base.csv",
- "players": 493,
- "max_games": 26,
- "fetched": "2026-12-14"
+ "source_repo": "meharpalbasi/NBA_Lineup202324_Analyzer",
+ "source_url": "https://raw.githubusercontent.com/meharpalbasi/NBA_Lineup202324_Analyzer/HEAD/data/player_stats_2026-27.csv",
+ "players": 500,
+ "max_games": 30,
+ "fetched": "2026-12-21"
 }
