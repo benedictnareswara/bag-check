@@ -43,13 +43,13 @@ const teams = Object.keys(TEAMS).sort();
         <tr>
           <th>Player</th>
           <th class="l">Team</th>
-          <th>Age</th>
-          <th>Height</th>
-          <th class="l">Position</th>
           <th>GP</th>
           <th>PTS</th>
           <th>REB</th>
           <th>AST</th>
+          <th>Age</th>
+          <th>Height</th>
+          <th class="l">Position</th>
         </tr>
       </thead>
       <tbody>
@@ -75,13 +75,13 @@ const teams = Object.keys(TEAMS).sort();
                 </a>
               </td>
               <td class="l">{p.team}</td>
-              <td>{p.age ?? '–'}</td>
-              <td>{feet(p.height_in) ?? '–'}</td>
-              <td class="l">{p.position ?? '–'}</td>
               <td>{p.now?.gp ?? '–'}</td>
               <td>{stat(p.now?.ppg)}</td>
               <td>{stat(p.now?.rpg)}</td>
               <td>{stat(p.now?.apg)}</td>
+              <td>{p.age ?? '–'}</td>
+              <td>{feet(p.height_in) ?? '–'}</td>
+              <td class="l">{p.position ?? '–'}</td>
             </tr>
           );
         })}

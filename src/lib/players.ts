@@ -84,7 +84,9 @@ const POS: Record<string, string> = {
 };
 const cleanPosition = (ps: string[] = []) => {
   const known = ps.map((p) => p.toLowerCase()).filter((p) => p in POS || p === 'guard' || p === 'forward');
-  return known.length ? known.slice(0, 2).join(' and ') : null;
+  // "forward" adds nothing next to "power forward".
+  const exact = known.filter((p) => !known.some((q) => q.endsWith(` ${p}`)));
+  return exact.length ? exact.slice(0, 2).join(' and ') : null;
 };
 
 // Wikidata's "educated at" mixes high schools in with colleges. Keep the colleges; the last one is the most recent.
@@ -98,7 +100,7 @@ export function describe(p: Pick<Player, 'height_in' | 'position' | 'age' | 'col
   const who = [feet(p.height_in), p.position].filter(Boolean).join(' ');
   const pick = p.draft?.pick ? ` ${ordinal(p.draft.pick)}` : '';
   return [
-    [who, p.age].filter(Boolean).join(', '),
+    who ? [who, p.age].filter(Boolean).join(', ') : p.age && `${p.age} years old`,
     p.college,
     p.draft?.year && `Drafted${pick} in ${p.draft.year}`,
     p.country && !/united states/i.test(p.country) && `From ${p.country}`,
