@@ -6,7 +6,7 @@ then on size and role. Deals still running count, since their price is known eve
 """
 import numpy as np
 import pandas as pd
-from .backtest import LAST_PAID, all_contracts, run
+from .backtest import LAST_PAID, all_contracts, calibration, run
 from .card import CAP
 
 SHOWN = 15          # deals looked at
@@ -14,6 +14,7 @@ TOP = 24            # % of the cap: close to a maximum salary
 AGE_WINDOW = 3      # years older or younger. There are far fewer signings than seasons, so wider than the forecast's 2
 PRICED = ["pts", "ast", "reb", "blk", "min", "worth", "age"]     # what the usual price is worked out from
 ROLE = ["height", "ast", "reb", "blk"]
+RECENT = 2020        # the forecast's lead over the lookup is all from offers starting before this season
 LONG_SHOT = 0.1      # a chance under this is shown in red, so it's checked on its own
 PRICE_WEIGHT = 5     # how much a gap in price counts against the same gap in size and role
 ABOVE = 3            # % of the cap: when his usual price beats his matches' by this much, they were lesser players
@@ -85,7 +86,8 @@ def test(who, deals, first=2017):
 def test_chances(model, who, df, deals, min_pay, first=2016, min_minutes=500):
     """The chance the site gives at the similar deals' price, against what happened. Every summer, everyone who played
     enough is priced as the site prices him now: 5% raises, for four years, or two from age 35. It doesn't matter what
-    he signed next, or whether he signed at all, since nobody knows that beforehand."""
+    he signed next, or whether he signed at all, since nobody knows that beforehand. Only offers that would be over by
+    now count, so the last four-year ones are from summer 2022."""
     c = df.loc[(df["min"] >= min_minutes) & (df.season >= first - 1), ["player_id", "name", "season"]]
     c = c.assign(first_season=c.season + 1, years=[2 if who.age[key] >= 34 else 4 for key in zip(c.player_id, c.season)])
     c = c[c.first_season + c.years - 1 <= LAST_PAID]
@@ -94,9 +96,11 @@ def test_chances(model, who, df, deals, min_pay, first=2016, min_minutes=500):
     c = c[c.pay >= min_pay]
     c["salaries_M"] = [[c.pay * CAP[c.first_season] / 100 * (1 + 0.05 * i) for i in range(c.years)] for c in c.itertuples()]
     _, d = run(model, df, c)
-    long_shots = d[d.p_worth_it < LONG_SHOT]
-    brier, brier_lookup, brier_average = (((p - d.worth_it) ** 2).mean() for p in (d.p_worth_it, d.p_lookup, d.worth_it.mean()))
-    return {"offers": len(d), "first": first, "expected": d.p_worth_it.mean(), "paid_off": d.worth_it.mean(),
-            "brier": brier, "brier_lookup": brier_lookup, "brier_average": brier_average,
+    long_shots, recent = d[d.p_worth_it < LONG_SHOT], d.first_season >= RECENT
+    miss = pd.DataFrame({"brier": d.p_worth_it, "brier_lookup": d.p_lookup, "brier_average": d.worth_it.mean()})
+    miss = miss.sub(d.worth_it, axis=0) ** 2
+    return {"offers": len(d), "players": d.name.nunique(), "first": first, "expected": d.p_worth_it.mean(), "paid_off": d.worth_it.mean(),
+            **miss.mean(), "recent": RECENT, **miss.loc[recent, ["brier", "brier_lookup"]].mean().add_suffix("_recent"),
+            "by_chance": calibration(d).to_dict("records"),
             "long_shots": len(long_shots), "long_shots_expected": long_shots.p_worth_it.mean(),
             "long_shots_paid_off": long_shots.worth_it.mean()}

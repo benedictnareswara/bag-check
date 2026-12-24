@@ -33,9 +33,9 @@ const canLeave = priced.filter((r) => r.next_option === 'PO').slice(0, 20);
   <section class="section">
     <h2>How prices like these have done</h2>
     <p>
-      Every summer since {chances.first - 1}, we priced everyone who had played enough the same way, whatever he signed
-      next. That's {chances.offers.toLocaleString('en')} offers. The forecast expected {pct(chances.expected)} to be
-      worth it, and {pct(chances.paid_off)} were. Of those given less than a 10% chance,{' '}
+      Each summer from {chances.first - 1} on, we priced everyone who had played enough the same way, whatever he signed
+      next. {chances.offers.toLocaleString('en')} of those offers would be over by now. The forecast expected{' '}
+      {pct(chances.expected)} to be worth it, and {pct(chances.paid_off)} were. Of those given less than a 10% chance,{' '}
       {pct(chances.long_shots_paid_off)} were.
     </p>
     <p class="small muted">

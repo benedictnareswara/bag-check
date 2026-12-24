@@ -1,7 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Calibration from '../components/Calibration.astro';
-import { bt, btCoverage, btCalibration, btDeals, btMidseason, chance, model, money, pct } from '../lib/data';
+import { chances } from '../lib/offers';
+import { bt, btCoverage, btCalibration, btDeals, btMidseason, chance, model, money, pct, url } from '../lib/data';
+import { seasonLabel } from '../lib/format';
 const { running, brier: december } = btMidseason;
 const surest = running.calibration[running.calibration.length - 1];
 const least = running.calibration[0];
@@ -10,6 +12,8 @@ const likely = btCalibration[btCalibration.length - 1];
 const checks = running.checks.toLocaleString('en-US');
 const n3 = (v: number) => v.toFixed(3);
 const ranges = bt.regulars;
+const offers = chances.offers.toLocaleString('en-US');
+const sure = chances.by_chance[chances.by_chance.length - 1];
 ---
 
 <Base
@@ -40,7 +44,13 @@ const ranges = bt.regulars;
           </th>
         </tr>
         <tr>
-          <td class="l">When it began ({bt.deals} deals)</td>
+          <td class="l">At the price similar players got ({offers} offers)</td>
+          <td>{n3(chances.brier)}</td>
+          <td>{n3(chances.brier_lookup)}</td>
+          <td>{n3(chances.brier_average)}</td>
+        </tr>
+        <tr>
+          <td class="l">When the deal began ({bt.deals} deals)</td>
           <td>{n3(bt.brier)}</td>
           <td>{n3(bt.brier_lookup)}</td>
           <td>{n3(bt.brier_average)}</td>
@@ -90,8 +100,10 @@ const ranges = bt.regulars;
       <strong>On contracts, the simple lookup does almost as well.</strong> It takes the {model.comps} past players of
       his age whose recent worth was closest to his and copies what happened to them. Our model's ranges are{' '}
       {pct(1 - ranges.error / ranges.error_lookup)} more accurate across all regular players, but that edge barely shows
-      in which deals pay off. So there's no secret formula here. What you get is every contract measured the same way,
-      with a range you can check.
+      in which deals pay off. On the {offers} offers the model was ahead, but only on those starting by{' '}
+      {seasonLabel(chances.recent - 1)}. Since then it's {n3(chances.brier_recent)} against{' '}
+      {n3(chances.brier_lookup_recent)}, close enough to be luck. So there's no secret formula here. What you get is
+      every contract measured the same way, with a range you can check.
     </p>
   </div>
 
@@ -100,6 +112,16 @@ const ranges = bt.regulars;
       <h2>Do the chances come true?</h2>
     </div>
     <div class="two">
+      <div>
+        <h3>At the price similar players got</h3>
+        <Calibration unit="offers" rows={chances.by_chance} />
+        <p class="small">
+          Each summer from {chances.first - 1} on, we priced everyone with 500 minutes the way the{' '}
+          <a href={url('/offer/')}>offer page</a> does, whatever he signed next. That gives {offers} offers to{' '}
+          {chances.players} players that would be over by now. We expected {pct(chances.expected)} to pay off, and{' '}
+          {pct(chances.paid_off)} did. Only {sure.n} were given over 80%, and {pct(sure.actual)} of those did.
+        </p>
+      </div>
       <div>
         <h3>When the deal began</h3>
         <Calibration unit="deals" rows={btCalibration.map((r) => ({ ...r, n: r.deals }))} />

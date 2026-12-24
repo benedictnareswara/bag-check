@@ -24,6 +24,15 @@ MAX_SHARE = ((10, 35), (7, 30), (0, 25))
 CHECKS = [("Tyler Herro", 30, 5, .05, None), ("Giannis Antetokounmpo", 58, 5, .08, "PO"), ("Austin Reaves", 45, 5, 0, "TO")]
 
 
+def rounded(x):
+    """The same dicts and lists, with every number that isn't whole cut to three decimals."""
+    if isinstance(x, dict):
+        return {k: rounded(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [rounded(v) for v in x]
+    return int(x) if isinstance(x, (int, np.integer)) else round(float(x), 3)
+
+
 def main():
     history = nba.load()
     df = value.add_value(history)
@@ -87,8 +96,8 @@ def main():
         checks.append({"player": name, "start": start, "years": years, "raise": up, "option": option or "",
                        "chance": round(card["p_worth_it"], 3), "by_season": card["years"].p_worth_salary.tolist()})
 
-    test, chances = ({k: v if isinstance(v, int) else round(float(v), 3) for k, v in result.items()} for result in (
-        signings.test(who, deals), signings.test_chances(model, who, live, deals, C.MIN_PAY)))
+    test = rounded(signings.test(who, deals))
+    chances = rounded(signings.test_chances(model, who, live, deals, C.MIN_PAY))
     json.dump({
         "seasons": [season_label(int(y)) for y in YEARS], "caps_M": caps.round(1).tolist(),
         "min_M": round(C.MIN_PAY * caps[0] / 100, 1), "players": players,

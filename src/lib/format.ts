@@ -21,3 +21,6 @@ export const verdict = (p: number): Verdict =>
     : p >= 0.4
       ? { key: 'flip', label: 'Coin flip', mark: '◆' }
       : { key: 'no', label: 'Unlikely to pay off', mark: '▼' };
+
+/** 2027 as 2026-27: the data names a season by the year it ends. */
+export const seasonLabel = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;

@@ -4,6 +4,7 @@ import Credit from '../../components/Credit.astro';
 import Search from '../../components/Search.astro';
 import Share from '../../components/Share.astro';
 import { bt, model, pct, slug, url } from '../../lib/data';
+import { seasonLabel } from '../../lib/format';
 import { MAX_YEARS, RAISES } from '../../lib/offer';
 import { caps, chances, isFree, leftOut, min, priced, seasons, test } from '../../lib/offers';
 
@@ -14,7 +15,6 @@ const exact = (m: number) => `$${m.toFixed(1)}M`;
 const cap = (share: number) => `${share.toFixed(1)}% of the cap (${exact((share * caps[0]) / 100)})`;
 /** The free agents whose similar players signed for the most. */
 const free = priced.filter(isFree).slice(0, 8);
-const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
 ---
 
 <Base
@@ -242,17 +242,17 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
       <a href={url('/scorecard/')}>The full test</a>
     </p>
     <p>
-      What similar players signed for is the better guide to price. On {test.deals} deals since {label(test.first)}, the
-      middle one missed the real first salary by {cap(test.miss)}. Going by points per game and age alone missed by{' '}
-      {cap(test.miss_lookup)}. Both come in low on the biggest deals. On those starting at {test.top_pay}% of the cap or
-      more, the middle one missed by {cap(test.top_miss)}. The test covers multi-year deals only, so read each price as
-      what he could get if a team wants him for more than a year.
+      What similar players signed for is the better guide to price. On {test.deals} deals since{' '}
+      {seasonLabel(test.first)}, the middle one missed the real first salary by {cap(test.miss)}. Going by points per
+      game and age alone missed by {cap(test.miss_lookup)}. Both come in low on the biggest deals. On those starting at{' '}
+      {test.top_pay}% of the cap or more, the middle one missed by {cap(test.top_miss)}. The test covers multi-year
+      deals only, so read each price as what he could get if a team wants him for more than a year.
     </p>
     <p>
-      The chance holds up at that middle salary. We priced everyone who had played enough every summer since{' '}
-      {chances.first - 1}, {chances.offers.toLocaleString('en')} offers in all. The forecast expected{' '}
-      {pct(chances.expected)} to pay off, and {pct(chances.paid_off)} did. A lookup on recent worth and age did nearly
-      as well.
+      The chance holds up at that middle salary. We priced everyone who had played enough each summer from{' '}
+      {chances.first - 1} on, for every offer that would be over by now: {chances.offers.toLocaleString('en')} in all.
+      The forecast expected {pct(chances.expected)} to pay off, and {pct(chances.paid_off)} did. A lookup on recent
+      worth and age did nearly as well.
     </p>
     <p>
       The page doesn't check what his own team is allowed to pay. Over the cap, that depends on his{' '}
