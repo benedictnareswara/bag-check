@@ -190,6 +190,7 @@ table {
   outline-offset: -3px;
 }
 .nav a[aria-current='page'] {
+  scroll-initial-target: nearest; /* on phones, start with the current page in view */
   border-bottom-color: var(--ink);
   font-weight: 600;
 }

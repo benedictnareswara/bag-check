@@ -13,6 +13,8 @@ from riskcard.injuries import estimate_haircut
 from riskcard.nba_names import norm_name
 
 NOW = 2026                     # last complete season: 2025-26
+STARTED = 2027                 # season being played: its options are settled
+current, teams = C.current(), C.current_teams()
 df = value.add_value(nba.load())
 model = CompModel(df, horizon=6, k=60)
 curve = value.MarketCurve(df, CAP)
@@ -21,6 +23,11 @@ names = df.drop_duplicates("player_id", keep="last").set_index("player_id").name
 # ---- injuries ----
 ratios, inj_detail = estimate_haircut(model, df, nba.find)
 inj_detail.to_csv("outputs/achilles_cases.csv", index=False)
+
+def team_of(pid, player):
+    """The team he plays for now, else his last season's team."""
+    return teams.get(norm_name(player)) or df[df.player_id == pid].team.iloc[-1]
+
 
 # ---- risk cards ----
 cards = []
@@ -31,7 +38,7 @@ for c in everyone:
     pid = nba.find(df, c["player"])
     inj = (ratios, c["return_season"]) if c["return_season"] else None
     k = risk_card(model, curve, df, pid, c["salaries"], c["first_season"], c["options"], now=NOW,
-                  base_season=c["base_season"], injury=inj)
+                  base_season=c["base_season"], injury=inj, decided_through=STARTED)
     comps = []
     if "comps" in k:
         top = k["comps"].sort_values("weight", ascending=False).head(8)
@@ -39,7 +46,7 @@ for c in everyone:
                   "age": int(r.age), "similarity": int(r.similarity)} for r in top.itertuples()]
     y = k["years"]
     cards.append({
-        "player": c["player"], "note": c["note"], "featured": not c.get("auto", False), "team": df[df.player_id == pid].team.iloc[-1],
+        "player": c["player"], "note": c["note"], "featured": not c.get("auto", False), "team": team_of(pid, c["player"]),
         "age_now": int(df[(df.player_id == pid)].age.iloc[-1]),
         "total_M": round(float(sum(c["salaries"])), 1), "p_worth_it": round(k["p_worth_it"], 3),
         "surplus_M": {a: float(b) for a, b in k["surplus_M"].items()},
@@ -79,9 +86,8 @@ backtest = {
 }
 
 # ---- 2027 free agents: fair 4-year value, to grade after summer 2027 ----
-hh = pd.read_csv("data/sources/hoopshype_contracts_2025-26.csv")
-fa = hh[hh["2026-27"].notna() & hh["2027-28"].isna()]
-fa_keys = set(fa.player.map(norm_name))
+# Players whose contract has nothing after 2026-27.
+fa_keys = {k for k, c in current.items() if 2027 in c["salary"] and 2028 not in c["salary"]}
 cur = df[(df.season == NOW) & (df["min"] >= 1200)]
 cur = cur[cur.name.map(norm_name).isin(fa_keys)]
 fa_rows = []
@@ -93,8 +99,8 @@ for r in cur.itertuples():
     tot = M.sum(1)
     q = weighted_quantiles(tot[:, None], w, np.array([.1, .5, .9]))[0]
     yr1 = weighted_quantiles(M[:, [0]], w, np.array([.1, .5, .9]))[0]
-    fa_rows.append({"player": r.name, "team": r.team, "age_next_season": int(r.age) + 2,
-                    "salary_2026_27_M": round(float(fa[fa.player.map(norm_name) == norm_name(r.name)]["2026-27"].iloc[0]) / 1e6, 1),
+    fa_rows.append({"player": r.name, "team": team_of(r.player_id, r.name), "age_next_season": int(r.age) + 2,
+                    "salary_2026_27_M": round(current[norm_name(r.name)]["salary"][2027], 1),
                     "y1_p10": round(yr1[0], 1), "y1_p50": round(yr1[1], 1), "y1_p90": round(yr1[2], 1),
                     "four_year_p10": round(q[0]), "four_year_p50": round(q[1]), "four_year_p90": round(q[2])})
 fa_df = pd.DataFrame(fa_rows).sort_values("four_year_p50", ascending=False).head(20)

@@ -1,10 +1,15 @@
 # Changelog
 
-## 0.7.0 - unreleased
+## Unreleased
 
 - Sign One: a daily game. Two past deals from the same season for similar yearly pay; pick the one that gave more back per dollar, against the model's pick. The 102 deals come from published contract terms, checked against salary records.
 - Links to the site now show a preview picture. Each player with a card gets his own, with his 20 futures.
 - A share button on every risk card.
+- Contracts refreshed for 2026-27 (435 deals, as of December 24, 2026). The old file predated the summer, so it missed new deals and trades and counted options and qualifying offers as real pay. Now 282 contracts have a card.
+- Player and team options are modeled on every card. An option for a season that has started counts as settled, so it no longer lets a player "leave" a deal he's playing on.
+- Teams follow this season's stats file. Players without a team no longer show on a roster.
+- 2027 free agents are players with nothing signed after 2026-27.
+- The weekly data job reports contracts that look out of date.
 
 ## 0.6.0 - 2026-12-24
 
