@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import BigChance from '../components/BigChance.astro';
 import Verdict from '../components/Verdict.astro';
-import { quotes, cards, playerUrl, chance, verdict } from '../lib/data';
+import { quotes, cards, playerUrl, verdict } from '../lib/data';
 const byName = new Map(cards.map((c) => [c.player, c]));
 const monthYear = (said: string) =>
   new Date(`${said}-01T00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -33,7 +34,9 @@ const monthYear = (said: string) =>
         {c && (
           <a class="now" href={playerUrl(c.player)}>
             <span>{c.player}'s deal now</span>
-            <strong class={verdict(c.p_worth_it).key}>{chance(c.p_worth_it)}</strong>
+            <strong class={verdict(c.p_worth_it).key}>
+              <BigChance p={c.p_worth_it} />
+            </strong>
             <Verdict p={c.p_worth_it} />
           </a>
         )}

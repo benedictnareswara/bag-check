@@ -1,0 +1,20 @@
+---
+// A chance set as a big figure. The headline font draws < and > so flat that "<1%" reads as "≤1%",
+// so the sign comes from the text font.
+import { chance } from '../lib/data';
+interface Props {
+  p: number;
+}
+const [, sign, figure] = chance(Astro.props.p).match(/^([<>]?)(.*)$/)!;
+---
+
+{sign && <span>{sign}</span>}
+{figure}
+
+<style>
+  span {
+    margin-right: 0.08em;
+    font: 700 0.62em/1 var(--f-body);
+    vertical-align: 0.14em;
+  }
+</style>

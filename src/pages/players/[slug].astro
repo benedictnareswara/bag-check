@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import BigChance from '../../components/BigChance.astro';
 import Verdict from '../../components/Verdict.astro';
 import DotPlot from '../../components/DotPlot.astro';
 import YearsChart from '../../components/YearsChart.astro';
@@ -83,7 +84,9 @@ const ld = {
             Chance it's worth it
             <Term id="verdict" />
           </span>
-          <strong>{chance(card.p_worth_it)}</strong>
+          <strong>
+            <BigChance p={card.p_worth_it} />
+          </strong>
           <Verdict p={card.p_worth_it} />
           <div class="send">
             <Share

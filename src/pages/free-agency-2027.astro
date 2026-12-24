@@ -21,10 +21,10 @@ const x = (v: number) => (100 * v) / max;
       <thead>
         <tr>
           <th>Player</th>
-          <th>Age in 2027-28</th>
-          <th>Pay now</th>
+          <th class="l">4-year value: bad, middle, good</th>
           <th>Year 1 value</th>
-          <th class="l range-h">4-year value: bad, middle and good case</th>
+          <th>Pay now</th>
+          <th>Age in 2027-28</th>
         </tr>
       </thead>
       <tbody>
@@ -36,9 +36,6 @@ const x = (v: number) => (100 * v) / max;
                 {r.team}
               </span>
             </td>
-            <td>{r.age_2027_28}</td>
-            <td>{money(r.salary_2026_27_M)}</td>
-            <td>{money(r.y1_p50_M)}</td>
             <td class="l">
               <span
                 class="rng"
@@ -53,6 +50,9 @@ const x = (v: number) => (100 * v) / max;
                 </span>
               </span>
             </td>
+            <td>{money(r.y1_p50_M)}</td>
+            <td>{money(r.salary_2026_27_M)}</td>
+            <td>{r.age_2027_28}</td>
           </tr>
         ))}
       </tbody>
@@ -66,6 +66,10 @@ const x = (v: number) => (100 * v) / max;
     display: inline-flex;
     gap: var(--s3);
     align-items: center;
+  }
+  .rng .num {
+    order: -1;
+    min-width: 9.5rem;
   }
   .track {
     position: relative;

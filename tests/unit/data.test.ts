@@ -114,7 +114,7 @@ describe('player profiles', () => {
       '6-2 point guard, 29. Villanova University. Drafted 33rd in 2018.',
     );
     const unknown = { height_in: null, position: null, age: 21, college: null, country: 'France', draft: null };
-    expect(describePlayer(unknown)).toBe('21. From France.');
+    expect(describePlayer(unknown)).toBe('21 years old. From France.');
   });
   it('credits every photo', () => {
     for (const p of players.filter((x) => x.photo)) {
