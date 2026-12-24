@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Forecasts read this season's games, updated every week. On 370 past deals judged a third of the way into a season, that cut the Brier score from 0.210 to 0.193.
+- A second test covers deals already running, as the cards on the site are: 545 past deals, 1,442 checks, Brier score 0.126 against 0.241 for guessing the average.
+- The Scorecard shows a simple lookup on recent worth and age next to the model. On contracts it does as well, and the page says so. Claims about aging, options and fair salaries that weren't tested are gone.
+- Players who lost last season to injury are judged on how they're playing now. Percentiles never come from a season of under 30 games.
+- All-Defensive players' pages say that the stats miss much of their defense. Pages for big, long deals with a low chance say that such chances have been too low.
+- This season's rookies on deals averaging 5% of the cap or more have a card. 173 contracts have one.
 - Sign One: a daily game. Two past deals from the same season for similar yearly pay; pick the one that gave more back per dollar, against the model's pick. The 102 deals come from published contract terms, checked against salary records.
 - This week: who is worth his 2026-27 salary so far, the best bargains, and who moved most since the last update.
 - Links to the site now show a preview picture. Each player with a card gets his own, with his 20 futures.

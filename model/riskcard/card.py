@@ -1,6 +1,7 @@
 """Turn comp-based value paths into a contract risk card."""
 import numpy as np
 import pandas as pd
+from . import midseason
 from .comps import weighted_quantiles
 
 # Salary cap by season (labelled by end year, 2026 = 2025-26), $M. 2028 is the league's projection to teams
@@ -26,11 +27,12 @@ def expected_next(before, after, w):
 
 def risk_card(model, curve, df, player_id, salaries, first_season, options=None, now=2026,
               base_season=None, injury=None, qs=(0.1, 0.5, 0.9), decided_through=None):
-    """Risk card for one contract, as of the end of season `now`.
+    """Risk card for one contract. `now` is the last complete season.
 
     salaries: $M per contract year; options: None/'PO'/'TO' per year.
-    Seasons <= now use what actually happened; later seasons are projected from `base_season`
-    (default: the player's latest season <= now) with comps whose futures are fully known.
+    Seasons <= now use what actually happened; later seasons are projected from `base_season` (default: the player's
+    latest season in the model) with comps whose futures are fully known. That can be the season being played, when
+    the model's table has it finished (midseason.py): then its own result is still uncertain too.
     decided_through: options for seasons up to this one are settled (the season has started and the player is
     on the deal), so they no longer let either side walk away. Defaults to `now`.
     injury: optional (ratios, return_season): ratios is an array (n_cases, 2) of production
@@ -54,10 +56,15 @@ def risk_card(model, curve, df, player_id, salaries, first_season, options=None,
     out = {"player_id": player_id, "now": now}
     if fut.any():
         if base_season is None:
-            base_season = int(model.feat[(model.feat.player_id == player_id) & (model.feat.season <= now)].season.max())
+            base_season = int(model.feat[model.feat.player_id == player_id].season.max())
         offsets = seasons[fut] - base_season
-        t, comps, paths = model.project(player_id, base_season, horizon=int(offsets.max()), known_through=now)
-        V = paths[:, offsets - 1]
+        t, comps, paths = model.project(player_id, base_season, horizon=max(int(offsets.max()), 1), known_through=now)
+        if base_season > now:
+            this = rows.loc[base_season]
+            paths = np.c_[midseason.season_paths(this.value_pct_cap, this.share, paths[:, 0], comps.weight.to_numpy()), paths]
+        else:
+            paths = np.c_[np.full(len(paths), np.nan), paths]
+        V = paths[:, offsets]                       # column 0 is the base season itself
         if injury is not None:
             ratios, back = injury
             pick = np.random.default_rng(1).integers(0, len(ratios), len(V))

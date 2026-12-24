@@ -9,7 +9,7 @@ import PlayerPhoto from '../../components/PlayerPhoto.astro';
 import CareerTable from '../../components/CareerTable.astro';
 import Term from '../../components/Term.astro';
 import Share from '../../components/Share.astro';
-import { summary } from '../../lib/words';
+import { basis, summary } from '../../lib/words';
 import {
   years,
   comps,
@@ -39,6 +39,7 @@ const cps = card ? forPlayer(comps, card.player) : [];
 const ds = card ? forPlayer(dots, card.player).map((d) => d.surplus_M) : [];
 const qs = card ? forPlayer(quotes, card.player) : [];
 const text = card ? summary(card) : null;
+const forecastFrom = card && basis(card);
 const sorted = [...ds].sort((a, b) => a - b);
 const CODE = 'https://github.com/benedictnareswara/bag-check/blob/main/model/riskcard';
 const ln = lastName(player.name);
@@ -101,10 +102,7 @@ const ld = {
   </div>
 
   {player.bio && <p class="lede">{player.bio}</p>}
-  {!card && player.seasons.length === 0 && (
-    <p>{ln} has no risk card yet. Forecasts start once a player has finished his first NBA season.</p>
-  )}
-  {!card && player.seasons.length > 0 && (
+  {!card && (
     <p>
       {ln} has no risk card. Cards are for contracts with {COVERAGE}.{' '}
       <a href={url('/scorecard/')}>Why small deals are left out</a>
@@ -159,7 +157,7 @@ const ld = {
               </tbody>
             </table>
             <p class="small muted">
-              {card.projected_from && `Forecast from ${card.projected_from} and earlier. `}
+              {forecastFrom && `Forecast from ${forecastFrom}. `}
               "Earns it" is the chance he's worth his salary that season.
               {yrs.some((y) => y.option === 'PO') && ' PO: his option to leave.'}
               {yrs.some((y) => y.option === 'TO') && " TO: the team's option to end the deal."}
@@ -237,7 +235,7 @@ const ld = {
       <dl class="inputs">
         <div>
           <dt>Forecast made from</dt>
-          <dd>{card.projected_from ? `${card.projected_from} season and the two before it` : 'all seasons played'}</dd>
+          <dd>{forecastFrom ?? 'all seasons played'}</dd>
         </div>
         <div>
           <dt>Age at forecast</dt>

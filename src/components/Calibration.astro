@@ -1,0 +1,67 @@
+---
+// Predicted chance against the share that came true, one dot per group, sized by how many are in it.
+import { pct } from '../lib/data';
+
+interface Props {
+  rows: { n: number; predicted: number; actual: number }[];
+  /** What the dots count: "deals" or "checks". */
+  unit: string;
+}
+const { rows, unit } = Astro.props;
+const W = 420,
+  H = 420,
+  p = 64;
+const sx = (v: number) => p + v * (W - 2 * p);
+const sy = (v: number) => H - p - v * (H - 2 * p);
+const maxN = Math.max(...rows.map((r) => r.n));
+const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
+---
+
+<svg
+  viewBox={`0 0 ${W} ${H}`}
+  role="img"
+  aria-label={`Predicted chance against the share of ${unit} that paid off: ${rows.map((r) => `${pct(r.predicted)} predicted, ${pct(r.actual)} paid off`).join('; ')}.`}
+>
+  {ticks.map((t) => (
+    <g>
+      <line x1={sx(t)} x2={sx(t)} y1={sy(0)} y2={sy(1)} stroke="var(--rule)" />
+      <line x1={sx(0)} x2={sx(1)} y1={sy(t)} y2={sy(t)} stroke="var(--rule)" />
+      <text x={sx(t)} y={H - p + 24} text-anchor="middle" font-size="19" fill="var(--ink-3)">
+        {pct(t)}
+      </text>
+      <text x={p - 8} y={sy(t) + 4} text-anchor="end" font-size="19" fill="var(--ink-3)">
+        {pct(t)}
+      </text>
+    </g>
+  ))}
+  <line x1={sx(0)} y1={sy(0)} x2={sx(1)} y2={sy(1)} stroke="var(--ink-3)" stroke-dasharray="4 4" />
+  <text x={sx(0.62)} y={sy(0.55)} font-size="19" fill="var(--ink-3)">
+    perfect
+  </text>
+  {rows.map((r) => (
+    <circle
+      cx={sx(r.predicted)}
+      cy={sy(r.actual)}
+      r={5 + 14 * Math.sqrt(r.n / maxN)}
+      fill="var(--ink-2)"
+      fill-opacity=".75"
+      stroke="var(--paper)"
+    >
+      <title>{`Predicted ${pct(r.predicted)}, actual ${pct(r.actual)}, ${r.n} ${unit}`}</title>
+    </circle>
+  ))}
+  <text x={W / 2} y={H - 8} text-anchor="middle" font-size="19" fill="var(--ink-2)">
+    Predicted chance
+  </text>
+  <text transform={`translate(18 ${H / 2}) rotate(-90)`} text-anchor="middle" font-size="19" fill="var(--ink-2)">
+    Share that paid off
+  </text>
+</svg>
+<style>
+  svg {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    display: block;
+  }
+</style>
