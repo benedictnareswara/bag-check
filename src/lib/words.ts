@@ -41,6 +41,6 @@ export function fewGames(c: Card) {
 export function basis(c: Card) {
   if (!c.projected_from) return null;
   return c.projected_from === seasonNow.season
-    ? `this season's games through ${longDate(seasonNow.fetched)} and the two seasons before it`
+    ? `this season's games through ${longDate(seasonNow.as_of)} and the two seasons before it`
     : `${c.projected_from} and the two seasons before it`;
 }
