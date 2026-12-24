@@ -1,4 +1,5 @@
 ---
+import { fold } from '../../lib/fold';
 import Base from '../../layouts/Base.astro';
 import Credit from '../../components/Credit.astro';
 import Badge from '../../components/Badge.astro';
@@ -53,7 +54,7 @@ const last = (p: (typeof players)[number]) => p.seasons[p.seasons.length - 1];
         {rows.map((p) => {
           const s = last(p);
           return (
-            <tr data-t={p.team} data-n={p.name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()}>
+            <tr data-t={p.team} data-n={fold(p.name)}>
               <td class="player">
                 <a href={url(`/players/${p.slug}/`)}>
                   {p.photo ? (
@@ -121,13 +122,13 @@ const last = (p: (typeof players)[number]) => p.seasons[p.seasons.length - 1];
 </style>
 
 <script>
+  import { fold } from '../../lib/fold';
   const box = document.querySelector<HTMLElement>('[data-plist]');
   if (box) {
     const rows = [...document.querySelectorAll<HTMLTableRowElement>('tbody tr')];
     const team = box.querySelector<HTMLSelectElement>('[data-team]')!;
     const name = box.querySelector<HTMLInputElement>('[data-name]')!;
     const count = box.querySelector('[data-count]')!;
-    const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
     const apply = () => {
       const t = team.value;
       const q = fold(name.value);

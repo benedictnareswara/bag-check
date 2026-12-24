@@ -48,6 +48,9 @@ test('board filters by verdict and search', async ({ page }) => {
   await page.getByRole('button', { name: 'All', exact: true }).click();
   await page.getByPlaceholder('Find a player or team').fill('brunson');
   await expect(rows).toHaveCount(1);
+  await page.getByPlaceholder('Find a player or team').fill('jokic');
+  await expect(rows.first()).toContainText('Jokić');
+  await page.getByPlaceholder('Find a player or team').fill('brunson');
   await rows.first().getByRole('link').first().click();
   await expect(page.locator('h1')).toHaveText('Jalen Brunson');
 });
