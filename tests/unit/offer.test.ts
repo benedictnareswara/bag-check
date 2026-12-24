@@ -7,10 +7,11 @@ import {
   spread,
   toLink,
   total,
+  usualOffer,
   type Futures,
   type Offer,
 } from '../../src/lib/offer';
-import { caps, checks, deals, min, targets } from '../../src/lib/offers';
+import { caps, checks, deals, min, priced, targets } from '../../src/lib/offers';
 
 const offer: Offer = { start: 20, years: 4, raise: 0.05, option: '' };
 const find = (name: string) => targets.find((t) => t.name === name)!;
@@ -107,5 +108,16 @@ describe('offer links', () => {
     const o = fromLink('?pay=900&years=12&raise=50&option=XX', offer, 8.8, 60);
     expect(o).toEqual({ ...offer, start: 60 });
     expect(fromLink('?pay=abc', offer, 8.8, 60).start).toBe(20);
+  });
+});
+
+describe('free agents', () => {
+  it('are priced at the offer their page opens on, highest first', () => {
+    const herro = priced.find((p) => p.name === 'Tyler Herro')!;
+    const shown = judge(herro, usualOffer(herro.start, herro.age), caps);
+    expect(herro.chance).toBe(shown.chance);
+    expect(herro.cases[1] - herro.total).toBeCloseTo(shown.cases[1], 6);
+    expect(priced.every((p, i) => i === 0 || p.start <= priced[i - 1].start)).toBe(true);
+    expect(priced.every((p) => p.start >= min && p.start <= p.max_M)).toBe(true);
   });
 });

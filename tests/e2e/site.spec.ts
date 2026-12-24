@@ -84,6 +84,11 @@ test('an offer updates as the price moves, and its address opens the same offer'
 });
 
 test('the offer page finds another player, and says so when it has no forecast for one', async ({ page }) => {
+  // A slow list: Enter must still work when it's pressed before the names arrive.
+  await page.route('**/offer/players.json', async (route) => {
+    await new Promise((done) => setTimeout(done, 500));
+    await route.continue();
+  });
   await page.goto('offer/');
   await page.getByRole('combobox', { name: 'Pick another player' }).fill('jokic');
   await page.getByRole('combobox', { name: 'Pick another player' }).press('Enter');

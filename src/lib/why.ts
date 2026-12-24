@@ -48,7 +48,7 @@ export function why(card: Card): { drivers: Driver[]; numbers: LeagueNumber[]; b
     effect: covers ? 'helps' : 'hurts',
     text:
       (hurt
-        ? `${he} has played ${now.gp || 'none'} of his team's ${now.team_games} games this season. In the middle case, ${judged.season} is worth ${money(judged.p50_M)}.`
+        ? `${he} has hardly played this season, so go by the next one: ${money(judged.p50_M)} in the middle case for ${judged.season}.`
         : `${he} is having the No. ${now.prod_rank} season in the league, on course to be worth about ${money(judged.p50_M)}.`) +
       (covers
         ? ` That covers the ${money(avgPay)} a season the rest of the deal pays (${span}${change}).`

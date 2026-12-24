@@ -9,7 +9,7 @@ import PlayerPhoto from '../../components/PlayerPhoto.astro';
 import CareerTable from '../../components/CareerTable.astro';
 import Term from '../../components/Term.astro';
 import Share from '../../components/Share.astro';
-import { basis, summary } from '../../lib/words';
+import { basis, fewGames, summary } from '../../lib/words';
 import {
   years,
   comps,
@@ -40,6 +40,7 @@ const cps = card ? forPlayer(comps, card.player) : [];
 const ds = card ? forPlayer(dots, card.player).map((d) => d.surplus_M) : [];
 const qs = card ? forPlayer(quotes, card.player) : [];
 const text = card ? summary(card) : null;
+const caution = card && fewGames(card);
 const forecastFrom = card && basis(card);
 const sorted = [...ds].sort((a, b) => a - b);
 const CODE = 'https://github.com/benedictnareswara/bag-check/blob/main/model/riskcard';
@@ -124,6 +125,7 @@ const ld = {
           <h2>{text.lead}</h2>
           <p>{text.middle}</p>
           <p>{text.cases}</p>
+          {caution && <p>{caution}</p>}
           {card.banked_M !== 0 && (
             <p>
               So far on this deal he has been worth {money(Math.abs(card.banked_M))}{' '}

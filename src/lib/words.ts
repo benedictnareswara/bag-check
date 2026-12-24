@@ -27,6 +27,16 @@ export function summary(c: Card) {
   };
 }
 
+// The backtest checks players who had played this share of the games or less apart from the rest (inside_hurt).
+const FEW_GAMES = 0.4;
+
+/** A caution for those players: in the test they beat the good case too often. */
+export function fewGames(c: Card) {
+  const { gp, team_games } = c.now;
+  if (gp > FEW_GAMES * team_games) return null;
+  return `He has played ${gp || 'none'} of his team's ${team_games} games this season. Past players who had missed that many beat our good case too often, so his chance may be too low.`;
+}
+
 /** Which seasons a card's forecast starts from. Null when every season of the deal has been played. */
 export function basis(c: Card) {
   if (!c.projected_from) return null;

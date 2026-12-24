@@ -1,4 +1,5 @@
-import { cards as allCards, comps, btDeals, fa2027, chance, money } from './data';
+import { cards as allCards, comps, btDeals, chance, money } from './data';
+import { priced } from './offers';
 import { isBig } from './words';
 
 export type Fact = { label: string; headline: string; player?: string; detail: string };
@@ -23,7 +24,7 @@ export function facts(): Fact[] {
     (r) => r.similarity,
   );
   const miss = top(btDeals, (r) => Math.abs(r.actual_surplus_M - r.projected_surplus_M));
-  const payday = fa2027[0];
+  const payday = priced.find((p) => p.next_M == null)!;
 
   const timesUsed = new Map<string, number>();
   for (const r of comps) timesUsed.set(r.comp, (timesUsed.get(r.comp) ?? 0) + 1);
@@ -78,8 +79,8 @@ export function facts(): Fact[] {
     },
     {
       label: 'Biggest 2027 payday',
-      headline: money(payday.four_year_p50_M),
-      detail: `What ${payday.player} projects to be worth over four seasons from 2027-28.`,
+      headline: money(payday.total),
+      detail: `What ${payday.name} would get over four years at the price similar players signed for, the most of any free agent.`,
     },
   ];
 }
