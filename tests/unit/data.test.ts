@@ -3,6 +3,7 @@ import {
   slug,
   lastName,
   money,
+  chance,
   pct,
   stat,
   verdict,
@@ -27,6 +28,8 @@ describe('formatting helpers', () => {
     expect(money(null)).toBe('–');
   });
   it('formats percentages', () => expect(pct(0.604)).toBe('60%'));
+  it('never calls a forecast certain', () =>
+    expect([1, 0.99, 0.5, 0].map(chance)).toEqual(['>99%', '99%', '50%', '<1%']));
   it('maps chances to verdicts at the 40% and 60% lines', () => {
     expect(verdict(0.6).key).toBe('yes');
     expect(verdict(0.59).key).toBe('flip');

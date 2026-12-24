@@ -15,7 +15,7 @@ import {
   quotes,
   forPlayer,
   money,
-  pct,
+  chance,
   teamName,
   teamColor,
   teamUrl,
@@ -38,17 +38,17 @@ const text = card ? summary(card) : null;
 const sorted = [...ds].sort((a, b) => a - b);
 const CODE = 'https://github.com/benedictnareswara/bag-check/blob/main/model/riskcard';
 const ln = lastName(player.name);
-const last = player.seasons[player.seasons.length - 1];
+const recent = player.now ?? player.seasons.at(-1);
 const desc = card
-  ? `${player.name}'s ${money(card.total_M)} deal (${card.seasons}): ${pct(card.p_worth_it)} chance it's worth it. Value by season, the stats behind it and similar past players.`
-  : `${player.name} (${teamName(player.team)}): profile and season stats${last ? `. ${last.season}: ${stat(last.ppg)} PPG, ${stat(last.rpg)} RPG, ${stat(last.apg)} APG` : ''}.`;
+  ? `${player.name}'s ${money(card.total_M)} deal (${card.seasons}): ${chance(card.p_worth_it)} chance it's worth it. Value by season, the stats behind it and similar past players.`
+  : `${player.name} (${teamName(player.team)}): profile and season stats${recent ? `. ${recent.season}: ${stat(recent.ppg)} PPG, ${stat(recent.rpg)} RPG, ${stat(recent.apg)} APG` : ''}.`;
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: player.name,
   ...(player.birthdate ? { birthDate: player.birthdate } : {}),
   ...(player.height_in ? { height: { '@type': 'QuantitativeValue', value: player.height_in, unitCode: 'INH' } } : {}),
-  memberOf: { '@type': 'SportsTeam', name: teamName(player.team) },
+  ...(player.active ? { memberOf: { '@type': 'SportsTeam', name: teamName(player.team) } } : {}),
 };
 ---
 
@@ -79,7 +79,7 @@ const ld = {
             Chance it's worth it
             <Term id="verdict" />
           </span>
-          <strong>{pct(card.p_worth_it)}</strong>
+          <strong>{chance(card.p_worth_it)}</strong>
           <Verdict p={card.p_worth_it} />
         </div>
       )}
@@ -131,7 +131,7 @@ const ld = {
                     <td>{money(y.salary_M)}</td>
                     <td>{money(y.actual_M ?? y.p50_M)}</td>
                     <td>{y.p10_M == null ? 'played' : `${money(y.p10_M)} to ${money(y.p90_M)}`}</td>
-                    <td>{y.p_worth_salary == null ? '' : pct(y.p_worth_salary)}</td>
+                    <td>{y.p_worth_salary == null ? '' : chance(y.p_worth_salary)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -207,7 +207,7 @@ const ld = {
         Each of the 60 most similar past players gives one path: his base worth plus how that player's worth changed in
         the seasons after the same age. For each path we add up <code>worth − salary</code> over every season of the
         deal (seasons already played use his real worth). The chance it's worth it is the share of paths that end at or
-        above zero, weighted by match score: {pct(card.p_worth_it)}. The 20 futures above are that spread cut into 20
+        above zero, weighted by match score: {chance(card.p_worth_it)}. The 20 futures above are that spread cut into 20
         equal slices. The middle case is the median, the bad case the 10th percentile and the good case the 90th.
       </p>
       <h3>Inputs for this card</h3>
@@ -231,7 +231,9 @@ const ld = {
         <div>
           <dt>Options</dt>
           <dd>
-            {card.featured ? 'Modeled from the contract terms' : 'Not modeled: every season treated as guaranteed'}
+            {yrs.some((y) => y.option)
+              ? "Modeled: he leaves if he's worth more than his pay, and the team ends the deal if he's worth less"
+              : 'None left on this deal'}
           </dd>
         </div>
         <div>

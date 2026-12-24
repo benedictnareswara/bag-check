@@ -7,6 +7,8 @@
 - Teams follow this season's stats file. Players without a team no longer show on a roster.
 - 2027 free agents are players with nothing signed after 2026-27.
 - The weekly data job reports contracts that look out of date.
+- The Players list and rosters show this season's stats. Plays per 36 minutes is no longer called a share of the team's plays.
+- A forecast chance stops at >99% and <1%. The All contracts page starts with the most worth over pay.
 
 ## 0.6.0 - 2026-12-24
 

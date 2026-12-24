@@ -79,7 +79,7 @@ for (let g = 0; g <= hi; g += gstep) grid.push(g);
       {rows.map((r) => (
         <span>
           <span class="num">{r.season}</span>
-          {r.option && <span class="opt">{r.option} option</span>}
+          {r.option && <span class="opt">{r.option === 'PO' ? 'his option' : 'team option'}</span>}
         </span>
       ))}
     </div>

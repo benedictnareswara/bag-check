@@ -48,6 +48,8 @@ export const money = (m: number | null | undefined, signed = false) => {
 /** Per-game stats always show one decimal, as box scores do: 26.0, not 26. */
 export const stat = (x: number | null | undefined) => (x == null ? '–' : x.toFixed(1));
 export const pct = (p: number) => `${Math.round(100 * p)}%`;
+/** A forecast chance. It comes from a few dozen past players, so it never claims to be certain. */
+export const chance = (p: number) => (p > 0.99 ? '>99%' : p < 0.01 ? '<1%' : pct(p));
 
 /** 2026-12-21 as "December 21, 2026". */
 export const longDate = (iso: string) =>

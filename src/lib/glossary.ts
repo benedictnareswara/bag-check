@@ -43,7 +43,7 @@ export const GLOSSARY = {
   options: {
     term: 'Player and team options',
     short: 'A final season the player (PO) or team (TO) can choose to cancel.',
-    long: 'Featured cards model options: a player is assumed to opt out when he is worth more than his salary, and a team declines its option when he is worth less. Other cards treat every season as guaranteed, because our salary data does not record options.',
+    long: 'In each possible future, a player opts out if he is worth more than his salary, and a team declines its option if he is worth less. Seasons after that point do not count for or against the deal.',
   },
 } as const;
 
