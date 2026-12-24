@@ -5,7 +5,8 @@ known copy, keep the ones that pass basic checks, and use the most up to date on
 Nothing here contacts NBA.com directly.
 
     python pipeline/fetch_season_dump.py 2026-27
-Writes model/data/sources/nbacom_player_pergame_<season>.csv and ..._<season>.meta.json.
+Writes model/data/sources/nbacom_player_pergame_<season>.csv and ..._<season>.meta.json. The copy it
+replaces is kept as ..._<season>.prev.csv, so the site can show what changed since the last update.
 """
 import csv, io, json, sys, datetime, pathlib, urllib.request
 
@@ -69,8 +70,12 @@ if best is None:
     sys.exit(f"No usable {SEASON} dump found. Keeping the previous file.")
 repo, rows, games, url, text = best
 OUT.mkdir(parents=True, exist_ok=True)
-(OUT / f"nbacom_player_pergame_{SEASON}.csv").write_text(text)
-(OUT / f"nbacom_player_pergame_{SEASON}.meta.json").write_text(json.dumps({
+data, meta = OUT / f"nbacom_player_pergame_{SEASON}.csv", OUT / f"nbacom_player_pergame_{SEASON}.meta.json"
+if data.exists() and data.read_text() != text:
+    data.replace(OUT / f"nbacom_player_pergame_{SEASON}.prev.csv")
+    meta.replace(OUT / f"nbacom_player_pergame_{SEASON}.prev.meta.json")
+data.write_text(text)
+meta.write_text(json.dumps({
     "season": SEASON, "source_repo": repo, "source_url": url, "players": len(rows), "max_games": games,
     "fetched": datetime.date.today().isoformat()}, indent=1) + "\n")
 print(f"Using {repo}: {len(rows)} players, up to {games} games")

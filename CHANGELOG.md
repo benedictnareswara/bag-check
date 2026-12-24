@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Sign One: a daily game. Two past deals from the same season for similar yearly pay; pick the one that gave more back per dollar, against the model's pick. The 102 deals come from published contract terms, checked against salary records.
+- This week: who is worth his 2026-27 salary so far, the best bargains, and who moved most since the last update.
 - Links to the site now show a preview picture. Each player with a card gets his own, with his 20 futures.
 - A share button on every risk card.
 - The backtest was too easy, so its scores were too good. It compared players with others from later seasons and used a price curve fitted on every season. Now each forecast uses only seasons that were over when the deal began. The honest scores: 467 deals (was 246), Brier score 0.185 against 0.227 for guessing the average, a skill of 0.18 (the old test said 0.29), and 82% of seasons inside the 8-in-10 range.

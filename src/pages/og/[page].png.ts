@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { cards, teamColor } from '../../lib/data';
+import { cards, money, teamColor } from '../../lib/data';
+import { lists, season, shortDate } from '../../lib/pace';
 import { box, headline, image, INK } from '../../lib/og';
 
 const pages = {
@@ -11,6 +12,19 @@ const pages = {
         `The chance each of ${cards.length} NBA contracts pays off, season by season.`,
       ),
     ]),
+  'this-week': () => {
+    const { above, below } = lists(season.players, season.games);
+    const [best, worst] = [above[0], below[0]];
+    return image(INK.ink, [
+      headline("Who's earning it?"),
+      box({ marginTop: 40, fontSize: 44 }, `${best.name}: paid ${money(best.salary_M)}, worth ${money(best.worth_M)}`),
+      box(
+        { marginTop: 12, fontSize: 44 },
+        `${worst.name}: paid ${money(worst.salary_M)}, worth ${money(worst.worth_M)}`,
+      ),
+      box({ marginTop: 28, color: INK.soft }, `This season so far, ${shortDate(season.as_of)}`),
+    ]);
+  },
   // Two deals with identical terms: https://hoopsrumors.com/2018/08/recent-nba-rookie-scale-extension-history.html
   'sign-one': () =>
     image(teamColor('PHI'), [

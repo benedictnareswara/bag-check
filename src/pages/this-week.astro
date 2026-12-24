@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import Credit from '../components/Credit.astro';
+import PaceTable from '../components/PaceTable.astro';
+import { url } from '../lib/data';
+import { BIG_PAY_M, change, gap, lists, season, shortDate, type Pace } from '../lib/pace';
+
+const { big, earning, above, below, bargains, up, down } = lists(season.players, season.games);
+const widest = (rows: Pace[], score: (p: Pace) => number) => Math.max(...rows.map((p) => Math.abs(score(p))));
+const pay = (p: Pace) => p.salary_M;
+const before = (p: Pace) => p.was_M!;
+const asOf = shortDate(season.as_of);
+const since = shortDate(season.since);
+---
+
+<Base
+  title="This week"
+  description={`Who is earning his ${season.season} salary and who isn't, about ${season.games} games in, and whose worth moved most since last week.`}
+  path="/this-week/"
+  image="/og/this-week.png"
+>
+  <h1>Who's earning it?</h1>
+  <p class="lede">
+    About {season.games} games in, {earning} of the {big} regulars paid ${BIG_PAY_M}M or more are playing well enough to
+    earn it. Updated {asOf}, and every week of the season.
+  </p>
+
+  <div class="pair">
+    <PaceTable
+      id="above"
+      title={`Paid $${BIG_PAY_M}M or more, worth more`}
+      rows={above}
+      columns={['Pay', 'Worth', 'Gap']}
+      from={pay}
+      max={widest([...above, ...below], gap)}
+    />
+    <PaceTable
+      id="below"
+      title={`Paid $${BIG_PAY_M}M or more, worth less`}
+      rows={below}
+      columns={['Pay', 'Worth', 'Gap']}
+      from={pay}
+      max={widest([...above, ...below], gap)}
+    />
+    <PaceTable
+      id="up"
+      title={`Up most since ${since}`}
+      rows={up}
+      columns={['Was', 'Now', 'Change']}
+      from={before}
+      max={widest([...up, ...down], change)}
+    />
+    <PaceTable
+      id="down"
+      title={`Down most since ${since}`}
+      rows={down}
+      columns={['Was', 'Now', 'Change']}
+      from={before}
+      max={widest([...up, ...down], change)}
+    />
+    <PaceTable
+      id="bargains"
+      title={`Best bargains under $${BIG_PAY_M}M`}
+      rows={bargains}
+      columns={['Pay', 'Worth', 'Gap']}
+      from={pay}
+      max={widest(bargains, gap)}
+    />
+    <section aria-labelledby="how">
+      <h2 id="how">What the numbers mean</h2>
+      <p>
+        Pay is his {season.season} salary. Worth is what teams usually pay for the production he's on pace for over 82
+        games. There's no maximum salary in it, so stars can be worth more than any team may pay them.
+      </p>
+      <p>
+        Missed games lower a player's worth, and anyone who has missed more than half the season is left out. A few hot
+        or cold weeks can still move these numbers a lot. The <a href={url('/')}>contract forecasts</a> only use
+        complete seasons.
+      </p>
+      <p>
+        Part of worth is the score while he's on court, so good or bad teammates count too. The stats also miss some of
+        what a defender does near the rim, so centers like Rudy Gobert come out too low.
+      </p>
+      <p>
+        <a href={url('/method/')}>How worth is calculated</a>
+      </p>
+      <Credit />
+    </section>
+  </div>
+</Base>
+
+<style>
+  #how {
+    margin-bottom: var(--s2);
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+    gap: var(--s6) var(--s7);
+    margin-top: var(--s6);
+  }
+</style>

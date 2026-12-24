@@ -1,0 +1,72 @@
+---
+// Players with two dollar figures and a bar for the difference between them.
+import { money, playerUrl, slug, teamColor } from '../lib/data';
+import { playerBySlug } from '../lib/players';
+import type { Pace } from '../lib/pace';
+interface Props {
+  id: string;
+  title: string;
+  rows: Pace[];
+  /** Column names for the two figures, then for the difference. */
+  columns: [string, string, string];
+  from: (p: Pace) => number;
+  /** The widest bar, so tables shown side by side share a scale. */
+  max: number;
+}
+const { id, title, rows, columns, from, max } = Astro.props;
+---
+
+<section aria-labelledby={id}>
+  <h2 id={id}>{title}</h2>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Player</th>
+        {columns.map((c) => (
+          <th scope="col">{c}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((p) => {
+        // From the rounded figures, so the row adds up as printed.
+        const diff = Math.round(p.worth_M) - Math.round(from(p));
+        return (
+          <tr>
+            <td class="player">
+              {playerBySlug.has(slug(p.name)) ? <a href={playerUrl(p.name)}>{p.name}</a> : p.name}
+              <span class="team-chip" style={`--team:${teamColor(p.team)}`}>
+                {p.team}
+              </span>
+            </td>
+            <td>{money(from(p))}</td>
+            <td>{money(p.worth_M)}</td>
+            <td class:list={['diff', diff >= 0 ? 'yes' : 'no']}>
+              <span>{money(diff, true)}</span>
+              <i style={`width:${((100 * Math.abs(diff)) / max).toFixed(1)}%`} />
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</section>
+
+<style>
+  h2 {
+    margin-bottom: var(--s2);
+  }
+  .player {
+    white-space: normal;
+  }
+  .diff {
+    width: 24%;
+    font-weight: 600;
+  }
+  .diff i {
+    display: block;
+    height: 4px;
+    margin: 2px 0 0 auto;
+    background: currentColor;
+  }
+</style>
