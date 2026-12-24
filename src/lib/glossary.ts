@@ -21,9 +21,9 @@ export const GLOSSARY = {
     long: 'For each season we take what his production is worth and subtract his salary, then add up the seasons of the contract. A positive number means the team gets more than it pays for.',
   },
   likely: {
-    term: 'Most likely',
+    term: 'Middle case',
     short: 'The middle of the 20 possible futures: half turn out better, half worse.',
-    long: 'The most likely result is the median of the 20 possible futures. It is our single best guess, but the real result is often well above or below it, so we always show the bad and good cases too.',
+    long: 'The middle case is the median of the 20 possible futures. It is our single best guess, but the real result is often well above or below it, so we always show the bad and good cases too.',
   },
   cases: {
     term: 'Bad case and good case',

@@ -1,11 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Credit from '../components/Credit.astro';
-import Badge from '../components/Badge.astro';
-import { cards, playerUrl } from '../lib/data';
+import { playerUrl } from '../lib/data';
 import { facts } from '../lib/facts';
-const byName = new Map(cards.map((c) => [c.player, c]));
-const list = facts();
 ---
 
 <Base
@@ -17,44 +14,46 @@ const list = facts();
   <p class="lede">
     All worked out from the same data as the contract cards, and recalculated every time the data updates.
   </p>
-  <div class="grid3">
-    {list.map((f) => {
-      const c = f.player ? byName.get(f.player) : undefined;
-      return (
-        <div class="tile" id={f.id}>
-          <div class="kicker">{f.kicker}</div>
-          <div class="big">{f.headline}</div>
-          {c && (
-            <a class="who" href={playerUrl(c.player)}>
-              <Badge name={c.player} team={c.team} />
-              {c.player}
-            </a>
-          )}
-          <p class="small">{f.detail}</p>
-        </div>
-      );
-    })}
-  </div>
+  <dl>
+    {facts().map((f) => (
+      <div id={f.id}>
+        <dt>{f.kicker}</dt>
+        <dd>
+          <strong>{f.headline}</strong>
+          <span>{f.detail}</span>
+          {f.player && <a href={playerUrl(f.player)}>See his card</a>}
+        </dd>
+      </div>
+    ))}
+  </dl>
   <Credit />
 </Base>
+
 <style>
-  .grid3 {
-    margin-top: var(--s5);
+  dl > div {
+    display: grid;
+    grid-template-columns: 15rem 1fr;
+    gap: var(--s1) var(--s5);
+    padding: var(--s4) 0;
+    border-top: 1px solid var(--rule);
   }
-  .tile .big {
-    font-size: 2.2rem;
-  }
-  .who {
-    display: inline-flex;
-    gap: var(--s2);
-    align-items: center;
+  dt {
     font-weight: 600;
-    text-decoration: none;
-    margin-bottom: var(--s2);
+    padding-top: 6px;
   }
-  .who :global(.badge) {
-    width: 28px;
-    height: 28px;
-    font-size: 0.8125rem;
+  dd {
+    margin: 0;
+  }
+  dd strong {
+    display: block;
+    font: 800 2rem/1.1 var(--f-display);
+  }
+  dd span {
+    margin-right: var(--s2);
+  }
+  @media (max-width: 640px) {
+    dl > div {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

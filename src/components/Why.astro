@@ -1,175 +1,108 @@
 ---
-import { forPlayer, stats, money, type Card } from '../lib/data';
+import type { Card } from '../lib/data';
 import { why, EFFECT_LABEL } from '../lib/why';
 interface Props {
   card: Card;
 }
-const { card } = Astro.props;
-const { drivers, numbers } = why(card);
-const rows = forPlayer(stats, card.player);
+const { drivers, numbers } = why(Astro.props.card);
 const MARK = { helps: '▲', hurts: '▼', neutral: '◆' } as const;
+const CLASS = { helps: 'yes', hurts: 'no', neutral: 'flip' } as const;
+const groups = (['helps', 'hurts', 'neutral'] as const)
+  .map((effect) => ({ effect, items: drivers.filter((d) => d.effect === effect) }))
+  .filter((g) => g.items.length);
 ---
 
-<section class="why" aria-labelledby="why-h">
+<section class="section" aria-labelledby="why-h">
   <h2 id="why-h">Why</h2>
-  <p class="small muted">What pushes the verdict up or down.</p>
-  <ul class="drivers">
-    {drivers.map((d) => (
-      <li class={d.effect}>
-        <div class="tag">
-          <span aria-hidden="true">{MARK[d.effect]}</span> {EFFECT_LABEL[d.effect]}
-        </div>
-        <div class="kicker">{d.label}</div>
-        <p>{d.text}</p>
-      </li>
-    ))}
-  </ul>
-
-  <h3>His game in numbers</h3>
-  <p class="small muted">
-    How he compares with other regular players last season. These describe his game; they don't decide the verdict on
-    their own.
-  </p>
-  <ul class="numbers">
-    {numbers.map((n) => (
-      <li>
-        <div class="kicker">{n.label}</div>
-        <p>{n.text}</p>
-        {n.pctile >= 0 && (
-          <div class="pbar" aria-hidden="true">
-            <i style={`left:${n.pctile}%`} />
-            <span>0</span>
-            <span>50</span>
-            <span>100</span>
-          </div>
-        )}
-      </li>
-    ))}
-  </ul>
-
-  <div class="tbl-wrap" tabindex="0" role="region" aria-label="Recent seasons, scrolls sideways">
-    <table>
-      <caption class="small muted">Recent seasons. "Worth" is what teams usually pay for that production.</caption>
-      <thead>
-        <tr>
-          <th>Season</th>
-          <th>Team</th>
-          <th>GP</th>
-          <th>MPG</th>
-          <th>PTS</th>
-          <th>REB</th>
-          <th>AST</th>
-          <th>TS%</th>
-          <th>League rank</th>
-          <th>Worth</th>
-          <th>Salary</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr>
-            <td>{r.season}</td>
-            <td>{r.team}</td>
-            <td>{r.gp}</td>
-            <td>{r.mpg}</td>
-            <td>{r.ppg}</td>
-            <td>{r.rpg}</td>
-            <td>{r.apg}</td>
-            <td>{r.ts != null ? (100 * r.ts).toFixed(1) : '–'}</td>
-            <td>{r.prod_rank}</td>
-            <td>{money(r.worth_M)}</td>
-            <td>{money(r.salary_M)}</td>
-          </tr>
+  <div class="groups">
+    {groups.map((g) => (
+      <div>
+        <h3 class={CLASS[g.effect]}>
+          <span aria-hidden="true">{MARK[g.effect]}</span> {EFFECT_LABEL[g.effect]}
+        </h3>
+        {g.items.map((d) => (
+          <p>
+            <strong>{d.label}.</strong> {d.text}
+          </p>
         ))}
-      </tbody>
-    </table>
+      </div>
+    ))}
   </div>
 </section>
 
+<section class="section" aria-labelledby="game-h">
+  <h2 id="game-h">His game against the league</h2>
+  <p class="muted">
+    Last season, next to players with 1,000 or more minutes. This doesn't decide the verdict by itself.
+  </p>
+  <dl>
+    {numbers.map((n) => (
+      <div>
+        <dt>{n.label}</dt>
+        <dd>
+          {n.text}
+          {n.pctile >= 0 && (
+            <span class="rank" aria-hidden="true">
+              <i style={`left:${n.pctile}%`} />
+            </span>
+          )}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
 <style>
-  h2 {
-    margin-bottom: 4px;
+  .groups {
+    display: grid;
+    gap: var(--s4) var(--s7);
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    margin-top: var(--s3);
   }
   h3 {
-    margin: var(--s6) 0 4px;
-    font-size: 1.25rem;
+    margin-bottom: var(--s2);
   }
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: var(--s4) 0 var(--s5);
+  .groups p {
+    margin-bottom: var(--s3);
+  }
+  dl {
+    margin: 0;
+  }
+  dl > div {
     display: grid;
-    gap: var(--s4) var(--s6);
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: 15rem 1fr;
+    gap: 0 var(--s5);
+    padding: var(--s2) 0;
+    border-top: 1px solid var(--rule);
   }
-  .drivers li {
-    border-left: 4px solid var(--rule);
-    padding-left: var(--s3);
+  dt {
+    font-weight: 600;
   }
-  .drivers li.helps {
-    border-left-color: var(--yes);
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s1) var(--s5);
+    margin: 0;
   }
-  .drivers li.hurts {
-    border-left-color: var(--no);
-  }
-  .drivers li.neutral {
-    border-left-color: var(--flip);
-  }
-  .tag {
-    font: 700 0.8125rem/1 var(--f-body);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-  }
-  .helps .tag {
-    color: var(--yes);
-  }
-  .hurts .tag {
-    color: var(--no);
-  }
-  .neutral .tag {
-    color: var(--flip);
-  }
-  li p {
-    margin: 4px 0 6px;
-  }
-  .pbar {
+  .rank {
     position: relative;
-    height: 6px;
+    width: 200px;
+    height: 4px;
     background: var(--paper-3);
-    max-width: 260px;
-    margin-bottom: 18px;
   }
-  .pbar i {
+  .rank i {
     position: absolute;
-    top: -4px;
-    width: 3px;
+    top: -5px;
+    width: 4px;
     height: 14px;
     background: var(--ink);
-    transform: translateX(-1px);
+    transform: translateX(-2px);
   }
-  .pbar span {
-    position: absolute;
-    top: 9px;
-    font: 0.8125rem var(--f-num);
-    color: var(--ink-3);
-    transform: translateX(-50%);
-  }
-  .pbar span:nth-of-type(1) {
-    left: 0;
-    transform: none;
-  }
-  .pbar span:nth-of-type(2) {
-    left: 50%;
-  }
-  .pbar span:nth-of-type(3) {
-    right: 0;
-    left: auto;
-    transform: none;
-  }
-  caption {
-    caption-side: top;
-    padding: 8px 0;
-    text-align: left;
+  @media (max-width: 640px) {
+    dl > div {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

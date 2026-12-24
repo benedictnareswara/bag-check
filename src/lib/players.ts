@@ -1,7 +1,7 @@
 import playersRaw from '../data/players.json';
 import profilesRaw from '../data/profiles.json';
 import overridesRaw from '../../content/players.json';
-import { cards, slug, stat, teamName, type Card } from './data';
+import { cards, slug, type Card } from './data';
 
 type Season = (typeof playersRaw)[number]['seasons'][number];
 export type Photo = {
@@ -59,8 +59,8 @@ export type Player = {
   country: string | null;
   draft: { team: string; year: number | null; pick: number | null } | null;
   photo: Photo | null;
-  bio: string;
-  bioIsCustom: boolean;
+  /** Written in the admin view. Most players have none. */
+  bio: string | null;
   card: Card | null;
 };
 
@@ -92,29 +92,20 @@ export const collegeFrom = (places: string[] = []) =>
     .filter((s) => /university|college|institute of technology|\btech$/i.test(s) && !/school|academy|\bprep/i.test(s))
     .at(-1) ?? null;
 
-export function bioFor(p: Omit<Player, 'bio' | 'bioIsCustom'>): string {
-  const parts: string[] = [];
-  const h = feet(p.height_in);
-  const role = p.position ?? 'player';
-  parts.push(`${p.name} is a ${h ? `${h} ` : ''}${role} for the ${teamName(p.team)}.`);
-  if (p.draft?.year && p.draft.pick) {
-    parts.push(
-      `He was picked ${ordinal(p.draft.pick)} in the ${p.draft.year} draft by the ${p.draft.team}${p.college ? `, out of ${p.college}` : ''}.`,
-    );
-  } else if (p.college) {
-    parts.push(`He played college basketball at ${p.college}.`);
-  }
-  if (p.country && !/united states/i.test(p.country)) parts.push(`He is from ${p.country}.`);
-  const last = p.seasons[p.seasons.length - 1];
-  if (last && last.gp)
-    parts.push(
-      `In ${last.season} he averaged ${stat(last.ppg)} points, ${stat(last.rpg)} rebounds and ${stat(last.apg)} assists in ${last.gp} games.`,
-    );
-  if (p.now && p.now.gp)
-    parts.push(
-      `So far in ${p.now.season}, he's averaging ${stat(p.now.ppg)} points, ${stat(p.now.rpg)} rebounds and ${stat(p.now.apg)} assists in ${p.now.gp} games.`,
-    );
-  return parts.join(' ');
+/** "6-2 point guard, 29. Villanova University. Drafted in 2018." Skips whatever isn't known. */
+export function describe(p: Pick<Player, 'height_in' | 'position' | 'age' | 'college' | 'draft' | 'country'>): string {
+  const who = [feet(p.height_in), p.position].filter(Boolean).join(' ');
+  const pick = p.draft?.pick ? ` ${ordinal(p.draft.pick)}` : '';
+  return [
+    [who, p.age].filter(Boolean).join(', '),
+    p.college,
+    p.draft?.year && `Drafted${pick} in ${p.draft.year}`,
+    p.country && !/united states/i.test(p.country) && `From ${p.country}`,
+  ]
+    .filter(Boolean)
+    .map((part) => `${part}.`)
+    .join(' ')
+    .replace(/^./, (ch) => ch.toUpperCase());
 }
 
 export const players: Player[] = playersRaw.map((raw) => {
@@ -130,7 +121,7 @@ export const players: Player[] = playersRaw.map((raw) => {
       license_url: o.photo_license_url,
       source_url: o.photo_source,
     };
-  const base = {
+  return {
     ...raw,
     now: (raw.now as Season | null) ?? null,
     position: o?.position ?? cleanPosition(f.positions),
@@ -138,10 +129,9 @@ export const players: Player[] = playersRaw.map((raw) => {
     country: f.country ?? null,
     draft: f.draft_team ? { team: f.draft_team, year: f.draft_year ?? null, pick: f.draft_pick ?? null } : null,
     photo,
+    bio: o?.bio?.trim() || null,
     card: cardBySlug.get(raw.slug) ?? null,
   };
-  const custom = o?.bio?.trim();
-  return { ...base, bio: custom || bioFor(base), bioIsCustom: Boolean(custom) };
 });
 
 export const playerBySlug = new Map(players.map((p) => [p.slug, p]));

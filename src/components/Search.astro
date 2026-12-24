@@ -9,7 +9,7 @@ import { url } from '../lib/data';
   <input
     id="q"
     type="search"
-    placeholder="Search 580+ players"
+    placeholder="Search players"
     autocomplete="off"
     role="combobox"
     aria-expanded="false"
@@ -23,24 +23,15 @@ import { url } from '../lib/data';
   .search {
     position: relative;
   }
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
   input {
-    min-width: 220px;
     width: 100%;
   }
   ul {
     position: absolute;
     z-index: 20;
     top: calc(100% + 4px);
-    left: 0;
     right: 0;
-    min-width: 260px;
+    width: max(100%, 280px);
     margin: 0;
     padding: 4px 0;
     list-style: none;
@@ -60,12 +51,12 @@ import { url } from '../lib/data';
     align-items: center;
   }
   li a .t {
-    font: 600 0.8125rem var(--f-num);
+    font-size: 0.875rem;
     color: var(--ink-3);
   }
   li[aria-selected='true'] a,
   li a:hover {
-    background: var(--paper-3);
+    background: var(--paper-2);
   }
   li.none {
     padding: 10px 12px;
