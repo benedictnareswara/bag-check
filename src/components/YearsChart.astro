@@ -35,7 +35,7 @@ for (let g = 0; g <= hi; g += gstep) grid.push(g);
   <div class="plot">
     <div class="yaxis num" aria-hidden="true">
       {grid.map((g) => (
-        <span style={`top:${((y(g) / H) * 100).toFixed(2)}%`}>${g}M</span>
+        <span style={`top:${((y(g) / H) * 100).toFixed(2)}%`}>{g === 0 ? '$0' : `$${g}M`}</span>
       ))}
     </div>
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${name}: value by season against salary.`}>

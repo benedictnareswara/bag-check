@@ -41,10 +41,13 @@ export const teamUrl = (abbr: string) => url(`/teams/${abbr.toLowerCase()}/`);
 export const money = (m: number | null | undefined, signed = false) => {
   if (m == null || Number.isNaN(m)) return '–';
   const v = Math.round(m);
+  if (v === 0) return '$0';
   const s = `$${Math.abs(v)}M`;
   if (!signed) return v < 0 ? `−${s}` : s;
   return v > 0 ? `+${s}` : v < 0 ? `−${s}` : s;
 };
+/** Per-game stats always show one decimal, as box scores do: 26.0, not 26. */
+export const stat = (x: number | null | undefined) => (x == null ? '–' : x.toFixed(1));
 export const pct = (p: number) => `${Math.round(100 * p)}%`;
 
 export type Verdict = { key: 'yes' | 'flip' | 'no'; label: string; mark: string };
@@ -89,8 +92,11 @@ export const TEAMS: Record<string, { name: string; color: string }> = {
 };
 export const teamName = (t: string) => TEAMS[t]?.name ?? t;
 export const teamColor = (t: string) => TEAMS[t]?.color ?? '#3d3a35';
+const SUFFIX = /\s+(jr\.?|sr\.?|ii|iii|iv)$/i;
 export const initials = (name: string) => {
   const parts = name
+    .normalize('NFD')
+    .replace(SUFFIX, '')
     .replace(/[^A-Za-z' -]/g, '')
     .split(/[\s-]+/)
     .filter(Boolean);
@@ -99,4 +105,4 @@ export const initials = (name: string) => {
 
 export const forPlayer = <T extends { player: string }>(rows: T[], name: string) =>
   rows.filter((r) => r.player === name);
-export const lastName = (name: string) => name.split(' ').slice(1).join(' ') || name;
+export const lastName = (name: string) => name.replace(SUFFIX, '').split(' ').slice(1).join(' ') || name;

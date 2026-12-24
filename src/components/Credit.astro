@@ -1,0 +1,17 @@
+---
+// Credit line for any page or block that shows stats or salaries. NBA.com asks for a visible credit next to its stats.
+interface Props {
+  salaries?: boolean;
+}
+const { salaries = true } = Astro.props;
+---
+
+<p class="credit small muted">
+  Stats: <a href="https://www.nba.com/stats">NBA.com</a>.{salaries && ' Salaries: ESPN and HoopsHype.'}
+</p>
+
+<style>
+  .credit {
+    margin: var(--s2) 0 0;
+  }
+</style>

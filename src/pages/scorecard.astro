@@ -166,8 +166,10 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
               <td>{pct(d.p_worth_it)}</td>
               <td>{money(d.projected_surplus_M, true)}</td>
               <td>{money(d.actual_surplus_M, true)}</td>
-              <td class:list={['verdict', d.worth_it === 'yes' ? 'yes' : 'no']}>
-                {d.worth_it === 'yes' ? '▲ Yes' : '▼ No'}
+              <td>
+                <span class:list={['verdict', d.worth_it === 'yes' ? 'yes' : 'no']}>
+                  {d.worth_it === 'yes' ? '▲ Yes' : '▼ No'}
+                </span>
               </td>
             </tr>
           ))}

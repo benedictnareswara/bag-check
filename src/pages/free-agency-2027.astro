@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Credit from '../components/Credit.astro';
 import { fa2027, money, teamColor, initials } from '../lib/data';
 const max = Math.max(...fa2027.map((r) => r.four_year_p90_M));
 const x = (v: number) => (100 * v) / max;
@@ -58,6 +59,7 @@ const x = (v: number) => (100 * v) / max;
     </table>
   </div>
   <p class="small muted">Low and high are the 1-in-10 cases on either side.</p>
+  <Credit />
 </Base>
 <style>
   .player .badge {

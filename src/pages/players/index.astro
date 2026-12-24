@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { url, teamColor, initials, TEAMS } from '../../lib/data';
+import Credit from '../../components/Credit.astro';
+import { url, teamColor, initials, stat, TEAMS } from '../../lib/data';
 import { players, feet } from '../../lib/players';
 const rows = [...players].sort((a, b) => a.name.split(' ').slice(-1)[0].localeCompare(b.name.split(' ').slice(-1)[0]));
 const teams = Object.keys(TEAMS).sort();
@@ -77,15 +78,16 @@ const last = (p: (typeof players)[number]) => p.seasons[p.seasons.length - 1];
               <td>{feet(p.height_in) ?? '–'}</td>
               <td class="l">{p.position ?? '–'}</td>
               <td>{s?.gp}</td>
-              <td>{s?.ppg}</td>
-              <td>{s?.rpg}</td>
-              <td>{s?.apg}</td>
+              <td>{stat(s?.ppg)}</td>
+              <td>{stat(s?.rpg)}</td>
+              <td>{stat(s?.apg)}</td>
             </tr>
           );
         })}
       </tbody>
     </table>
   </div>
+  <Credit salaries={false} />
 </Base>
 
 <style>
