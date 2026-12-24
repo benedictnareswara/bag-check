@@ -24,7 +24,7 @@ describe('Sign One data', () => {
       expect(new Set(names).size).toBe(ROUNDS * 2);
     }
   });
-  it('only pairs deals that started together, for similar money, with a clear answer', () => {
+  it('only pairs deals that started together, for similar yearly pay, with a clear answer', () => {
     for (const [a, b] of days.flat().map((r) => r.map((id) => deals[id]))) {
       const pay = [a.paid / a.years, b.paid / b.years];
       expect(a.from).toBe(b.from);

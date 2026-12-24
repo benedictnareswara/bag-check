@@ -68,14 +68,7 @@ const ld = {
         <h1>{player.name}</h1>
         {card && (
           <p class="deal num">
-            <span>
-              {money(card.total_M)}, <b>{card.seasons}</b>
-            </span>
-            <Share
-              title={`${player.name} contract`}
-              text={`${player.name}, ${money(card.total_M)}: ${pct(card.p_worth_it)} chance the deal is worth it.`}
-              path={`/players/${player.slug}/`}
-            />
+            {money(card.total_M)}, <span>{card.seasons}</span>
           </p>
         )}
         <p>{describe(player)}</p>
@@ -89,6 +82,13 @@ const ld = {
           </span>
           <strong>{pct(card.p_worth_it)}</strong>
           <Verdict p={card.p_worth_it} />
+          <div class="send">
+            <Share
+              title={`${player.name} contract`}
+              text={`${player.name}, ${money(card.total_M)}: ${pct(card.p_worth_it)} chance the deal is worth it.`}
+              path={`/players/${player.slug}/`}
+            />
+          </div>
         </div>
       )}
     </header>
@@ -271,16 +271,10 @@ const ld = {
     margin: var(--s1) 0 var(--s2);
   }
   .band .deal {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s2) var(--s4);
-    margin: var(--s1) 0 var(--s2);
     font-size: 1.25rem;
     font-weight: 600;
   }
-  .deal b {
-    font-weight: inherit;
+  .deal span {
     white-space: nowrap;
   }
   .note::first-letter {
@@ -290,6 +284,9 @@ const ld = {
     display: grid;
     align-content: start;
     justify-items: end;
+  }
+  .send {
+    margin-top: var(--s3);
   }
   .score strong {
     font: 800 clamp(4rem, 9vw, 6.5rem) / 1 var(--f-display);
@@ -402,6 +399,9 @@ const ld = {
     .score :global(.verdict) {
       grid-column: 2;
       align-self: start;
+    }
+    .send {
+      grid-column: 1 / -1;
     }
   }
 </style>

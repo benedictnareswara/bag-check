@@ -2,7 +2,7 @@
 
 ## 0.7.0 - unreleased
 
-- Sign One: a daily game. Two past deals from the same season for similar money; pick the one that gave more back per dollar, against the model's pick. The 102 deals come from published contract terms, checked against salary records.
+- Sign One: a daily game. Two past deals from the same season for similar yearly pay; pick the one that gave more back per dollar, against the model's pick. The 102 deals come from published contract terms, checked against salary records.
 - Links to the site now show a preview picture. Each player with a card gets his own, with his 20 futures.
 - A share button on every risk card.
 

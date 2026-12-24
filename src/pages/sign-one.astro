@@ -6,13 +6,14 @@ import { url } from '../lib/data';
 
 <Base
   title="Sign One"
-  description="A daily NBA contract game. Two real deals that started the same season for similar money. Pick the one that gave more back."
+  description="A daily NBA contract game. Two real deals that started the same season for similar yearly pay. Pick the one that gave more back."
   path="/sign-one/"
   image="/og/sign-one.png"
 >
   <h1>Sign One</h1>
   <p class="lede">
-    Two real deals from the same season, for similar money. Sign the one that gave more back. New game every day.
+    Two real deals that started the same season, for similar yearly pay. Sign the one that gave more back. New game
+    every day.
   </p>
 
   <noscript>
@@ -35,8 +36,8 @@ import { url } from '../lib/data';
         {[0, 1].map(() => (
           <button type="button" class="deal" data-deal>
             <span class="who">
-              <span class="badge" data-f="initials" aria-hidden="true" />
               <span class="name" data-f="name" />
+              <span class="team-chip" data-f="team" />
             </span>
             <span class="terms" data-f="terms" />
             <span class="before" data-f="before" />
@@ -94,7 +95,7 @@ import { url } from '../lib/data';
       like Draymond Green, aren't in the game. Neither are deals cut short by a buyout or an opt-out.
     </p>
     <p>
-      Stats: NBA.com. Salaries: ESPN and HoopsHype. <a href={url('/method/')}>How worth is calculated</a>.
+      <a href={url('/method/')}>How worth is calculated</a>
     </p>
   </details>
 </Base>
@@ -189,7 +190,7 @@ import { url } from '../lib/data';
   .bar .worth {
     background: var(--no);
   }
-  .better .bar .worth {
+  .bar .worth.yes {
     background: var(--yes);
   }
   .back {
@@ -281,7 +282,7 @@ import { url } from '../lib/data';
   } from '../lib/sign-one';
   import { share } from '../lib/share';
 
-  type Shown = Deal & { color: string; initials: string; page: string | null };
+  type Shown = Deal & { color: string; page: string | null };
   type Data = { start: string; deals: Record<string, Shown>; days: Round[][] };
 
   const KEY = 'bag-check:sign-one';
@@ -318,18 +319,20 @@ import { url } from '../lib/data';
 
     const fill = (card: HTMLElement, d: Shown, scale: number) => {
       const text: Record<string, string> = {
-        initials: d.initials,
+        team: d.team,
         name: d.name,
-        terms: `${M(d.paid)} over ${d.years} seasons with ${d.team}, from ${d.from}`,
+        terms: `${M(d.paid / d.years)} a year for ${d.years} seasons, from ${d.from}`,
         before: `The season before, at ${d.age}: ${d.ppg.toFixed(1)} points, ${d.rpg.toFixed(1)} rebounds, ${d.apg.toFixed(1)} assists`,
         paid: M(d.paid),
         worth: M(d.worth),
         back: `${perDollar(d)} back per $1`,
       };
       card.querySelectorAll<HTMLElement>('[data-f]').forEach((el) => (el.textContent = text[el.dataset.f!]));
-      card.querySelector<HTMLElement>('.badge')!.style.setProperty('--team', d.color);
+      card.querySelector<HTMLElement>('.team-chip')!.style.setProperty('--team', d.color);
       card.querySelector<HTMLElement>('[data-bar="paid"]')!.style.setProperty('--w', `${(100 * d.paid) / scale}%`);
-      card.querySelector<HTMLElement>('[data-bar="worth"]')!.style.setProperty('--w', `${(100 * d.worth) / scale}%`);
+      const worth = card.querySelector<HTMLElement>('[data-bar="worth"]')!;
+      worth.style.setProperty('--w', `${(100 * d.worth) / scale}%`);
+      worth.classList.toggle('yes', d.worth >= d.paid);
     };
 
     const showRound = () => {
@@ -341,7 +344,7 @@ import { url } from '../lib/data';
       next.hidden = true;
       cards.forEach((card, i) => {
         fill(card, pair[i], scale);
-        card.classList.remove('picked', 'better');
+        card.classList.remove('picked');
         card.removeAttribute('aria-disabled');
         card.querySelector<HTMLElement>('[data-end]')!.hidden = true;
       });
@@ -358,7 +361,6 @@ import { url } from '../lib/data';
       cards.forEach((card, j) => {
         card.setAttribute('aria-disabled', 'true');
         card.classList.toggle('picked', j === i);
-        card.classList.toggle('better', j === best);
         card.querySelector<HTMLElement>('[data-end]')!.hidden = false;
       });
       const [win, lose] = best === 0 ? [a, b] : [b, a];
@@ -409,6 +411,9 @@ import { url } from '../lib/data';
             const link = document.createElement('a');
             link.href = source;
             link.textContent = outlet(source);
+            // Two lists from one site look like a mistake unless each says whose terms it has.
+            if (win.source !== lose.source && outlet(win.source) === outlet(lose.source))
+              link.textContent += ` (${surname(source === win.source ? win.name : lose.name)})`;
             terms.append(k ? ', ' : '', link);
           });
           li.append(mark, line, terms);
