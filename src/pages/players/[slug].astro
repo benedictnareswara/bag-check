@@ -28,6 +28,7 @@ import {
   url,
 } from '../../lib/data';
 import { players, describe, type Player } from '../../lib/players';
+import { canOffer } from '../../lib/offers';
 
 export function getStaticPaths() {
   return players.map((player) => ({ params: { slug: player.slug }, props: { player } }));
@@ -43,6 +44,7 @@ const forecastFrom = card && basis(card);
 const sorted = [...ds].sort((a, b) => a - b);
 const CODE = 'https://github.com/benedictnareswara/bag-check/blob/main/model/riskcard';
 const ln = lastName(player.name);
+const offer = canOffer(player.slug) && url(`/offer/?p=${player.slug}`);
 const recent = player.now ?? player.seasons.at(-1);
 const desc = card
   ? `${player.name}'s ${money(card.total_M)} deal (${card.seasons}): ${chance(card.p_worth_it)} chance it's worth it. Value by season, the stats behind it and similar past players.`
@@ -95,6 +97,7 @@ const ld = {
               text={`${player.name}, ${money(card.total_M)}: ${chance(card.p_worth_it)} chance the deal is worth it.`}
               path={`/players/${player.slug}/`}
             />
+            {offer && <a href={offer}>Make him an offer</a>}
           </div>
         </div>
       )}
@@ -106,6 +109,11 @@ const ld = {
     <p>
       {ln} has no risk card. Cards are for contracts with {COVERAGE}.{' '}
       <a href={url('/scorecard/')}>Why small deals are left out</a>
+    </p>
+  )}
+  {!card && offer && (
+    <p>
+      <a href={offer}>Make him an offer</a>
     </p>
   )}
 
@@ -173,7 +181,10 @@ const ld = {
   {cps.length > 0 && (
     <section class="section">
       <h2>Players most like him at the same age</h2>
-      <p class="muted">Matched on production, minutes, role and size, not on pay. 100 would be identical.</p>
+      <p class="muted">
+        The closest of the {model.comps} past players behind the forecast, by production, minutes, role and size. 100
+        would be identical.
+      </p>
       <ol class="comps">
         {cps.map((c) => (
           <li>
@@ -303,6 +314,11 @@ const ld = {
     justify-items: end;
   }
   .send {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    align-items: center;
+    gap: var(--s2) var(--s4);
     margin-top: var(--s3);
   }
   .score strong {
@@ -419,6 +435,7 @@ const ld = {
     }
     .send {
       grid-column: 1 / -1;
+      justify-content: start;
     }
   }
 </style>

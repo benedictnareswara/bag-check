@@ -30,11 +30,11 @@ NEW_DEAL_EARLY = 0.4   # the same in a player's first four seasons, when the roo
 SHIFTED = {2010, 2011, 2012, 2013, 2017, 2018, 2019, 2020, 2022}  # seasons where 16% to 44% of pay repeats in the next one
 
 
-def _salary_history(salaries, keys, last_game):
+def _salary_history(salaries, keys, last_game, through=LAST_PAID):
     """{player_id: {season: salary}} with the known faults repaired or removed."""
     out = {}
     for pid, g in salaries.merge(keys, on="k").groupby("player_id"):
-        s = {int(y): float(v) for y, v in zip(g.season, g.salary) if y <= LAST_PAID}
+        s = {int(y): float(v) for y, v in zip(g.season, g.salary) if y <= through}
         for y in sorted(s):
             if y > last_game[pid] and s.get(y - 1) == s[y]:
                 s = {t: v for t, v in s.items() if t < y}
@@ -54,7 +54,7 @@ def _salary_history(salaries, keys, last_game):
     return out
 
 
-def detect_contracts(df, salaries, max_len=5):
+def detect_contracts(df, salaries, max_len=5, through=LAST_PAID):
     """Split each player's salary history into deals with a steady raise. A deal that starts close to the pay of
     the season before is left out: it may be the middle of a longer one."""
     keys = df.drop_duplicates("player_id").assign(k=lambda d: d.name.map(norm_name))[["player_id", "k", "name"]]
@@ -63,7 +63,7 @@ def detect_contracts(df, salaries, max_len=5):
     out = []
     seasons = df.groupby("player_id").season
     first, last = seasons.min(), seasons.max()
-    for pid, s in _salary_history(salaries, keys, last).items():
+    for pid, s in _salary_history(salaries, keys, last, through).items():
         y = min(s, default=None)
         while y is not None:
             deal = [y]
@@ -98,9 +98,9 @@ def verified_contracts(df, path):
 
 
 def all_contracts(df, salaries, path, first=2013, last=LAST_PAID):
-    """Verified deals, plus detected ones that don't overlap a verified deal of the same player. Only deals whose
-    every season has been played count."""
-    good, found = verified_contracts(df, path), detect_contracts(df, salaries)
+    """Verified deals, plus detected ones that don't overlap a verified deal of the same player. Only deals that end
+    by `last` count, which by default means every season has been played."""
+    good, found = verified_contracts(df, path), detect_contracts(df, salaries, through=last)
     taken = {(r.player_id, t) for r in good.itertuples() for t in range(r.first_season, r.first_season + r.years)}
     clash = [any((r.player_id, t) in taken for t in range(r.first_season, r.first_season + r.years))
              for r in found.itertuples()]

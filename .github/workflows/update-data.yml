@@ -32,6 +32,9 @@ jobs:
       - name: Fetch this season's stats so far (public NBA.com data dumps on GitHub)
         continue-on-error: true
         run: python pipeline/fetch_season_dump.py 2026-27 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Fill in heights and birth dates of new players (NBA.com rosters from SportsDataverse)
+        continue-on-error: true
+        run: python pipeline/fetch_bios.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Report contracts that look out of date
         continue-on-error: true
         run: python pipeline/check_contracts.py | tee -a "$GITHUB_STEP_SUMMARY"
@@ -44,12 +47,13 @@ jobs:
           python export_players.py
           python export_sign_one.py
           python export_season_pace.py
+          python export_offers.py
       - name: Fetch player facts and photos (Wikidata, Wikimedia Commons)
         run: python pipeline/fetch_profiles.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit changes
         id: commit
         run: |
-          git add src/data public/players model/data/sources
+          git add src/data public/players model/data/sources model/data/player_bio.csv
           if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git -c user.name="bag-check-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "chore(data): weekly data refresh"
           git push

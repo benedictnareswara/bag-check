@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from .nba import add_bio
 
 FIT = Path(__file__).resolve().parent.parent / "data" / "midseason.json"
 COUNTS = ["fgm", "fga", "ftm", "fta", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf", "pts", "pm"]
@@ -55,9 +56,10 @@ def finish(so_far, last, games_so_far, games=82, last_games=82, coef=None):
 
 
 def add_rates(df):
-    """The two per-player rates the forecast needs, as in build_data.py."""
-    shots = df.fga + 0.44 * df.fta
-    return df.assign(usg=36 * (shots + df.tov) / df["min"].clip(lower=1), ts=df.pts / (2 * shots).replace(0, np.nan))
+    """The per-player rates the forecast needs, as in build_data.py."""
+    shots, per_36 = df.fga + 0.44 * df.fta, 36 / df["min"].clip(lower=1)
+    return df.assign(usg=(shots + df.tov) * per_36, ts=df.pts / (2 * shots).replace(0, np.nan),
+                     ast_pct=df.ast * per_36, reb_pct=(df.oreb + df.dreb) * per_36)
 
 
 def so_far(path):
@@ -79,18 +81,18 @@ def load(path, history, season):
     who = now[["name", "team", "age"]].reindex(ids)
     who["age"] = who.age.fillna(recent.age + season - recent.season)
     who["name"], who["team"] = who.name.fillna(recent.name), who.team.fillna(recent.team)
-    who["height"] = recent.height.reindex(ids)
     totals = lambda d: d[["min", "gp"] + COUNTS].reindex(ids).fillna(0.0)
     played, last = totals(now), totals(history[history.season == season - 1].set_index("player_id"))
     games = who.team.map(team_games)
     done = add_rates(who.join(finish(played, last, games))).assign(
         season=season, minutes_so_far=played["min"], games_so_far=played.gp, team_games=games, share=games / 82)
-    return done.rename_axis("player_id").reset_index()
+    return add_bio(done.rename_axis("player_id").reset_index())
 
 
-def season_paths(value, share, after, weights, miss=None, seed=2):
+def season_paths(value, before, share, after, weights, miss=None, seed=2):
     """Possible results for the season being played (% of cap), with his finished value in the middle: one for each path
-    in `after`, the season that follows. A better finish goes with a better season after, as often as it has before."""
+    in `after`, the season that follows. A better finish goes with a better season after, as often as it has before.
+    `before` is last season's value: the further he is below it, the more room there is to come back."""
     f = miss or json.loads(FIT.read_text())["miss"]
     k = len(after)
     rank = np.argsort(np.argsort(after))
@@ -99,5 +101,6 @@ def season_paths(value, share, after, weights, miss=None, seed=2):
     w = weights[order]
     z = np.empty(k)
     z[order] = np.interp((np.cumsum(w) - w / 2) / w.sum(), f["quantiles"], f["z"])
-    size = f["scale"] * (value + 2) ** f["power"] * (1 - share) ** f["fade"]
+    level = value + f["fall"] * max(before - value, 0) + 2
+    size = f["scale"] * level ** f["power"] * (1 - share) ** f["fade"]
     return np.clip(value + size * z, 0, None)

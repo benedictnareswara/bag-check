@@ -22,6 +22,9 @@ FEATURES = {
     "rate_w": 1.0,     # impact per 48 above replacement
     "usg": 0.5, "height": 0.5,
 }
+# Size and role, added to the distance only to choose which comps to name. In the forecast they would change nothing
+# (its error moves by under 0.5%), but a center named as a guard's closest match makes no sense to a reader.
+ROLE = {"height": 1.5, "usg": 1.0, "ast": 1.5, "reb": 1.5, "blk": 1.5}
 
 
 def build_features(df):
@@ -49,6 +52,8 @@ def build_features(df):
                 "rate_w": np.nansum(rw * np.nan_to_num(rates)) / rw.sum() if rw.sum() > 0 else 0.0,
                 "usg": r.get("usg", np.nan),
                 "height": r.get("height", np.nan),
+                "ast": r.get("ast_pct", np.nan), "reb": r.get("reb_pct", np.nan),
+                "blk": 36 * r.get("blk", np.nan) / max(r["min"], 1),
             })
     return pd.DataFrame(rows)
 
@@ -83,6 +88,7 @@ class CompModel:
         keys, self.fut = future_values(df, horizon)
         self.feat = keys.merge(build_features(df), on=["player_id", "season"], how="left")
         self.wts = np.array(list(self.features.values()))
+        self._rows = {key: i for i, key in enumerate(zip(self.feat.player_id, self.feat.season))}
         self._views = {}
 
     def _view(self, known_through):
@@ -106,10 +112,7 @@ class CompModel:
         return self._views[known_through]
 
     def row(self, player_id, season):
-        i = np.flatnonzero((self.feat.player_id == player_id) & (self.feat.season == season))
-        if not len(i):
-            raise KeyError((player_id, season))
-        return i[0]
+        return self._rows[player_id, season]
 
     def comps(self, player_id, season, horizon, known_through=None):
         """The k most similar past player-seasons whose next `horizon` seasons were over by `known_through`.
@@ -128,8 +131,17 @@ class CompModel:
         sim = np.exp(-(d / max(np.median(d) if len(d) else 0, 1e-6)) ** 2 / 2)
         out = f.iloc[idx][["player_id", "season", "age", "val_0", "val_w"]].copy()
         out["distance"], out["weight"] = d, sim / sim.sum()
-        out["similarity"] = (100 * np.exp(-d)).round(0)
         return t, out, idx
+
+    def closest(self, player_id, season, comps, n=8):
+        """The comps to name: the n nearest to him once size and role (ROLE) count too, each player once."""
+        role = self.feat[list(ROLE)]
+        gap = ((role.loc[comps.index] - role.iloc[self.row(player_id, season)]) / role.std()).fillna(0) ** 2
+        weights = pd.Series(ROLE)
+        total = self.wts.sum() + weights.sum()
+        d = np.sqrt((comps.distance ** 2 * self.wts.sum() + gap @ weights) / total)
+        out = comps.assign(similarity=(100 * np.exp(-d)).round())
+        return out.loc[d.sort_values().index].drop_duplicates("player_id").head(n)
 
     def project(self, player_id, season, horizon=None, known_through=None):
         """Value paths (% cap) for the next `horizon` seasons, one per comp:

@@ -19,6 +19,7 @@ const pages = [
   'contracts/',
   'sign-one/',
   'this-week/',
+  'offer/',
   'players/jaylen-brown/',
 ];
 
@@ -57,12 +58,47 @@ test('board filters by verdict and search', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText('Jalen Brunson');
 });
 
+test('an offer updates as the price moves, and its address opens the same offer', async ({ page }) => {
+  await page.goto('offer/');
+  const chance = page.locator('[data-t="chance"]');
+  const slider = page.getByRole('slider');
+  await expect(chance).toHaveText(/%$/);
+  const before = Number((await chance.textContent())!.replace('%', ''));
+  await slider.press('End');
+  expect(Number((await chance.textContent())!.replace('%', ''))).toBeLessThan(before);
+
+  await page.getByLabel('First salary, $M').fill('20');
+  await page.getByLabel('First salary, $M').press('Enter');
+  await page.getByRole('button', { name: '5', exact: true }).click();
+  await page.getByRole('button', { name: 'Player', exact: true }).click();
+  await page.getByLabel('Raises').selectOption('0.08');
+  await expect(page).toHaveURL(/pay=20&years=5&raise=8&option=PO/);
+  const shown = await page.locator('[data-t="means"]').textContent();
+  await page.reload();
+  await expect(page.locator('[data-t="means"]')).toHaveText(shown!);
+  await expect(page.locator('[data-year]:visible')).toHaveCount(5);
+
+  await page.getByLabel('First salary, $M').fill('500');
+  await page.getByLabel('First salary, $M').press('Enter');
+  expect(Number(await slider.inputValue())).toBeLessThan(70);
+});
+
+test('the offer page finds another player, and says so when it has no forecast for one', async ({ page }) => {
+  await page.goto('offer/');
+  await page.getByRole('combobox', { name: 'Pick another player' }).fill('jokic');
+  await page.getByRole('combobox', { name: 'Pick another player' }).press('Enter');
+  await expect(page.locator('[data-t="name"]')).toHaveText('Nikola Jokić');
+  await page.goto('offer/?p=nobody');
+  await expect(page.locator('[data-load]')).toContainText('Search for another one');
+});
+
 test('page does not scroll sideways at 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   for (const p of [
     '',
     'sign-one/',
     'this-week/',
+    'offer/?p=giannis-antetokounmpo&years=5&option=PO',
     'players/jalen-brunson/',
     'players/shai-gilgeous-alexander/',
     'teams/hou/',
@@ -101,7 +137,15 @@ test('players list filters by team', async ({ page }) => {
 for (const scheme of ['light', 'dark'] as const) {
   test(`all text is at least 13 px (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
-    for (const p of ['', 'players/jaylen-brown/', 'players/jalen-brunson/', 'scorecard/', 'method/', 'glossary/']) {
+    for (const p of [
+      '',
+      'offer/',
+      'players/jaylen-brown/',
+      'players/jalen-brunson/',
+      'scorecard/',
+      'method/',
+      'glossary/',
+    ]) {
       await page.goto(p);
       await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
       const small = await page.evaluate(() => {

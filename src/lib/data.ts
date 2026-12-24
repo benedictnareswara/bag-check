@@ -1,4 +1,5 @@
 import { fold } from './fold';
+export * from './format';
 import cardsRaw from '../data/cards.json';
 import yearsRaw from '../data/card_years.json';
 import compsRaw from '../data/comps.json';
@@ -47,31 +48,9 @@ export const url = (path: string) => `${BASE}${path.startsWith('/') ? path : '/'
 export const playerUrl = (name: string) => url(`/players/${slug(name)}/`);
 export const teamUrl = (abbr: string) => url(`/teams/${abbr.toLowerCase()}/`);
 
-export const money = (m: number | null | undefined, signed = false) => {
-  if (m == null || Number.isNaN(m)) return '–';
-  const v = Math.round(m);
-  if (v === 0) return '$0';
-  const s = `$${Math.abs(v)}M`;
-  if (!signed) return v < 0 ? `−${s}` : s;
-  return v > 0 ? `+${s}` : v < 0 ? `−${s}` : s;
-};
-/** Per-game stats always show one decimal, as box scores do: 26.0, not 26. */
-export const stat = (x: number | null | undefined) => (x == null ? '–' : x.toFixed(1));
-export const pct = (p: number) => `${Math.round(100 * p)}%`;
-/** A forecast chance. It comes from a few dozen past players, so it never claims to be certain. */
-export const chance = (p: number) => (p > 0.99 ? '>99%' : p < 0.01 ? '<1%' : pct(p));
-
 /** 2026-12-21 as "December 21, 2026". */
 export const longDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
-
-export type Verdict = { key: 'yes' | 'flip' | 'no'; label: string; mark: string };
-export const verdict = (p: number): Verdict =>
-  p >= 0.6
-    ? { key: 'yes', label: 'Likely worth it', mark: '▲' }
-    : p >= 0.4
-      ? { key: 'flip', label: 'Coin flip', mark: '◆' }
-      : { key: 'no', label: 'Unlikely to pay off', mark: '▼' };
 
 export const TEAMS: Record<string, { name: string; color: string }> = {
   ATL: { name: 'Atlanta Hawks', color: '#C8102E' },

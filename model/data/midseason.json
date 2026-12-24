@@ -2,21 +2,22 @@
  "share_tested": 0.34,
  "seasons": "2011-12 to 2023-24",
  "workload": [
-  0.6475,
-  0.1711,
-  0.3503,
-  0.4697,
-  0.1881,
-  0.1042,
-  0.4706,
-  5.4995,
-  -0.4108,
-  -0.2849
+  0.6013,
+  0.1703,
+  0.3659,
+  0.472,
+  0.1869,
+  0.16,
+  0.4722,
+  5.4833,
+  -0.4107,
+  -0.2881
  ],
  "miss": {
-  "scale": 1.459,
-  "power": 0.55,
+  "scale": 1.253,
+  "power": 0.6,
   "fade": 0.8,
+  "fall": 0.3,
   "quantiles": [
    0.005,
    0.05,
@@ -41,105 +42,110 @@
    0.995
   ],
   "z": [
-   -2.126,
-   -1.344,
-   -1.048,
-   -0.851,
-   -0.692,
-   -0.559,
+   -2.053,
+   -1.321,
+   -1.033,
+   -0.846,
+   -0.688,
+   -0.558,
    -0.441,
-   -0.317,
-   -0.204,
-   -0.101,
+   -0.321,
+   -0.207,
+   -0.103,
    -0.0,
-   0.089,
-   0.151,
+   0.09,
+   0.152,
    0.273,
-   0.437,
-   0.604,
-   0.807,
-   1.044,
-   1.365,
-   1.859,
+   0.436,
+   0.608,
+   0.808,
+   1.053,
+   1.381,
+   1.881,
    3.68
   ],
-  "link": 0.41
+  "link": 0.42
  },
  "brier": {
   "deals": 370,
-  "ignored": 0.21,
-  "over": 0.179,
-  "so_far": 0.193,
-  "average": 0.227
+  "ignored": 0.214,
+  "over": 0.18,
+  "so_far": 0.194,
+  "average": 0.233
  },
  "next_season": {
-  "player_seasons": 3010,
+  "player_seasons": 3031,
   "ignored": {
-   "error": 3.91,
-   "inside": 0.813
+   "error": 3.94,
+   "inside": 0.81
   },
   "over": {
-   "error": 3.27,
-   "inside": 0.826
+   "error": 3.28,
+   "inside": 0.825
   },
   "so_far": {
-   "error": 3.55,
+   "error": 3.57,
    "inside": 0.78
   }
  },
  "running": {
-  "checks": 1442,
-  "brier": 0.126,
-  "brier_lookup": 0.128,
-  "brier_average": 0.241,
-  "deals": 545,
-  "inside": 0.778,
+  "checks": 1443,
+  "brier": 0.125,
+  "brier_lookup": 0.129,
+  "brier_average": 0.243,
+  "deals": 546,
+  "inside": 0.785,
+  "inside_lookup": 0.764,
+  "inside_hurt": {
+   "seasons": 237,
+   "inside": 0.722
+  },
   "two_or_more_left": {
-   "checks": 1002,
-   "brier": 0.14,
+   "checks": 1004,
+   "brier": 0.137,
    "brier_lookup": 0.142,
-   "brier_average": 0.241
+   "brier_average": 0.243
   },
   "big_and_doubtful": {
-   "checks": 127,
+   "checks": 128,
    "predicted": 0.199,
-   "actual": 0.331
+   "actual": 0.336
   },
   "calibration": [
    {
-    "checks": 341,
-    "predicted": 0.014,
-    "actual": 0.009
+    "checks": 312,
+    "predicted": 0.013,
+    "actual": 0.006
    },
    {
-    "checks": 263,
-    "predicted": 0.125,
-    "actual": 0.171
+    "checks": 260,
+    "predicted": 0.12,
+    "actual": 0.135
    },
    {
-    "checks": 238,
-    "predicted": 0.292,
-    "actual": 0.328
+    "checks": 243,
+    "predicted": 0.29,
+    "actual": 0.342
    },
    {
-    "checks": 133,
-    "predicted": 0.503,
-    "actual": 0.519
+    "checks": 153,
+    "predicted": 0.495,
+    "actual": 0.503
    },
    {
-    "checks": 157,
-    "predicted": 0.704,
-    "actual": 0.669
+    "checks": 141,
+    "predicted": 0.703,
+    "actual": 0.716
    },
    {
-    "checks": 165,
-    "predicted": 0.88,
-    "actual": 0.873
+    "checks": 187,
+    "predicted": 0.879,
+    "actual": 0.85
    },
    {
-    "checks": 143,
-    "predicted": 0.981,
-    "actual": 0.965
+    "checks": 145,
+    "predicted": 0.983,
+    "actual": 0.972
    }
   ]
  }

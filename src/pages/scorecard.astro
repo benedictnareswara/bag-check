@@ -59,9 +59,15 @@ const ranges = bt.regulars;
           </th>
         </tr>
         <tr>
-          <td class="l">Seasons inside the 8-in-10 range (target 80%)</td>
+          <td class="l">Seasons inside the 8-in-10 range, when it began</td>
           <td>{pct(bt.inside)}</td>
           <td>{pct(bt.inside_lookup)}</td>
+          <td></td>
+        </tr>
+        <tr>
+          <td class="l">Seasons inside the 8-in-10 range, partway through</td>
+          <td>{pct(running.inside)}</td>
+          <td>{pct(running.inside_lookup)}</td>
           <td></td>
         </tr>
         <tr>
@@ -81,10 +87,10 @@ const ranges = bt.regulars;
   </div>
   <div class="prose">
     <p>
-      <strong>On contracts, the simple lookup does as well.</strong> It takes the {model.comps} past players of his age
+      <strong>On contracts, the simple lookup does almost as well.</strong> It takes the {model.comps} past players of his age
       whose recent worth was closest to his and copies what happened to them. Our model's ranges are{' '}
-      {pct(1 - ranges.error / ranges.error_lookup)} more accurate across all regular players, but that edge doesn't show
-      in which deals pay off. So there's no secret formula here. What you get is every contract measured the same way,
+      {pct(1 - ranges.error / ranges.error_lookup)} more accurate across all regular players, but that edge barely
+      shows in which deals pay off. So there's no secret formula here. What you get is every contract measured the same way,
       with a range you can check.
     </p>
   </div>
@@ -181,7 +187,7 @@ const ranges = bt.regulars;
       Yes. When a team paid no more than our middle case for the whole deal, {pct(bt.by_price[0].paid_off)} of deals
       paid off. When it paid over one and a half times that, {pct(bt.by_price[bt.by_price.length - 1].paid_off)} did.
       Our middle case missed what a player turned out to be worth by {money(bt.miss_deal_M)} a deal on average, and what
-      the team paid missed it by {money(bt.miss_deal_M_pay)}. The lookup's middle case does as well as ours.
+      the team paid missed it by {money(bt.miss_deal_M_pay)}. The lookup's middle case does almost as well as ours.
     </p>
     <h2>Does this season help?</h2>
     <p>
@@ -193,10 +199,15 @@ const ranges = bt.regulars;
     <ul>
       <li>
         <strong>Long, famous deals.</strong> On the {bt.verified.deals} deals we checked against news reports, which are
-        mostly long and large, the forecast at signing was no better than guessing ({n3(bt.verified.brier)} against{' '}
+        mostly long and large, the forecast at signing was hardly better than guessing ({n3(bt.verified.brier)} against{' '}
         {n3(bt.verified.brier_average)}). Low chances were too low: judged partway through, those given 5% to 40% paid
         off {pct(running.big_and_doubtful.actual)} of the time, and we expected{' '}
         {pct(running.big_and_doubtful.predicted)}.
+      </li>
+      <li>
+        <strong>Hurt players.</strong> For regulars who had played 40% or less of a season's games so far,{' '}
+        {pct(running.inside_hurt.inside)} of the {running.inside_hurt.seasons} seasons left on their deals landed inside
+        the range, not 80%. They came back better than our good case more often than they should have.
       </li>
       <li>
         <strong>Small deals.</strong> On the {bt.small.deals} past deals averaging under 3% of the cap (about $5M a
