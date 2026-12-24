@@ -40,6 +40,7 @@ export type Player = {
   name: string;
   slug: string;
   team: string;
+  active: boolean;
   age: number | null;
   height_in: number | null;
   birthdate: string | null;
@@ -96,7 +97,9 @@ export function bioFor(p: Omit<Player, 'bio' | 'bioIsCustom'>): string {
   const parts: string[] = [];
   const h = feet(p.height_in);
   const role = p.position ?? 'player';
-  parts.push(`${p.name} is a ${h ? `${h} ` : ''}${role} for the ${teamName(p.team)}.`);
+  parts.push(
+    `${p.name} is a ${h ? `${h} ` : ''}${role} ${p.active ? 'for' : 'who last played for'} the ${teamName(p.team)}.`,
+  );
   if (p.draft?.year && p.draft.pick) {
     parts.push(
       `He was picked ${ordinal(p.draft.pick)} in the ${p.draft.year} draft by the ${p.draft.team}${p.college ? `, out of ${p.college}` : ''}.`,
@@ -145,4 +148,4 @@ export const players: Player[] = playersRaw.map((raw) => {
 });
 
 export const playerBySlug = new Map(players.map((p) => [p.slug, p]));
-export const roster = (team: string) => players.filter((p) => p.team === team);
+export const roster = (team: string) => players.filter((p) => p.active && p.team === team);

@@ -9,25 +9,24 @@
     },
     {
       "player": "Austin Reaves",
-      "first_season": "2023-24",
+      "first_season": "2026-27",
       "years": 4,
-      "options": ["none", "none", "none", "PO"],
-      "note": "2023 re-sign after breakout"
+      "options": ["none", "none", "none", "none"],
+      "note": "2026 max re-sign"
     },
     {
       "player": "Alperen Sengun",
       "first_season": "2025-26",
       "years": 5,
-      "options": ["none", "none", "none", "none", "none"],
+      "options": ["none", "none", "none", "none", "PO"],
       "note": "rookie-scale extension"
     },
     {
       "player": "Jalen Johnson",
-      "first_season": "2026-27",
+      "first_season": "2025-26",
       "years": 5,
       "options": ["none", "none", "none", "none", "none"],
-      "note": "rookie-scale extension",
-      "salaries_M": [30.0, 30.0, 30.0, 30.0, 30.0]
+      "note": "rookie-scale extension"
     },
     {
       "player": "Jayson Tatum",
@@ -135,7 +134,7 @@
       "player": "Mikal Bridges",
       "first_season": "2026-27",
       "years": 4,
-      "options": ["none", "none", "none", "none"],
+      "options": ["none", "none", "none", "PO"],
       "note": "veteran extension"
     },
     {

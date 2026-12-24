@@ -3,11 +3,12 @@ import numpy as np
 import pandas as pd
 from .comps import weighted_quantiles
 
-# Salary cap by season (labelled by end year, 2026 = 2025-26), $M. 2028+ are estimates (+7%/yr).
+# Salary cap by season (labelled by end year, 2026 = 2025-26), $M. 2028 is the league's projection to teams
+# (September 2026); later seasons are estimates (+7% a year).
 CAP = {2011: 58.044, 2012: 58.044, 2013: 58.044, 2014: 58.679, 2015: 63.065, 2016: 70.0,
        2017: 94.143, 2018: 99.093, 2019: 101.869, 2020: 109.140, 2021: 109.140, 2022: 112.414,
-       2023: 123.655, 2024: 136.021, 2025: 140.588, 2026: 154.647, 2027: 164.961}
-for _y in range(2028, 2037):
+       2023: 123.655, 2024: 136.021, 2025: 140.588, 2026: 154.647, 2027: 164.961, 2028: 176.0}
+for _y in range(2029, 2037):
     CAP[_y] = round(CAP[_y - 1] * 1.07, 3)
 
 
@@ -16,12 +17,14 @@ def season_label(s):
 
 
 def risk_card(model, curve, df, player_id, salaries, first_season, options=None, now=2026,
-              base_season=None, injury=None, qs=(0.1, 0.5, 0.9)):
+              base_season=None, injury=None, qs=(0.1, 0.5, 0.9), decided_through=None):
     """Risk card for one contract, as of the end of season `now`.
 
     salaries: $M per contract year; options: None/'PO'/'TO' per year.
     Seasons <= now use what actually happened; later seasons are projected from `base_season`
     (default: the player's latest season <= now) with comps whose futures are fully known.
+    decided_through: options for seasons up to this one are settled (the season has started and the player is
+    on the deal), so they no longer let either side walk away. Defaults to `now`.
     injury: optional (ratios, return_season): ratios is an array (n_cases, 2) of production
     multipliers for return year 1 / year 2+ from past cases (see injuries.py); each comp path gets
     one randomly drawn case.
@@ -30,6 +33,8 @@ def risk_card(model, curve, df, player_id, salaries, first_season, options=None,
     sal = np.array(salaries, float)
     opts = list(options) if options is not None else [None] * len(sal)
     seasons = np.arange(first_season, first_season + len(sal))
+    settled = now if decided_through is None else decided_through
+    opts = [None if s <= settled else o for s, o in zip(seasons, opts)]
     caps = np.array([CAP[s] for s in seasons])
     sal_pct = 100 * sal / caps
     past, fut = seasons <= now, seasons > now

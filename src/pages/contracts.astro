@@ -2,6 +2,13 @@
 import Base from '../layouts/Base.astro';
 import Board from '../components/Board.astro';
 import { cards, url } from '../lib/data';
+import meta from '../data/contracts_meta.json';
+const asOf = new Date(`${meta.as_of}T00:00:00Z`).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
 ---
 
 <Base
@@ -15,4 +22,14 @@ import { cards, url } from '../lib/data';
     <a href={url('/glossary/')}>the glossary</a> first.
   </p>
   <Board rows={cards} />
+  <p class="small muted">
+    Contracts as of {asOf}. Pay, options and teams come from{' '}
+    {meta.sources.slice(0, 3).map((s, i) => (
+      <>
+        {i > 0 && (i === 2 ? ' and ' : ', ')}
+        <a href={s.url}>{s.name}</a>
+      </>
+    ))}
+    . Stats: NBA.com.
+  </p>
 </Base>

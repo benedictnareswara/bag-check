@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Contracts refreshed for 2026-27 (435 deals, as of December 24, 2026). The old file predated the summer, so it missed new deals and trades and counted options and qualifying offers as real pay. Now 282 contracts have a card.
+- Player and team options are modeled on every card. An option for a season that has started counts as settled, so it no longer lets a player "leave" a deal he's playing on.
+- Teams follow this season's stats file. Players without a team no longer show on a roster.
+- 2027 free agents are players with nothing signed after 2026-27.
+- The weekly data job reports contracts that look out of date.
+
 ## 0.5.0 - 2026-12-12
 
 - Model v2: forecasts recalibrated on the backtest. The 8-in-10 range now holds 81% of real seasons (was 78%), with misses split evenly above (9.8%) and below (9.1%). Brier score 0.138 (was 0.139).
