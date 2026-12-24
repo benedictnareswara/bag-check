@@ -211,9 +211,9 @@ const signed = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)}`;
       </div>
       <p>
         The closest {model.comps} are kept. Each gets a weight from a Gaussian kernel:{' '}
-        <code>exp(−(d ÷ median d)² ÷ 2)</code>. A page names the few of them that are also closest in height, possessions,
-        assists, rebounds and blocks, each player once. Its match score is <code>100 × exp(−d)</code> with those counted
-        in. Counting them in the forecast too didn't make it more accurate. Code:{' '}
+        <code>exp(−(d ÷ median d)² ÷ 2)</code>. A page names the few of them that are also closest in height,
+        possessions, assists, rebounds and blocks, each player once. Its match score is <code>100 × exp(−d)</code> with
+        those counted in. Counting them in the forecast too didn't make it more accurate. Code:{' '}
         <a href={`${CODE}/comps.py`}>comps.py</a>.
       </p>
 
