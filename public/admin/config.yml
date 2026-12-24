@@ -12,8 +12,8 @@ backend:
     uploadMedia: 'content: upload "{{path}}"'
     deleteMedia: 'content: delete "{{path}}"'
 
-site_url: https://benedictnareswara.github.io/bag-check/
-display_url: https://benedictnareswara.github.io/bag-check/
+site_url: https://thebagcheck.github.io/
+display_url: https://thebagcheck.github.io/
 media_folder: public/players/custom
 public_folder: /players/custom
 

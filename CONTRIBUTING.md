@@ -4,7 +4,7 @@
 
 ```sh
 npm install
-npm run dev                 # site at http://localhost:4321/bag-check/
+npm run dev                 # site at http://localhost:4321/
 cd model && pip install -r requirements.txt
 ```
 

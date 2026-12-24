@@ -2,7 +2,7 @@
 
 Who's worth the bag? Season-by-season value ranges for big NBA contracts, and the chance each deal pays off.
 
-Live site: https://benedictnareswara.github.io/bag-check/
+Live site: https://thebagcheck.github.io/
 
 ## Run locally
 

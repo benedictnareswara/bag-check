@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import satori from 'satori';
 import sharp from 'sharp';
+import { SITE_URL } from '../../site.mjs';
 
 const require = createRequire(import.meta.url);
 const font = (path: string) => readFileSync(require.resolve(`@fontsource/${path}`));
@@ -67,7 +68,7 @@ export async function image(band: string, content: Node[]): Promise<Response> {
           background: band,
           color: INK.paper,
         },
-        [box({ fontFamily: 'Display', fontSize: 52 }, 'Bag Check'), box({}, 'benedictnareswara.github.io/bag-check')],
+        [box({ fontFamily: 'Display', fontSize: 52 }, 'Bag Check'), box({}, SITE_URL.replace(/^https:\/\/|\/$/g, ''))],
       ),
     ],
   );

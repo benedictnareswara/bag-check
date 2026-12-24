@@ -1,4 +1,5 @@
 dist
+dist-redirects
 .astro
 node_modules
 src/data

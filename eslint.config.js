@@ -7,6 +7,7 @@ export default [
   {
     ignores: [
       'dist/',
+      'dist-redirects/',
       '.astro/',
       'node_modules/',
       'public/admin/',
@@ -18,5 +19,5 @@ export default [
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,
-  { files: ['scripts/**', '*.config.*'], languageOptions: { globals: globals.node } },
+  { files: ['scripts/**', '*.config.*', 'site.mjs'], languageOptions: { globals: globals.node } },
 ];

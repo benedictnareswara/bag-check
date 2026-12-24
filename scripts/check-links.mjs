@@ -1,13 +1,13 @@
 // Checks that every internal link and asset in the built site points at a file that exists,
 // and that every page title is unique. Run after `npm run build`.
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { SITE_URL } from '../site.mjs';
+import { htmlFiles } from './html-files.mjs';
 
 const DIST = 'dist';
-const BASE = '/bag-check/';
-const walk = (d) =>
-  readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
-const html = walk(DIST).filter((f) => f.endsWith('.html'));
+const BASE = new URL(SITE_URL).pathname;
+const html = htmlFiles(DIST);
 const problems = [];
 const titles = new Map();
 for (const file of html) {

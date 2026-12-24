@@ -1,6 +1,6 @@
 # Using the admin view
 
-Open https://benedictnareswara.github.io/bag-check/admin/
+Open https://thebagcheck.github.io/admin/
 
 ## First time: create a sign-in token (about 2 minutes)
 
