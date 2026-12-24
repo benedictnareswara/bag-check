@@ -25,14 +25,29 @@
    "used_for": "Declined rookie-scale options"
   },
   {
-   "name": "TSN",
-   "url": "https://www.tsn.ca/nba/article/report-shamet-will-stay-with-knicks-on-4-year-24-million-deal/",
-   "used_for": "Landry Shamet"
-  },
-  {
    "name": "ABC7 News",
    "url": "https://abc7news.com/post/draymond-green-returns-warriors-1-year-277m-deal/19591786/",
    "used_for": "Draymond Green"
+  },
+  {
+   "name": "Hoops Rumors via Yardbarker",
+   "url": "https://www.yardbarker.com/nba/articles/lakers_austin_reaves_complete_four_year_max_deal/s1_14822_44054957",
+   "used_for": "Austin Reaves"
+  },
+  {
+   "name": "Bleacher Report free agent tracker",
+   "url": "https://bleacherreport.com/articles/25447444-nba-free-agent-tracker-2026-and-updates-all-latest-contract-signings-trades",
+   "used_for": "Cross-check of 2026 signings and their options"
+  },
+  {
+   "name": "NBC Sports",
+   "url": "https://www.nbcsports.com/nba/news/thunder-reportedly-to-turn-down-isaiah-hartensteins-option-re-sign-him-for-three-years-75-million",
+   "used_for": "Isaiah Hartenstein's mutual option"
+  },
+  {
+   "name": "TSN",
+   "url": "https://www.tsn.ca/nba/article/report-shamet-will-stay-with-knicks-on-4-year-24-million-deal/",
+   "used_for": "Landry Shamet"
   }
  ],
  "sources_disagree": [
