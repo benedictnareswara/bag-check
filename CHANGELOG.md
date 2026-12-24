@@ -2,7 +2,18 @@
 
 ## Unreleased
 
-- Contracts refreshed for 2026-27 (435 deals, as of December 24, 2026). The old file predated the summer, so it missed new deals and trades and counted options and qualifying offers as real pay. Now 282 contracts have a card.
+- The backtest was too easy, so its scores were too good. It compared players with others from later seasons and used a price curve fitted on every season. Now each forecast uses only seasons that were over when the deal began. The honest scores: 467 deals (was 246), Brier score 0.185 against 0.227 for guessing the average, a skill of 0.18 (the old test said 0.29), and 82% of seasons inside the 8-in-10 range.
+- The Scorecard says where the model is weak: on worth-it-or-not alone it ties a simple fitted rule, on the 95 deals checked against news reports it does no better than guessing the average, and it is too harsh on some long deals.
+- Fewer errors in the salary history: seasons that listed the next season's pay, pay listed after careers ended, and extensions merged into one deal. 95 of the test deals are checked against news reports and linked.
+- Model v3. A regression gives the expected path and 80 similar players give the spread. Its error is 9% lower than v2's on seasons not used to choose its settings. A player's own salary is no longer an input.
+- New impact rating in place of Game Score. Its weights are learned from 15,428 games and include the team's margin while a player is on the court. It predicts game margins better in 11 of 13 held-out seasons.
+- Prices come from veterans only, because a scale sets rookie pay. Most players are worth more in dollars than before.
+- Deals averaging under 5% of the cap no longer get a card: on past small deals the model did worse than guessing. 167 contracts have one.
+- Options are decided on what the season just played says about the next one, not with hindsight. Rookie options for 2027-28 were settled in October, so they no longer count as open.
+- Damian Lillard and Dejounte Murray get the Achilles adjustment.
+- Fixed a unit error: the "typical miss" was a % of the cap a season but was printed as dollars per deal.
+- This season's 64 rookies have player pages and roster spots.
+- Contracts refreshed for 2026-27 (435 deals, as of December 24, 2026). The old file predated the summer, so it missed new deals and trades and counted options and qualifying offers as real pay.
 - Player and team options are modeled on every card. An option for a season that has started counts as settled, so it no longer lets a player "leave" a deal he's playing on.
 - Teams follow this season's stats file. Players without a team no longer show on a roster.
 - 2027 free agents are players with nothing signed after 2026-27.

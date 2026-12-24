@@ -26,7 +26,7 @@ def estimate_haircut(model, df, find, cases=ACHILLES_CASES):
     ratios, detail = [], []
     for name, healthy, back in cases:
         pid = find(df, name)
-        t, comps, paths = model.project(pid, healthy)   # leave-player-out comps
+        t, comps, paths = model.project(pid, healthy, horizon=min(back - healthy + 1, model.horizon, df.season.max() - healthy))
         w = comps.weight.to_numpy()
         r = []
         for yb, k in ((1, back - healthy), (2, back - healthy + 1)):

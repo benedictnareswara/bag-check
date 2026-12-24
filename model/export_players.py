@@ -1,5 +1,5 @@
-"""Write ../src/data/players.json: one record per player who appeared in the latest season,
-with bio basics and every season since 2010-11 (box-score totals and per-game rates)."""
+"""Write ../src/data/players.json: one record per player from last season, this season or a current contract, with
+bio basics and every completed season since 2010-11 (per-game rates). Rookies have an empty seasons list."""
 import json
 import re
 import unicodedata
@@ -33,7 +33,7 @@ def r1(x):
 # waits for complete seasons.
 NOW_SEASON = "2026-27"
 now_path = f"data/sources/nbacom_player_pergame_{NOW_SEASON}.csv"
-now_rows, now_meta = {}, None
+now_rows, now_meta, nd = {}, None, pd.DataFrame()
 try:
     nd = pd.read_csv(now_path)
     now_meta = json.load(open(now_path.replace(".csv", ".meta.json")))
@@ -49,6 +49,7 @@ try:
 except FileNotFoundError:
     pass
 
+ages = {int(r.PLAYER_ID): int(r.AGE) for r in nd.itertuples()}
 out = []
 for p in current.itertuples():
     rows = df[df.player_id == p.player_id].sort_values("season")
@@ -71,7 +72,8 @@ for p in current.itertuples():
         "pid": int(p.player_id), "name": p.name, "slug": slug(p.name),
         # team now; "active" is false for players with no team this season (team is then their last one)
         "team": teams.get(norm_name(p.name), p.team), "active": norm_name(p.name) in teams,
-        "age": int(p.age) if p.age == p.age else None,
+        # this season's age, or his age in his last season plus the seasons since
+        "age": ages.get(int(p.player_id), int(p.age) + LATEST + 1 - int(p.season) if p.age == p.age else None),
         "height_in": int(p.height) if p.height == p.height else None,
         "birthdate": bd if isinstance(bd, str) else None,
         "first_season": seasons[0]["season"], "season_count": len(seasons),
@@ -79,6 +81,19 @@ for p in current.itertuples():
                    "apg": r1(tot.ast / gp), "spg": r1(tot.stl / gp), "bpg": r1(tot.blk / gp)},
         "seasons": seasons,
         "now": now_rows.get(int(p.player_id)),
+    })
+seen = {o["pid"] for o in out} | set(df.player_id)
+for r in nd.itertuples():
+    if r.PLAYER_ID in seen:
+        continue
+    b = bio.loc[r.PLAYER_ID] if r.PLAYER_ID in bio.index else None
+    out.append({
+        "pid": int(r.PLAYER_ID), "name": r.PLAYER_NAME, "slug": slug(r.PLAYER_NAME), "team": r.TEAM_ABBREVIATION,
+        "active": True, "age": int(r.AGE), "height_in": None,
+        "birthdate": b.bd if b is not None and isinstance(b.bd, str) else None,
+        "first_season": NOW_SEASON, "season_count": 0,
+        "career": dict.fromkeys(("ppg", "rpg", "apg", "spg", "bpg"), None) | {"gp": 0},
+        "seasons": [], "now": now_rows[int(r.PLAYER_ID)],
     })
 slugs = [o["slug"] for o in out]
 assert len(slugs) == len(set(slugs)), "duplicate player slugs"
@@ -88,4 +103,3 @@ cm = json.load(open("data/sources/contracts_2026-27.meta.json"))
 json.dump({k: cm[k] for k in ("season", "as_of", "contracts", "checked_against_espn", "sources")},
           open("../src/data/contracts_meta.json", "w"), indent=1)
 print(f"players: {len(out)}, with {NOW_SEASON} stats: {sum(1 for o in out if o['now'])}")
-print(len(out), "players")

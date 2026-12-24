@@ -1,20 +1,30 @@
 ---
 import Base from '../layouts/Base.astro';
-import { achilles, bt, pct } from '../lib/data';
+import { achilles, bt, cards, model, pct } from '../lib/data';
 const CODE = 'https://github.com/benedictnareswara/bag-check/blob/main/model/riskcard';
-const FEATURES: [string, number, string][] = [
-  ['Recent worth (3 seasons, weighted 5:3:2)', 3, 'val_w'],
-  ['Last season worth', 1.5, 'val_0'],
-  ['Pay next season, % of cap', 1.5, 'next_pay'],
-  ['Change in worth from the season before', 1, 'val_trend'],
-  ['Recent minutes', 1, 'min_w'],
-  ['Production per 36 minutes', 1, 'rate_w'],
-  ['Usage rate', 0.5, 'usg'],
-  ['True shooting', 0.5, 'ts'],
-  ['Assist rate', 0.5, 'ast_pct'],
-  ['Rebound rate', 0.5, 'reb_pct'],
-  ['Height', 0.5, 'height'],
+const recovering = new Intl.ListFormat('en').format(cards.filter((c) => c.achilles_adjusted).map((c) => c.player));
+const FEATURES: [string, keyof typeof model.features][] = [
+  ['Recent worth (3 seasons, weighted 5:3:2)', 'val_w'],
+  ['Last season worth', 'val_0'],
+  ['Change in worth from the season before', 'val_trend'],
+  ['Recent minutes', 'min_w'],
+  ['Impact rating', 'rate_w'],
+  ['Possessions used per 36 minutes', 'usg'],
+  ['Height', 'height'],
 ];
+const WEIGHTS: [string, keyof typeof model.impact_weights][] = [
+  ['Point', 'pts'],
+  ['Shot used (field goal tried, or 0.44 of a free throw)', 'tsa'],
+  ['Offensive rebound', 'oreb'],
+  ['Defensive rebound', 'dreb'],
+  ['Assist', 'ast'],
+  ['Steal', 'stl'],
+  ['Block', 'blk'],
+  ['Turnover', 'tov'],
+  ['Foul', 'pf'],
+  ["Point of team margin while he's on the court", 'pm'],
+];
+const signed = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)}`;
 ---
 
 <Base
@@ -29,28 +39,38 @@ const FEATURES: [string, number, string][] = [
     </p>
     <h2>1. Value of a season</h2>
     <p>
-      We score each season with Game Score per 36 minutes above a replacement-level player, times minutes played. That
-      production is turned into a share of what the league spends on salaries that year. A market curve then turns it
-      into dollars: what a player with that production is usually paid. Stars are worth at least their share of
-      production, because max-contract rules cap what they can earn.
+      We rate each player from his box score and from how his team does while he's on the court. We didn't pick how much
+      each stat counts. Those weights are the ones that best predicted the scores of{' '}
+      {model.impact_games.toLocaleString('en-US')} NBA games from each player's season before. The rating above a
+      replacement-level player, times minutes, becomes a share of what the league spends on salaries that year.
     </p>
-    <h2>2. Forecast from similar players</h2>
     <p>
-      For each player we find the 60 most similar past players at the same age (within a year). Similarity uses
-      production, its trend, minutes, efficiency, usage, passing, rebounding, height and pay. Their next seasons give
-      the range of what may happen: the low case (1 in 10), the middle and the high case (1 in 10). Missed seasons count
-      as zero.
+      A market curve then turns that share into dollars: what a veteran with that production is usually paid. Players in
+      their first four seasons don't set prices, because a fixed scale sets rookie pay. Stars are worth at least their
+      share of production, because max-contract rules cap what they can earn.
+    </p>
+    <h2>2. Forecast from past players</h2>
+    <p>
+      First we work out what usually happens to players of his level, age and workload. Then we find the {model.comps}{' '}
+      most similar seasons by past players within two years of his age, and look at how far each player went on to beat
+      or miss that expectation. That spread gives the range of what may happen: the bad case (1 in 10), the middle and
+      the good case (1 in 10). Missed seasons count as zero.
+    </p>
+    <p>
+      His own salary isn't used in the forecast. If it were, a bigger contract would make him look better, and the test
+      of whether he's worth it wouldn't be fair.
     </p>
     <h2>3. Is the deal worth it?</h2>
     <p>
       We add up value minus salary over every season of the deal, 20 equally likely times, and count how often it ends
-      above zero. Seasons already played use real results. Player options are assumed to be used when the player is
-      worth less than his salary, and team options are declined when he is worth less.
+      above zero. Seasons already played use real results. Options are decided on what the season just played says about
+      the next one: a player leaves if he's expected to be worth more than the option pays, and a team ends the deal if
+      he's expected to be worth less.
     </p>
     <h2>4. Injuries</h2>
     <p>
-      For players recovering from a torn Achilles, every forecast is scaled by what happened to past players after the
-      same injury:
+      For players coming back from a torn Achilles (now {recovering}), every forecast is scaled by what happened to past
+      players after the same injury:
     </p>
     <div class="tbl-wrap" tabindex="0" role="region" aria-label="Scrollable table">
       <table>
@@ -87,34 +107,73 @@ const FEATURES: [string, number, string][] = [
 
       <h3>What kind of model is it?</h3>
       <p>
-        It's a nearest-neighbour model (k-NN), in the style of FiveThirtyEight's old CARMELO forecasts. There is no
-        neural network and no black box: every forecast comes from real past players you can name. It's written in
-        Python with numpy and pandas.
+        A ridge regression for the expected path and nearest neighbours (k-NN) for the spread around it, in the style of
+        FiveThirtyEight's old CARMELO forecasts. There is no neural network. Every range comes from real past players
+        you can name. It's written in Python with numpy and pandas.
       </p>
 
-      <h3>1. Worth of a season</h3>
+      <h3>1. Impact rating</h3>
       <p>
-        Production is Game Score (John Hollinger's box-score formula) per 36 minutes. Replacement level is the
-        minutes-weighted rate of players outside the top 300 in minutes. Value over replacement is{' '}
-        <code>(rate − replacement) × minutes ÷ 36</code>, floored at zero.
+        Points added per 48 minutes, from rates per 36 minutes. For each game we take every player's rates from the
+        season before, multiply them by the minutes he played that night, add them up by team and fit the difference to
+        the final margin. The weights below come from {model.impact_seasons}. Each player's rates are mixed with 300
+        minutes of bench-level play, so a hot start in a small role can't look elite.
       </p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Impact rating weights, scrolls sideways">
+        <table>
+          <thead>
+            <tr>
+              <th class="l">Each one, per 36 minutes</th>
+              <th>Points per 48 minutes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {WEIGHTS.map(([label, key]) => (
+              <tr>
+                <td class="l">{label}</td>
+                <td>{signed(model.impact_weights[key])}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p>
-        That value is shared out of a league-wide pool: <code>30 teams × 108% of cap − 450 roster spots × 1.5%</code>,
-        plus the 1.5% minimum for anyone with real minutes. The result is "worth as % of the salary cap".
-      </p>
-      <p>
-        A <strong>market curve</strong> then turns that into dollars. For every season, we sort players by worth and by
-        salary and pair them up by rank (quantile matching), then smooth the pairs into a curve that never goes down.
-        Stars get at least their raw share, because the max contract caps what they can be paid. Code:{' '}
-        <a href={`${CODE}/value.py`}>value.py</a>.
+        A weight is what a stat says about a player once the others are known, not what one play is worth. Tested on
+        seasons left out of the fit, the rating explains {(100 * model.impact_test.impact.r2).toFixed(1)}% of the
+        variation in game margins. Game Score, which we used before, explains{' '}
+        {(100 * model.impact_test.game_score.r2).toFixed(1)}%. The new rating did better in{' '}
+        {model.impact_seasons_better} of {model.impact_seasons_tested} seasons. A version with separate weights for
+        makes and misses predicted about as well ({(100 * model.impact_test.makes_and_misses.r2).toFixed(1)}%), but
+        ranked stars who miss free throws, such as Giannis Antetokounmpo, far too low. So we kept the simpler one. We
+        also checked that the on-court margin isn't only crediting players for good teammates: it says more about
+        players who changed teams (weight {model.impact_margin_weight.changed_teams.toFixed(2)}) than about those who
+        stayed ({model.impact_margin_weight.stayed.toFixed(2)}). Code: <a href={`${CODE}/value.py`}>value.py</a> and{' '}
+        <a href={`${CODE}/../build_impact.py`}>build_impact.py</a>.
       </p>
 
-      <h3>2. Finding similar players</h3>
+      <h3>2. From rating to dollars</h3>
       <p>
-        Every player-season is described by these features, turned into z-scores. Distance is the weighted Euclidean
-        distance, plus 0.25 if the age isn't exactly the same. Only players within one year of age are allowed, and if a
-        player is paid at least 5% of the cap, matches must have been paid at least half as much (the market knows
-        things the box score doesn't, like defense and health).
+        Replacement level is the average rating of players outside the top 300 in minutes. Value is{' '}
+        <code>(rating − replacement) × minutes ÷ 48</code>, floored at zero, and is shared out of a league-wide pool:{' '}
+        <code>30 teams × 108% of cap − 450 roster spots × 1.5%</code>, plus up to 1.5% for minutes played. The result is
+        his worth as a % of the salary cap.
+      </p>
+      <p>
+        For the <strong>market curve</strong>, we sort each season's veterans by worth and by salary, pair them up by
+        rank and smooth the pairs into a curve that never goes down. Leaving rookie contracts in would set prices too
+        low: priced that way, veterans as a group look 20% overpaid.
+      </p>
+
+      <h3>3. Expected path</h3>
+      <p>
+        For each season ahead, a ridge regression predicts worth from the features below, plus age, age squared, age
+        cubed, worth squared, and worth times age.
+      </p>
+
+      <h3>4. Similar players</h3>
+      <p>
+        Features are turned into z-scores. Distance is the weighted Euclidean distance, plus 0.25 if the age isn't
+        exactly the same. Only players within two years of age count.
       </p>
       <div class="tbl-wrap" tabindex="0" role="region" aria-label="Model features and weights, scrolls sideways">
         <table>
@@ -126,10 +185,10 @@ const FEATURES: [string, number, string][] = [
             </tr>
           </thead>
           <tbody>
-            {FEATURES.map(([f, w, c]) => (
+            {FEATURES.map(([f, c]) => (
               <tr>
                 <td class="l">{f}</td>
-                <td>{w}</td>
+                <td>{model.features[c]}</td>
                 <td class="l">
                   <code>{c}</code>
                 </td>
@@ -139,56 +198,59 @@ const FEATURES: [string, number, string][] = [
         </table>
       </div>
       <p>
-        The closest 60 are kept. Each gets a weight from a Gaussian kernel: <code>exp(−(d ÷ median d)² ÷ 2)</code>. The
-        match score shown on cards is <code>100 × exp(−d)</code>. Code: <a href={`${CODE}/comps.py`}>comps.py</a>.
+        The closest {model.comps} are kept. Each gets a weight from a Gaussian kernel:{' '}
+        <code>exp(−(d ÷ median d)² ÷ 2)</code>. The match score shown on cards is <code>100 × exp(−d)</code>. Code:{' '}
+        <a href={`${CODE}/comps.py`}>comps.py</a>.
       </p>
 
-      <h3>3. Turning matches into futures</h3>
+      <h3>5. Possible futures</h3>
       <p>
-        Each match gives a path: <code>his recent worth + (match's worth later − match's worth then)</code>, floored at
-        zero. A season the match missed counts as zero. Paths go through the market curve to get dollars per season. The
-        season-by-season range is the weighted 10th, 50th and 90th percentile of the 60 paths.
+        Each match gives one path:{' '}
+        <code>his expected worth + 1.05 × scale × (match's real worth − match's expected worth)</code>, floored at zero.
+        The scale is <code>(his expected worth + 2) ÷ (the match's + 2)</code>, kept between a third and three, so a
+        star's ups and downs are star-sized. A past player can be matched more than once, with different seasons. Paths
+        go through the market curve to get dollars, and the season's range is their weighted 10th, 50th and 90th
+        percentile.
       </p>
       <p>
         For the whole deal, each path's <code>worth − salary</code> is summed over the contract, with seasons already
-        played using real results. Options: a player opts out when he's worth more than his salary, and a team declines
-        when he's worth less. The chance it's worth it is the weighted share of paths at or above zero. The 20 dots are
-        the 2.5th, 7.5th, …, 97.5th percentiles. Code: <a href={`${CODE}/card.py`}>card.py</a>.
+        played using real results. The chance it's worth it is the weighted share of paths at or above zero. The 20 dots
+        are the 2.5th, 7.5th, …, 97.5th percentiles. Code: <a href={`${CODE}/card.py`}>card.py</a>.
       </p>
 
-      <h3>4. Version 2 recalibration (December 2026)</h3>
+      <h3>6. How we test it</h3>
       <p>
-        Version 1 was too gloomy: 13.5% of real seasons beat its good case, but only 8.8% fell below its bad case, and
-        deals paid off more often than it said. Version 2 adds 1% of the cap per season to every path and widens the
-        matches' changes by 10%: <code>his worth + 1.1 × (match later − match then) + 1</code>. Now 9.8% of seasons land
-        above the range and 9.1% below, close to the 10% and 10% it should be.
-      </p>
-      <p>
-        We also tested ideas that didn't help and left them out: steals plus blocks per 36 as a defense signal, the
-        change in minutes as a breakout signal, 40 or 100 matches instead of 60, and re-scaling the chance with a
-        logistic fit (checked by leaving one season out at a time). A better defense signal needs play-by-play data
-        (RAPM), which we don't have yet. The two settings above were tuned on the same 246 deals they are scored on.
-      </p>
-
-      <h3>5. How we test it</h3>
-      <p>
-        We replay history: for {bt.deals} past contracts ({bt.contract_years} contract-seasons), we forecast using only
-        data available when the deal started, then compare with what happened.
+        We replay history. For {bt.deals} past contracts ({bt.seasons.toLocaleString('en-US')} contract seasons), the
+        matches, the regression, the scaling and the market curve only use seasons that were over when the deal began.
+        Three things don't. The weights of the impact rating are the same for every season: they're part of the ruler,
+        and were learned from game scores, not from contracts. The salary cap of a deal's later seasons is taken as
+        known. And the length of a deal read from salary history is the length it turned out to have.
       </p>
       <ul>
         <li>
-          Real results landed inside the 8-in-10 range {pct(bt.inside_band)} of the time (target 80%).{' '}
-          {pct(bt.below_p10)} fell below and {pct(bt.above_p90)} above.
+          Real results landed inside the 8-in-10 range {pct(bt.inside)} of the time (target 80%). {pct(bt.below)} fell
+          below and {pct(bt.above)} above.
         </li>
         <li>
-          Brier score for "worth it?" is {bt.brier_model} (lower is better), against {bt.brier_base_rate} for always
-          guessing the base rate and {bt.brier_persistence} for "last season repeats". That's a skill score of{' '}
-          {bt.brier_skill}.
+          The Brier score for "worth it?" is {bt.brier.toFixed(3)} (lower is better), against{' '}
+          {bt.brier_average.toFixed(3)} for always guessing the average. That's a skill score of {bt.skill.toFixed(2)}.
+          A fitted rule on last season's worth against pay does as well.
         </li>
         <li>
-          Typical miss per season: ${bt.mae_model}M a year, against ${bt.mae_persistence}M for "last season repeats".
+          The average miss is {bt.miss_season_pct_cap.toFixed(1)}% of the cap a season, against{' '}
+          {bt.miss_season_pct_cap_repeat.toFixed(1)}% for "last season repeats".
         </li>
       </ul>
+      <p>
+        We chose the number of matches, the age window, the 1.05 and the scale on forecasts made after even-numbered
+        seasons, then checked them on the odd ones. There, the error (CRPS) was 9% lower than the old model's, and lower
+        in all six seasons.
+      </p>
+      <p>
+        Things we tried that didn't help: gradient boosting instead of the regression, his salary as an input (under 1%
+        better, and it would break the test above), on/off differences, and adding 1% of the cap to every season, which
+        the last version did.
+      </p>
       <p>
         Every number is on the <a href="../scorecard/">scorecard</a>, and the tests run on every change in{' '}
         <a href="https://github.com/benedictnareswara/bag-check/actions">GitHub Actions</a>.
@@ -198,14 +260,25 @@ const FEATURES: [string, number, string][] = [
     <h2>Known limits</h2>
     <ul>
       <li>
-        Defense shows up only through box-score stats such as steals, blocks and rebounds, so strong defenders are
-        underrated.
+        Defense is only partly measured. Steals, blocks, fouls and the team's margin count, but matchups and rim
+        protection don't, so specialists such as Rudy Gobert and Herbert Jones rate lower than their reputation.
       </li>
-      <li>Young players who suddenly jump a level are hard to foresee. The model has been too cautious about them.</li>
       <li>
-        Forecasts land inside the 8-in-10 range {pct(bt.inside_band)} of the time, against an 80% target. See the{' '}
-        <a href="../scorecard/">scorecard</a>.
+        It can overrate role players who shoot well, rarely foul and share the court with good teammates, and underrate
+        high scorers who use a lot of shots. In 2025-26 it had Collin Gillespie and Devin Booker about level.
       </li>
+      <li>
+        A player who missed all of last season, such as Kyrie Irving, is forecast from the season before. The missed
+        year isn't counted against him, except for an Achilles tear.
+      </li>
+      <li>
+        Young players who suddenly jump a level are hard to foresee. {pct(bt.above)} of past seasons beat the good case.
+      </li>
+      <li>
+        Deals averaging under {model.min_pay}% of the cap get no forecast, because the model hasn't shown it can judge
+        small deals. See the <a href="../scorecard/">scorecard</a>.
+      </li>
+      <li>It doesn't know about fit, locker room, or medical reports a team would have.</li>
     </ul>
     <h2>Data</h2>
     <p>

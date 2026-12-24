@@ -11,6 +11,7 @@ import btCoverageRaw from '../data/bt_coverage.json';
 import btCalRaw from '../data/bt_calibration.json';
 import btDealsRaw from '../data/bt_deals.json';
 import achillesRaw from '../data/achilles.json';
+import modelRaw from '../data/model.json';
 
 export type Card = (typeof cardsRaw)[number];
 /** Best chance first; the bigger middle case breaks a tie. */
@@ -26,6 +27,9 @@ export const btCoverage = btCoverageRaw;
 export const btCalibration = btCalRaw;
 export const btDeals = btDealsRaw;
 export const achilles = achillesRaw;
+export const model = modelRaw;
+/** Which contracts get a card. Used wherever the site says what it covers. */
+export const COVERAGE = `two or more seasons left and average pay of at least ${model.min_pay}% of the cap`;
 
 export const slug = (s: string) =>
   fold(s)

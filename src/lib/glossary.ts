@@ -1,3 +1,5 @@
+import { bt, model, pct } from './data';
+
 export const GLOSSARY = {
   verdict: {
     term: 'Verdict',
@@ -8,12 +10,12 @@ export const GLOSSARY = {
   futures: {
     term: 'Possible futures',
     short: 'We play out 20 equally likely ways his next seasons could go, based on what happened to similar players.',
-    long: 'Each dot on a card is one of 20 equally likely outcomes for the whole contract. They come from the paths of the 60 players most like him at the same age: some got better, some held steady, some declined or got hurt.',
+    long: `Each dot on a card is one of 20 equally likely outcomes for the whole contract. They come from what happened after the ${model.comps} most similar seasons by past players about his age: some got better, some held steady, some declined or got hurt.`,
   },
   worth: {
     term: "What he's worth",
     short: 'What teams usually pay for the production he gives in a season, in dollars.',
-    long: 'We score each season by how much a player produces above a replacement-level player, using box-score stats and minutes. Then we look at what teams usually pay for that much production. For stars, it is at least their share of what the league spends, because max-contract rules cap their pay.',
+    long: 'We score each season by how much a player produces above a replacement-level player, using box-score stats, minutes and how his team does while he plays. Then we look at what teams usually pay veterans for that much production. For stars, it is at least their share of what the league spends, because max-contract rules cap their pay.',
   },
   value_vs_pay: {
     term: "Worth more or less than he's paid",
@@ -28,17 +30,17 @@ export const GLOSSARY = {
   cases: {
     term: 'Bad case and good case',
     short: 'Results so bad (or so good) that only about 1 future in 10 is worse (or better).',
-    long: 'The bad case is the 10th percentile and the good case is the 90th. Together they mark the likely range: about 8 in 10 real results should land between them. In our tests on past contracts, 81% did.',
+    long: `The bad case is the 10th percentile and the good case is the 90th. Together they mark the likely range: about 8 in 10 real results should land between them. In our tests on past contracts, ${pct(bt.inside)} did.`,
   },
   range: {
     term: 'Likely range',
-    short: 'Where about 8 in 10 results should land for a season. On past contracts, 81% did.',
+    short: `Where about 8 in 10 results should land for a season. On past contracts, ${pct(bt.inside)} did.`,
     long: 'The shaded bar on each season shows the range between the bad case and the good case for that season.',
   },
   similar: {
     term: 'Players most like him',
-    short: 'Past players who, at the same age, had the most similar production, role, efficiency, size and pay.',
-    long: 'We compare players at the same age (within a year) on production and its trend, minutes, efficiency, usage, passing, rebounding, height and salary. Their next seasons are what the possible futures are built from. The match score is out of 100.',
+    short: 'Past players who, at the same age, had the most similar production, role and size.',
+    long: 'We compare players at about the same age (within two years) on production and its trend, minutes, possessions used and height. Salary is not used, so a bigger contract cannot make a player look better. Their next seasons are what the possible futures are built from. The match score is out of 100.',
   },
   options: {
     term: 'Player and team options',

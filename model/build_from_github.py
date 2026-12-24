@@ -11,6 +11,7 @@ import numpy as np, pandas as pd
 src = sys.argv[1] if len(sys.argv) > 1 else "../NBA-Data-2010-2024"
 cols = {"season_year": "season_str", "personId": "player_id", "personName": "name", "teamTricode": "team",
         "minutes": "min", "fieldGoalsMade": "fgm", "fieldGoalsAttempted": "fga", "threePointersMade": "fg3m",
+        "plusMinusPoints": "pm",
         "freeThrowsMade": "ftm", "freeThrowsAttempted": "fta", "reboundsOffensive": "oreb",
         "reboundsDefensive": "dreb", "assists": "ast", "steals": "stl", "blocks": "blk",
         "turnovers": "tov", "foulsPersonal": "pf", "points": "pts", "gameId": "game"}
@@ -23,7 +24,7 @@ def to_min(s):
 box["min"] = box["min"].map(to_min)
 box = box[box["min"] > 0]
 box["season"] = box.season_str.str[:4].astype(int) + 1     # 2023-24 -> 2024
-stats = ["min", "fgm", "fga", "fg3m", "ftm", "fta", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf", "pts"]
+stats = ["min", "fgm", "fga", "fg3m", "ftm", "fta", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf", "pts", "pm"]
 ps = (box.groupby(["player_id", "season"])
          .agg(name=("name", "last"), team=("team", "last"), gp=("game", "nunique"), **{c: (c, "sum") for c in stats})
          .reset_index())

@@ -16,6 +16,14 @@ def season_label(s):
     return f"{s-1}-{str(s)[-2:]}"
 
 
+def expected_next(before, after, w):
+    """What each path's season `before` says to expect of `after`: a weighted straight-line fit across the paths."""
+    x, y = np.average(before, weights=w), np.average(after, weights=w)
+    spread = np.average((before - x) ** 2, weights=w)
+    slope = np.average((before - x) * (after - y), weights=w) / spread if spread > 1e-9 else 0.0
+    return y + slope * (before - x)
+
+
 def risk_card(model, curve, df, player_id, salaries, first_season, options=None, now=2026,
               base_season=None, injury=None, qs=(0.1, 0.5, 0.9), decided_through=None):
     """Risk card for one contract, as of the end of season `now`.
@@ -48,7 +56,7 @@ def risk_card(model, curve, df, player_id, salaries, first_season, options=None,
         if base_season is None:
             base_season = int(model.feat[(model.feat.player_id == player_id) & (model.feat.season <= now)].season.max())
         offsets = seasons[fut] - base_season
-        t, comps, paths = model.project(player_id, base_season, max_comp_season=now - offsets.max())
+        t, comps, paths = model.project(player_id, base_season, horizon=int(offsets.max()), known_through=now)
         V = paths[:, offsets - 1]
         if injury is not None:
             ratios, back = injury
@@ -59,13 +67,16 @@ def risk_card(model, curve, df, player_id, salaries, first_season, options=None,
         M = curve(V)
         w = comps.weight.to_numpy()
         band = weighted_quantiles(M, w, np.array(qs))
-        # options: player leaves when worth more than salary, team declines when worth less
+        # Options are decided before the season, so on what the season just played says about the next one: the
+        # player leaves if he's expected to be worth more than the option pays, the team declines if less.
+        last = curve(np.array([rows.value_pct_cap.get(now, 0.0)]))[0]
         fsal = sal_pct[fut]; active = np.ones_like(M, bool)
         for j, o in enumerate(np.array(opts, dtype=object)[fut]):
+            outlook = expected_next(M[:, j - 1] if j else np.full(len(M), last), M[:, j], w)
             if o == "PO":
-                leave = M[:, j] > fsal[j]
+                leave = outlook > fsal[j]
             elif o == "TO":
-                leave = M[:, j] < fsal[j]
+                leave = outlook < fsal[j]
             else:
                 continue
             active[leave, j:] = False
