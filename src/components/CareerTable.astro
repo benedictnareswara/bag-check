@@ -1,5 +1,5 @@
 ---
-import { forPlayer, money, stat, stats } from '../lib/data';
+import { forPlayer, longDate, money, stat, stats } from '../lib/data';
 import Credit from './Credit.astro';
 import meta from '../data/season_now.json';
 import type { Player } from '../lib/players';
@@ -7,7 +7,7 @@ interface Props {
   player: Player;
 }
 const { player } = Astro.props;
-const now = player.now ?? null;
+const { now } = player;
 const rows = [...(now ? [now] : []), ...[...player.seasons].reverse()];
 const c = player.career;
 // "Worth" is only worked out for players who have a card, for their last few seasons.
@@ -16,7 +16,7 @@ const worth = new Map(player.card ? forPlayer(stats, player.card.player).map((r)
 
 <p class="small muted">
   Per game, since 2010-11.{worth.size > 0 && ' Worth is what teams usually pay for that production.'}
-  {now && meta.fetched && ` ${now.season} is the season so far, updated ${meta.fetched}.`}
+  {now && ` ${now.season} is as of ${longDate(meta.fetched)}.`}
 </p>
 <div class="tbl-wrap" tabindex="0" role="region" aria-label="Season stats, scrolls sideways">
   <table>

@@ -13,7 +13,8 @@ import btDealsRaw from '../data/bt_deals.json';
 import achillesRaw from '../data/achilles.json';
 
 export type Card = (typeof cardsRaw)[number];
-export const cards = [...cardsRaw].sort((a, b) => b.p_worth_it - a.p_worth_it);
+/** Best chance first; the bigger middle case breaks a tie. */
+export const cards = [...cardsRaw].sort((a, b) => b.p_worth_it - a.p_worth_it || b.surplus_p50_M - a.surplus_p50_M);
 export const years = yearsRaw;
 export const comps = compsRaw;
 export const dots = dotsRaw;
@@ -47,6 +48,10 @@ export const money = (m: number | null | undefined, signed = false) => {
 /** Per-game stats always show one decimal, as box scores do: 26.0, not 26. */
 export const stat = (x: number | null | undefined) => (x == null ? '–' : x.toFixed(1));
 export const pct = (p: number) => `${Math.round(100 * p)}%`;
+
+/** 2026-12-21 as "December 21, 2026". */
+export const longDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 
 export type Verdict = { key: 'yes' | 'flip' | 'no'; label: string; mark: string };
 export const verdict = (p: number): Verdict =>

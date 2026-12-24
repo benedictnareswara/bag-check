@@ -16,8 +16,8 @@ import { facts } from '../lib/facts';
   </p>
   <dl>
     {facts().map((f) => (
-      <div id={f.id}>
-        <dt>{f.kicker}</dt>
+      <div>
+        <dt>{f.label}</dt>
         <dd>
           <strong>{f.headline}</strong>
           <span>{f.detail}</span>

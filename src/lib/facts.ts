@@ -1,93 +1,85 @@
-import { cards as allCards, comps, btDeals, fa2027 } from './data';
+import { cards as allCards, comps, btDeals, fa2027, money, pct } from './data';
 import { isBig } from './words';
 
-// Fun facts only use big deals, so a small rookie-scale contract never tops a list.
-const cards = allCards.filter(isBig);
+export type Fact = { label: string; headline: string; player?: string; detail: string };
 
-export type Fact = { id: string; kicker: string; headline: string; player?: string; detail: string };
-const top = <T>(arr: T[], f: (x: T) => number) => [...arr].sort((a, b) => f(b) - f(a))[0];
-const M = (v: number) => `$${Math.round(Math.abs(v))}M`;
+const top = <T>(rows: T[], score: (row: T) => number) => rows.reduce((a, b) => (score(b) > score(a) ? b : a));
+const size = (m: number) => money(Math.abs(m));
+const result = (m: number) => `${size(m)} ${m >= 0 ? 'ahead' : 'behind'}`;
 
 export function facts(): Fact[] {
-  const out: Fact[] = [];
-  const fresh = cards.filter((c) => +c.seasons.slice(0, 4) >= 2025);
-  const best = top(fresh.length ? fresh : cards, (c) => c.p_worth_it + c.surplus_p50_M / 1e4);
-  out.push({
-    id: 'best-bet',
-    kicker: 'Safest bet',
-    headline: `${Math.round(100 * best.p_worth_it)}%`,
-    player: best.player,
-    detail: `Of deals starting in 2025-26 or later, ${best.player}'s has the best chance of paying off.`,
-  });
-  const worst = top(cards, (c) => -c.p_worth_it - c.surplus_p50_M / 1e4);
-  out.push({
-    id: 'toughest',
-    kicker: 'Toughest contract',
-    headline: `${M(worst.surplus_p50_M)} short`,
-    player: worst.player,
-    detail: `In the middle outcome, ${worst.player}'s deal pays about ${M(worst.surplus_p50_M)} more than he produces.`,
-  });
+  // Only big deals, so a small rookie-scale contract never tops a list. `cards` is sorted best chance first.
+  const cards = allCards.filter(isBig);
+  const best = cards.find((c) => +c.seasons.slice(0, 4) >= 2025)!;
+  const worst = top(cards, (c) => -c.surplus_p50_M);
   const banked = top(
-    cards.filter((c) => c.player !== best.player),
+    cards.filter((c) => c !== best),
     (c) => c.banked_M,
   );
-  out.push({
-    id: 'banked',
-    kicker: 'Already paid off',
-    headline: `+${M(banked.banked_M)}`,
-    player: banked.player,
-    detail: `${banked.player} has already produced that much more than he's been paid on this deal.`,
-  });
-  const spread = top(cards, (c) => c.surplus_p90_M - c.surplus_p10_M);
-  out.push({
-    id: 'gamble',
-    kicker: 'Biggest gamble',
-    headline: `${M(spread.surplus_p90_M - spread.surplus_p10_M)} range`,
-    player: spread.player,
-    detail: `The gap between ${spread.player}'s good and bad cases is the widest of any deal.`,
-  });
-  const up = top(cards, (c) => c.surplus_p90_M);
-  out.push({
-    id: 'jackpot',
-    kicker: 'Best-case jackpot',
-    headline: `+${M(up.surplus_p90_M)}`,
-    player: up.player,
-    detail: `If things go well (1 in 10), ${up.player}'s deal returns this much extra value.`,
-  });
-  const counts = new Map<string, number>();
-  comps.forEach((r) => counts.set(r.comp, (counts.get(r.comp) ?? 0) + 1));
-  const common = [...counts].sort((a, b) => b[1] - a[1])[0];
-  if (common)
-    out.push({
-      id: 'comp',
-      kicker: 'Most common comparison',
-      headline: common[0],
-      detail: `Shows up among the closest past players for ${common[1]} different contracts.`,
-    });
-  const twin = comps.filter((r) => r.rank === 1).sort((a, b) => b.similarity - a.similarity)[0];
-  if (twin)
-    out.push({
-      id: 'twin',
-      kicker: 'Closest statistical twin',
+  const widest = top(cards, (c) => c.surplus_p90_M - c.surplus_p10_M);
+  const upside = top(cards, (c) => c.surplus_p90_M);
+  const twin = top(
+    comps.filter((r) => r.rank === 1),
+    (r) => r.similarity,
+  );
+  const miss = top(btDeals, (r) => Math.abs(r.actual_surplus_M - r.projected_surplus_M));
+  const payday = fa2027[0];
+
+  const timesUsed = new Map<string, number>();
+  for (const r of comps) timesUsed.set(r.comp, (timesUsed.get(r.comp) ?? 0) + 1);
+  const [common, times] = top([...timesUsed], ([, n]) => n);
+
+  return [
+    {
+      label: 'Safest bet',
+      headline: pct(best.p_worth_it),
+      player: best.player,
+      detail: `Of deals starting in 2025-26 or later, ${best.player}'s has the best chance of paying off.`,
+    },
+    {
+      label: 'Toughest contract',
+      headline: `${size(worst.surplus_p50_M)} short`,
+      player: worst.player,
+      detail: `In the middle case, ${worst.player}'s deal pays ${size(worst.surplus_p50_M)} more than he's worth.`,
+    },
+    {
+      label: 'Already paid off',
+      headline: money(banked.banked_M, true),
+      player: banked.player,
+      detail: `${banked.player} has already been worth that much more than he's been paid on this deal.`,
+    },
+    {
+      label: 'Biggest gamble',
+      headline: `${size(widest.surplus_p90_M - widest.surplus_p10_M)} range`,
+      player: widest.player,
+      detail: `The gap between ${widest.player}'s good and bad cases is the widest of any deal.`,
+    },
+    {
+      label: 'Biggest upside',
+      headline: money(upside.surplus_p90_M, true),
+      player: upside.player,
+      detail: `In a good case (1 in 10), ${upside.player} is worth this much more than he's paid.`,
+    },
+    {
+      label: 'Most common comparison',
+      headline: common,
+      detail: `One of the closest past players for ${times} different contracts.`,
+    },
+    {
+      label: 'Closest statistical twin',
       headline: twin.comp,
       player: twin.player,
       detail: `${twin.comp} (${twin.comp_season}, age ${twin.comp_age}) is ${twin.player}'s closest match, at ${twin.similarity} out of 100.`,
-    });
-  const miss = top(btDeals, (r) => Math.abs(r.actual_surplus_M - r.projected_surplus_M));
-  if (miss)
-    out.push({
-      id: 'miss',
-      kicker: 'Biggest backtest miss',
+    },
+    {
+      label: 'Biggest miss on a past deal',
       headline: miss.deal,
-      detail: `The model projected a ${M(miss.projected_surplus_M)} ${miss.projected_surplus_M >= 0 ? 'surplus' : 'shortfall'}. It ended at ${miss.actual_surplus_M >= 0 ? '+' : '−'}${M(miss.actual_surplus_M)}.`,
-    });
-  const pay = fa2027[0];
-  if (pay)
-    out.push({
-      id: 'payday',
-      kicker: 'Biggest 2027 payday',
-      headline: `$${Math.round(pay.four_year_p50_M)}M`,
-      detail: `${pay.player} projects to be worth this over four seasons from 2027-28.`,
-    });
-  return out;
+      detail: `The model had the team coming out ${result(miss.projected_surplus_M)}. It ended ${result(miss.actual_surplus_M)}.`,
+    },
+    {
+      label: 'Biggest 2027 payday',
+      headline: money(payday.four_year_p50_M),
+      detail: `What ${payday.player} projects to be worth over four seasons from 2027-28.`,
+    },
+  ];
 }

@@ -79,9 +79,9 @@ describe('fun facts', () => {
   it('produces distinct headline facts', () => {
     const f = facts();
     expect(f.length).toBeGreaterThanOrEqual(6);
-    expect(new Set(f.map((x) => x.id)).size).toBe(f.length);
-    const best = f.find((x) => x.id === 'best-bet');
-    const banked = f.find((x) => x.id === 'banked');
+    expect(new Set(f.map((x) => x.label)).size).toBe(f.length);
+    const best = f.find((x) => x.label === 'Safest bet');
+    const banked = f.find((x) => x.label === 'Already paid off');
     expect(best?.player).not.toBe(banked?.player);
   });
 });
