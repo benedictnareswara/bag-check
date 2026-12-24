@@ -104,7 +104,8 @@ def main():
         "deals": {i: {"name": names[d.player_id], "began": season_label(d.first_season),
                       "pay": round(d.pay, 1), "back": back(d), "over": d.first_season + d.years - 1 <= NOW}
                   for i, d in sorted(used.items())},
-        "too_few": too_few, "test": test, "chances": chances, "checks": checks}, open(OUT, "w"), allow_nan=False, ensure_ascii=False, separators=(",", ":"))
+        "too_few": too_few, "test": test, "chances": chances, "checks": checks,
+        "lines": C.LINES, "payrolls": C.payrolls(teams=teams)}, open(OUT, "w"), allow_nan=False, ensure_ascii=False, separators=(",", ":"))
     print(f"offers: {len(players)} players, {len(used)} of {len(deals)} past deals shown;", test)
 
 

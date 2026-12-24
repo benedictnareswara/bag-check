@@ -18,7 +18,7 @@ page prints a fair price. We tested that price first.
   salaries better (correlation 0.81) than our worth does (0.78). So deals are now matched on the price a player's numbers
   usually bring (`usual_price` in `signings.py`), then on height, assists, rebounds and blocks. Mitchell's own price is
   still shaky: it runs from $13M to $20M with other reasonable settings, while Herro's stays between $36M and $39M.
-- The middle first salary of the 15 matched deals missed the real one by 3.4% of the cap (609 deals from 2016-17 on, each
+- The middle first salary of the 15 matched deals missed the real one by 3.4% of the cap (608 deals from 2016-17 on, each
   matched only with earlier ones). Matching on worth missed by 3.8%, and points per game and age alone by 4.0%. The gain over
   points and age is 0.4 to 0.9 points (95%, resampling players). It holds in both halves (4.1% against 4.6% through 2020-21,
   2.9% against 3.6% after), on fifth-season deals (3.0% against 3.4%) and after seasons of 40 games or fewer (3.5% against
@@ -40,6 +40,12 @@ page prints a fair price. We tested that price first.
   average. All of that gain comes from deals starting by 2018-19. Since then it's 0.168 against 0.165, which could be chance.
 - 45% of real first salaries landed in the middle half of the matched deals, so the range is shown beside the price.
 
+- Payrolls: our 2027-28 totals match Armchair GM's team pages, apart from rookie options teams declined in October that it
+  still lists, Austin Reaves's salary, and pages saved before a trade or signing. ESPN's Bobby Marks named nine teams that could have cap room in 2027
+  (https://africa.espn.com/nba/story/_/id/49522331/nba-free-agency-2027-preview-bobby-marks-stars-teams-salary-cap-extension-decisions).
+  All nine have room in ours. The two we add, Charlotte and Denver, made room by declining an option and trading Aaron
+  Gordon.
+
 ## Decision
 
 - The page shows the chance at every starting salary, and leaves the choice of price to the reader.
@@ -50,10 +56,19 @@ page prints a fair price. We tested that price first.
   our data, so the page says it leaves them out.
 - The browser does the sums (`src/lib/offer.ts`) from each player's 80 paths. `export_offers.py` works out three offers with
   the model's own code, and a unit test holds the page to them.
+- The page adds the offer to his team's 2027-28 payroll, fills the roster to 14 with minimum players, and sets the total
+  against the luxury tax line and both aprons. It also lists the teams with the cap room to pay him, with every option counted and with none.
+- Players Hoops Rumors lists as possible restricted free agents are marked `RFA` in the contracts file, so the page can say
+  that their team could match an offer.
 
 ## Limits
+
+Cap room assumes a team lets its free agents go. The lower figure counts every option, the higher one none, and which
+options are picked up is anyone's guess in December. Non-guaranteed seasons count in full. The dead money
+(`model/data/sources/dead_money_2027-28.csv`) was collected by hand on December 24, 2026, so refresh it with the contracts.
 
 The prices ignore Bird rights, which limit what a team over the cap can pay its own player. Bobby Marks puts Minnesota's
 largest offer to Jonathan Kuminga in 2027 at $7.2M to start, where similar players' deals say about $21M.
 
-Option values are untested, because salary records don't show options. Tax, aprons, fit and medical reports aren't in it.
+Option values are untested, because salary records don't show options. The tax bill itself, fit and medical reports
+aren't in it.

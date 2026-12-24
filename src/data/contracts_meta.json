@@ -1,7 +1,7 @@
 {
  "season": "2026-27",
  "as_of": "2026-12-24",
- "contracts": 435,
+ "contracts": 434,
  "checked_against_espn": 328,
  "sources": [
   {
@@ -48,6 +48,21 @@
    "name": "TSN",
    "url": "https://www.tsn.ca/nba/article/report-shamet-will-stay-with-knicks-on-4-year-24-million-deal/",
    "used_for": "Landry Shamet"
+  },
+  {
+   "name": "Hoops Rumors list of 2027 free agents",
+   "url": "https://www.hoopsrumors.com/2027-28-nba-free-agents",
+   "used_for": "Who can be a restricted free agent in 2027 (RFA in the options column)"
+  },
+  {
+   "name": "NBC Sports",
+   "url": "https://www.nbcsports.com/fantasy/basketball/player-news/2026-07-13/report-spurs-jordan-mclaughlin-agree-to-deal",
+   "used_for": "Jordan McLaughlin's one-year deal"
+  },
+  {
+   "name": "Oklahoma City Thunder",
+   "url": "https://www.nba.com/thunder/news/peavy-261024",
+   "used_for": "Micah Peavy left out: his deal is a two-way"
   }
  ]
 }

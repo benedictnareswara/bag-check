@@ -32,7 +32,9 @@ def test_current_contracts_file():
         seasons = sorted(c["salary"])
         assert seasons == list(range(2027, 2027 + len(seasons))), c["player"]
         assert all(0.5 < v < 90 for v in c["salary"].values()), c["player"]
-        assert set(c["option"]) <= set(seasons) and set(c["option"].values()) <= {"PO", "TO"}, c["player"]
+        # An option covers a season he has pay for; RFA marks the season after his last, when he can be restricted.
+        for y, option in c["option"].items():
+            assert option in ("PO", "TO") if y in seasons else (option, y) == ("RFA", 2028), c["player"]
         assert len(c["team"]) == 3
 
 
@@ -61,6 +63,20 @@ def test_options_for_a_started_season_are_settled():
     still_open, settled = risk_card(*args), risk_card(*args, decided_through=2027)
     assert settled["surplus_M"]["p90"] > still_open["surplus_M"]["p90"]
     assert settled["years"].option.isna().all()
+
+
+def test_payrolls_count_every_team_once():
+    from riskcard.contracts import WAIVED, current, payrolls
+    from riskcard.nba_names import norm_name
+    teams = payrolls()
+    assert len(teams) == 30 and all(5 <= t["signed"] <= 15 for t in teams.values())
+    signed = sum(c["salary"].get(2028, 0) for c in current().values())
+    assert abs(sum(t["pay_M"] for t in teams.values()) - signed) < 2          # rounding only
+    # A player a team waived mustn't also be on its payroll. Milwaukee still owes Lillard, and Portland pays him now.
+    owed = pd.read_csv(WAIVED)
+    for r in owed.itertuples():
+        his = current().get(norm_name(r.player))
+        assert not (his and his["team"] == r.team and 2028 in his["salary"]), r.player
 
 
 def test_contract_names_are_unique():

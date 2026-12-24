@@ -3,10 +3,11 @@ import Base from '../../layouts/Base.astro';
 import Credit from '../../components/Credit.astro';
 import Search from '../../components/Search.astro';
 import Share from '../../components/Share.astro';
-import { bt, model, pct, slug, url } from '../../lib/data';
+import meta from '../../data/contracts_meta.json';
+import { bt, longDate, model, pct, slug, teamName, url } from '../../lib/data';
 import { seasonLabel } from '../../lib/format';
 import { MAX_YEARS, RAISES } from '../../lib/offer';
-import { caps, chances, isFree, leftOut, min, priced, seasons, test } from '../../lib/offers';
+import { caps, chances, isFree, leftOut, lines, min, payrolls, priced, seasons, test } from '../../lib/offers';
 
 const DEFAULT = 'Anthony Black';
 const raiseLabel = (r: number) => (r === 0 ? 'Same every year' : `${pct(Math.abs(r))} ${r > 0 ? 'up' : 'down'} a year`);
@@ -15,6 +16,9 @@ const exact = (m: number) => `$${m.toFixed(1)}M`;
 const cap = (share: number) => `${share.toFixed(1)}% of the cap (${exact((share * caps[0]) / 100)})`;
 /** The free agents whose similar players signed for the most. */
 const free = priced.filter(isFree).slice(0, 8);
+const teams = Object.fromEntries(
+  Object.entries(payrolls).map(([t, payroll]) => [t, { ...payroll, name: teamName(t) }]),
+);
 ---
 
 <Base
@@ -43,6 +47,8 @@ const free = priced.filter(isFree).slice(0, 8);
     data-default={slug(DEFAULT)}
     data-caps={JSON.stringify(caps)}
     data-min={min}
+    data-teams={JSON.stringify(teams)}
+    data-lines={JSON.stringify(lines)}
     hidden
   >
     <div class="desk">
@@ -204,6 +210,73 @@ const free = priced.filter(isFree).slice(0, 8);
       </section>
     </div>
 
+    <div class="pair">
+      <section class="section">
+        <h2>
+          <span data-t="payer"></span> payroll in {seasons[0]}
+        </h2>
+        <table class="ledger">
+          <tbody>
+            <tr>
+              <th scope="row" data-t="signed"></th>
+              <td data-t="pay"></td>
+            </tr>
+            <tr data-waived>
+              <th scope="row">Dead money, from waived and voided deals</th>
+              <td data-t="owed"></td>
+            </tr>
+            <tr>
+              <th scope="row" data-t="him"></th>
+              <td data-t="salary"></td>
+            </tr>
+            <tr data-fill>
+              <th scope="row" data-t="fill"></th>
+              <td data-t="filled"></td>
+            </tr>
+            <tr class="total">
+              <th scope="row">Total</th>
+              <td data-t="payroll"></td>
+            </tr>
+            <tr>
+              <th scope="row">Luxury tax line, {exact(lines.tax)}</th>
+              <td data-line="tax"></td>
+            </tr>
+            <tr>
+              <th scope="row">First apron, {exact(lines.first_apron)}</th>
+              <td data-line="first_apron"></td>
+            </tr>
+            <tr>
+              <th scope="row">Second apron, {exact(lines.second_apron)}</th>
+              <td data-line="second_apron"></td>
+            </tr>
+          </tbody>
+        </table>
+        <p data-t="rights"></p>
+        <p data-t="limited"></p>
+        <p class="small muted">
+          Contracts as of {longDate(meta.as_of)}, with every option and non-guaranteed season counted in full. Draft
+          picks and bonuses aren't in it.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>Who else could pay it</h2>
+        <p data-t="others"></p>
+        <table class="ledger" data-rooms>
+          <thead>
+            <tr>
+              <th scope="col">Team</th>
+              <th scope="col">Cap room</th>
+              <th scope="col">If options are turned down</th>
+            </tr>
+          </thead>
+          <tbody data-under></tbody>
+        </table>
+        <p data-t="maybe"></p>
+        <p data-t="midlevel"></p>
+      </section>
+    </div>
+
     <section class="section">
       <h2>What similar players signed for</h2>
       <p data-t="market"></p>
@@ -259,15 +332,22 @@ const free = priced.filter(isFree).slice(0, 8);
       <a href="https://www.hoopsrumors.com/2026/03/hoops-rumors-glossary-bird-rights-8.html">Bird rights</a>. A fifth
       year usually takes three seasons without changing teams as a free agent.{' '}
       <a href="https://www.hoopsrumors.com/2025/03/hoops-rumors-glossary-early-bird-rights-8.html">After two</a>, he can
-      get four years with 8% raises, but his first salary is limited.
+      get four years with 8% raises, but his first salary is limited. It leaves out sign-and-trades too, which can bring
+      him to a team over the cap.
     </p>
     <p>
-      It doesn't know luxury tax, aprons, fit or medical reports, and it sees only part of what a good defender does.
-      Offers start at {exact(min)}, {bt.min_pay}% of the cap. On smaller deals the forecast was no better than guessing.{' '}
-      {leftOut}
+      It doesn't know fit or medical reports, and it sees only part of what a good defender does. Offers start at{' '}
+      {exact(min)}, {bt.min_pay}% of the cap. On smaller deals the forecast was no better than guessing. {leftOut}
     </p>
-    <p>
-      Caps after {seasons[0]} are our guess: 7% growth a year. League limits come from{' '}
+    <p class="small muted">
+      Payrolls come from <a href="https://armchairgm.io/contracts/teams">Armchair GM</a>. The {seasons[0]} cap and
+      luxury tax line are{' '}
+      <a href="https://www.nbcsports.com/nba/news/nba-informs-teams-of-slight-increase-in-salary-cap-projection-for-2027-28-season-to-176-million">
+        the league's projection
+      </a>
+      . The aprons, minimums and mid-level exception are{' '}
+      <a href="https://pr.nba.com/2026-27-salary-cap/">this season's</a>, grown with the cap. Later caps are our guess:
+      7% growth a year. League limits come from{' '}
       <a href="https://basketball.realgm.com/analysis/248491/CBA-Encyclopedia-Individual-Maximum-Salaries">RealGM</a>{' '}
       and Hoops Rumors (<a href="https://www.hoopsrumors.com/2025/06/nba-maximum-salaries-for-2025-26.html">maximums</a>
       , <a href="https://www.hoopsrumors.com/2018/06/hoops-rumors-glossary-over-38-rule.html">over-38 rule</a>).
@@ -542,6 +622,30 @@ const free = priced.filter(isFree).slice(0, 8);
     outline: 2px solid var(--ink);
     outline-offset: -2px;
   }
+  .ledger {
+    max-width: 440px;
+    margin-bottom: var(--s3);
+    font-size: 1rem;
+  }
+  .ledger[hidden],
+  .ledger [hidden] {
+    display: none;
+  }
+  .ledger thead th {
+    white-space: normal;
+    vertical-align: bottom;
+  }
+  .ledger :global(tbody th) {
+    font-size: 1rem;
+    font-weight: 400;
+    white-space: normal;
+    color: var(--ink);
+  }
+  .ledger .total th,
+  .ledger .total td {
+    border-top: 2px solid var(--ink);
+    font-weight: 700;
+  }
   .deals thead th {
     white-space: normal;
   }
@@ -602,9 +706,16 @@ const free = priced.filter(isFree).slice(0, 8);
     type Option,
   } from '../../lib/offer';
   import type { PastDeal, Target } from '../../lib/offers';
+  import { mostUnder, room, whoCouldPay, withHim, without, type Lines, type Payroll } from '../../lib/payroll';
 
   type Shown = Omit<Target, 'similar'> &
-    Futures & { slug: string; page: string | null; color: string; similar: (PastDeal & { page: string | null })[] };
+    Futures & {
+      slug: string;
+      page: string | null;
+      abbr: string;
+      color: string;
+      similar: (PastDeal & { page: string | null })[];
+    };
 
   const root = document.querySelector<HTMLElement>('[data-offer]')!;
   const load = document.querySelector<HTMLElement>('[data-load]')!;
@@ -612,6 +723,8 @@ const free = priced.filter(isFree).slice(0, 8);
   const write = (name: string, text: string) => ($(`[data-t="${name}"]`).textContent = text);
   const caps: number[] = JSON.parse(root.dataset.caps!);
   const min = Number(root.dataset.min);
+  const teams: Record<string, Payroll & { name: string }> = JSON.parse(root.dataset.teams!);
+  const lines: Lines = JSON.parse(root.dataset.lines!);
   // To a tenth of a million: at the top of the scale that's what a cap sheet argues about.
   const exact = (m: number) => `$${m.toFixed(1)}M`;
 
@@ -619,7 +732,9 @@ const free = priced.filter(isFree).slice(0, 8);
     const now = t.salary_M == null ? '' : ` Paid ${exact(t.salary_M)} this season.`;
     const next =
       t.next_M == null
-        ? 'Nothing signed for 2027-28.'
+        ? t.next_option === 'RFA'
+          ? 'He can be a restricted free agent in 2027.'
+          : 'Nothing signed for 2027-28.'
         : t.next_option === 'PO'
           ? `He has a ${exact(t.next_M)} option for 2027-28.`
           : t.next_option === 'TO'
@@ -687,6 +802,81 @@ const free = priced.filter(isFree).slice(0, 8);
         return row;
       }),
     );
+    const { [t.abbr]: his, ...others } = teams;
+    const own = without(his, t.next_M);
+    write('payer', t.team);
+    write('him', t.next_M == null ? t.name : `${t.name}, in place of ${exact(t.next_M)}`);
+    write('signed', `${own.signed} others under contract`);
+    write('pay', exact(own.pay_M));
+    write('owed', exact(own.waived_M));
+    $('[data-waived]').hidden = own.waived_M === 0;
+    /** What the offer does to his team's payroll, and who else could make it. */
+    const afford = () => {
+      const { fill, fill_M, total } = withHim(own, offer.start, lines);
+      write('salary', exact(offer.start));
+      write('fill', `${fill} minimum salar${fill === 1 ? 'y' : 'ies'}, to reach 14`);
+      write('filled', exact(fill_M));
+      $('[data-fill]').hidden = fill === 0;
+      write('payroll', exact(total));
+      const over = (line: 'tax' | 'first_apron' | 'second_apron') => total > lines[line];
+      for (const line of ['tax', 'first_apron', 'second_apron'] as const)
+        $(`[data-line="${line}"]`).textContent =
+          `${exact(Math.abs(total - lines[line]))} ${over(line) ? 'over' : 'under'}`;
+      const line = over('second_apron') ? 'second_apron' : over('first_apron') ? 'first_apron' : null;
+      const most = line && mostUnder(own, lines[line], lines);
+      write(
+        'limited',
+        (line === 'second_apron'
+          ? "Over the second apron a team can't use the mid-level exception or combine players' salaries in a trade."
+          : line
+            ? "Over the first apron a team can't take back more salary than it sends out in a trade, and gets only the smaller mid-level exception."
+            : 'The aprons are payroll lines above the tax. A team over one has fewer ways to add players.') +
+          (most && most >= min ? ` He'd have to start at ${exact(most)} or less to stay under it.` : ''),
+      );
+      const signed = t.next_M != null && !t.next_option;
+      // Between his own room and the mid-level exception, only Bird rights let a team go over the cap for him.
+      const needsRights = !signed && offer.start > lines.mid_level && offer.start > room(own, lines);
+      write('rights', needsRights ? 'They have no cap room for this, so it depends on his Bird rights.' : '');
+      const { under, maybe, midLevel } = whoCouldPay(others, offer.start, lines);
+      const first =
+        t.next_option === 'TO'
+          ? 'Only if his own team turns down its option. '
+          : t.next_option === 'RFA'
+            ? 'His own team can match any offer, if it makes him a qualifying offer first. '
+            : '';
+      const names = (list: { team: string }[]) =>
+        new Intl.ListFormat('en').format(list.map(({ team }) => others[team].name));
+      write(
+        'others',
+        signed
+          ? "Nobody. He's under contract, so another team would have to trade for him."
+          : under.length
+            ? `${first}${under.length} other team${under.length === 1 ? '' : 's'} would have the cap room, if they let their own free agents go.`
+            : `${first}No other team would have the cap room with every option on its books picked up.`,
+      );
+      write(
+        'maybe',
+        signed || !maybe.length
+          ? ''
+          : `${maybe.length}${under.length ? ' more' : ''} would if every option on their books were turned down: ${names(maybe)}.`,
+      );
+      $('[data-rooms]').hidden = signed || !under.length;
+      $('[data-under]').replaceChildren(
+        ...under.map(({ team, room, most }) => {
+          const row = document.createElement('tr');
+          const name = Object.assign(document.createElement('th'), { scope: 'row', textContent: others[team].name });
+          const cells = [room, most].map((m) => Object.assign(document.createElement('td'), { textContent: exact(m) }));
+          row.append(name, ...cells);
+          return row;
+        }),
+      );
+      write(
+        'midlevel',
+        signed || !midLevel
+          ? ''
+          : `${midLevel} more could use the mid-level exception, about ${exact(lines.mid_level)}, and stay under the first apron.`,
+      );
+    };
     const step = t.max_M - min > 40 ? 10 : 5;
     $('[data-x]').replaceChildren(
       ...Array.from({ length: Math.floor(t.max_M / step) }, (_, i) => step * (i + 1))
@@ -717,6 +907,7 @@ const free = priced.filter(isFree).slice(0, 8);
       drop.className = `drop ${v.key}`;
       drop.style.left = `${across(offer.start)}%`;
       drop.style.height = `${100 * r.chance}%`;
+      afford();
       slider.value = box.value = String(offer.start);
       slider.setAttribute('aria-valuetext', `${exact(offer.start)}, ${chance(r.chance)} chance`);
 

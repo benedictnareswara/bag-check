@@ -13,7 +13,8 @@ export type Target = Futures & {
   salary_M: number | null;
   /** What he's already owed in the first season of the offer, if anything, and who decides on it. */
   next_M: number | null;
-  next_option: string;
+  /** RFA: nothing signed, and he can be a restricted free agent, so his team could match an offer. */
+  next_option: '' | 'PO' | 'TO' | 'RFA';
   /** Seasons in the league by the time the offer starts, and the most it can start at. */
   service: number;
   max_share: number;
@@ -27,6 +28,8 @@ export const targets = raw.players as Target[];
 export const deals = raw.deals as Record<string, PastDeal>;
 /** `test`: the similar deals' price against the real one. `chances`: the chance at that price against what happened. */
 export const { seasons, caps_M: caps, min_M: min, test, chances, checks } = raw;
+/** Every team's payroll for the first season of the offer, and what the league holds it against. */
+export const { payrolls, lines } = raw;
 /** Says who can't be priced, for the pages that list everyone else. */
 export const leftOut = raw.too_few.length
   ? `${new Intl.ListFormat('en').format(raw.too_few)} ${raw.too_few.length > 1 ? 'are' : 'is'} left out, because too few players have lasted that long to compare with.`
