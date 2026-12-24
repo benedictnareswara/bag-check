@@ -4,7 +4,9 @@ import { isFree, targets, type Target } from '../../lib/offers';
 
 const status = (t: Target) =>
   t.next_M == null
-    ? 'free in 2027'
+    ? t.next_option === 'RFA'
+      ? 'restricted in 2027'
+      : 'free in 2027'
     : t.next_option === 'PO'
       ? 'player option'
       : t.next_option === 'TO'

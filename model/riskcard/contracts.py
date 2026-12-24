@@ -90,14 +90,19 @@ def current_teams(stats_path=STATS_NOW, path=CURRENT):
 
 
 def payrolls(season=2028, teams=None):
-    """Each team's payroll for `season`: players under contract or option, their pay, and what waived ones are owed ($M)."""
+    """Each team's payroll for `season` ($M): players under contract or option and their pay, the part of that still open
+    to an option, and what's owed to players it waived."""
     teams = teams or current_teams()
     out = {}
     for k, c in current().items():
-        team = out.setdefault(teams.get(k, c["team"]), {"signed": 0, "pay_M": 0.0, "waived_M": 0.0})
+        team = out.setdefault(teams.get(k, c["team"]),
+                              {"signed": 0, "pay_M": 0.0, "options": 0, "options_M": 0.0, "waived_M": 0.0})
         if season in c["salary"]:
             team["signed"] += 1
             team["pay_M"] += c["salary"][season]
+            if season in c["option"]:
+                team["options"] += 1
+                team["options_M"] += c["salary"][season]
     waived = pd.read_csv(WAIVED)
     for team, owed in waived[season_label(season)].groupby(waived.team).sum().items():
         out[team]["waived_M"] = owed

@@ -222,7 +222,7 @@ const teams = Object.fromEntries(
               <td data-t="pay"></td>
             </tr>
             <tr data-waived>
-              <th scope="row">Dead money</th>
+              <th scope="row">Dead money, from waived and voided deals</th>
               <td data-t="owed"></td>
             </tr>
             <tr>
@@ -251,11 +251,11 @@ const teams = Object.fromEntries(
             </tr>
           </tbody>
         </table>
+        <p data-t="rights"></p>
         <p data-t="limited"></p>
         <p class="small muted">
           Contracts as of {longDate(meta.as_of)}, with every option and non-guaranteed season counted in full. Draft
-          picks and bonuses aren't in it.{' '}
-          <span data-dead>Dead money still counts for players they waived, or for a voided deal.</span>
+          picks and bonuses aren't in it.
         </p>
       </section>
 
@@ -267,10 +267,12 @@ const teams = Object.fromEntries(
             <tr>
               <th scope="col">Team</th>
               <th scope="col">Cap room</th>
+              <th scope="col">If options are turned down</th>
             </tr>
           </thead>
           <tbody data-under></tbody>
         </table>
+        <p data-t="maybe"></p>
         <p data-t="midlevel"></p>
       </section>
     </div>
@@ -330,24 +332,22 @@ const teams = Object.fromEntries(
       <a href="https://www.hoopsrumors.com/2026/03/hoops-rumors-glossary-bird-rights-8.html">Bird rights</a>. A fifth
       year usually takes three seasons without changing teams as a free agent.{' '}
       <a href="https://www.hoopsrumors.com/2025/03/hoops-rumors-glossary-early-bird-rights-8.html">After two</a>, he can
-      get four years with 8% raises, but his first salary is limited.
+      get four years with 8% raises, but his first salary is limited. It leaves out sign-and-trades too, which can bring
+      him to a team over the cap.
     </p>
     <p>
       It doesn't know fit or medical reports, and it sees only part of what a good defender does. Offers start at{' '}
       {exact(min)}, {bt.min_pay}% of the cap. On smaller deals the forecast was no better than guessing. {leftOut}
     </p>
-    <p>
-      Payrolls come from <a href="https://armchairgm.io/contracts/teams">Armchair GM</a>, and the {seasons[0]} luxury
-      tax line is{' '}
+    <p class="small muted">
+      Payrolls come from <a href="https://armchairgm.io/contracts/teams">Armchair GM</a>. The {seasons[0]} cap and
+      luxury tax line are{' '}
       <a href="https://www.nbcsports.com/nba/news/nba-informs-teams-of-slight-increase-in-salary-cap-projection-for-2027-28-season-to-176-million">
-        the league's own projection
+        the league's projection
       </a>
       . The aprons, minimums and mid-level exception are{' '}
-      <a href="https://pr.nba.com/2026-27-salary-cap/">this season's</a>, grown with the cap. A team over the cap can
-      also get a player in a sign-and-trade, which isn't counted.
-    </p>
-    <p>
-      Caps after {seasons[0]} are our guess: 7% growth a year. League limits come from{' '}
+      <a href="https://pr.nba.com/2026-27-salary-cap/">this season's</a>, grown with the cap. Later caps are our guess:
+      7% growth a year. League limits come from{' '}
       <a href="https://basketball.realgm.com/analysis/248491/CBA-Encyclopedia-Individual-Maximum-Salaries">RealGM</a>{' '}
       and Hoops Rumors (<a href="https://www.hoopsrumors.com/2025/06/nba-maximum-salaries-for-2025-26.html">maximums</a>
       , <a href="https://www.hoopsrumors.com/2018/06/hoops-rumors-glossary-over-38-rule.html">over-38 rule</a>).
@@ -631,6 +631,10 @@ const teams = Object.fromEntries(
   .ledger [hidden] {
     display: none;
   }
+  .ledger thead th {
+    white-space: normal;
+    vertical-align: bottom;
+  }
   .ledger :global(tbody th) {
     font-size: 1rem;
     font-weight: 400;
@@ -702,7 +706,7 @@ const teams = Object.fromEntries(
     type Option,
   } from '../../lib/offer';
   import type { PastDeal, Target } from '../../lib/offers';
-  import { mostUnder, whoCouldPay, withHim, without, type Lines, type Payroll } from '../../lib/payroll';
+  import { mostUnder, room, whoCouldPay, withHim, without, type Lines, type Payroll } from '../../lib/payroll';
 
   type Shown = Omit<Target, 'similar'> &
     Futures & {
@@ -728,7 +732,9 @@ const teams = Object.fromEntries(
     const now = t.salary_M == null ? '' : ` Paid ${exact(t.salary_M)} this season.`;
     const next =
       t.next_M == null
-        ? 'Nothing signed for 2027-28.'
+        ? t.next_option === 'RFA'
+          ? 'He can be a restricted free agent in 2027.'
+          : 'Nothing signed for 2027-28.'
         : t.next_option === 'PO'
           ? `He has a ${exact(t.next_M)} option for 2027-28.`
           : t.next_option === 'TO'
@@ -799,16 +805,16 @@ const teams = Object.fromEntries(
     const { [t.abbr]: his, ...others } = teams;
     const own = without(his, t.next_M);
     write('payer', t.team);
-    write('him', t.name);
-    write('signed', `${own.signed} players signed`);
+    write('him', t.next_M == null ? t.name : `${t.name}, in place of ${exact(t.next_M)}`);
+    write('signed', `${own.signed} others under contract`);
     write('pay', exact(own.pay_M));
     write('owed', exact(own.waived_M));
-    $('[data-waived]').hidden = $('[data-dead]').hidden = own.waived_M === 0;
+    $('[data-waived]').hidden = own.waived_M === 0;
     /** What the offer does to his team's payroll, and who else could make it. */
     const afford = () => {
       const { fill, fill_M, total } = withHim(own, offer.start, lines);
       write('salary', exact(offer.start));
-      write('fill', `${fill} minimum player${fill === 1 ? '' : 's'}, to reach 14`);
+      write('fill', `${fill} minimum salar${fill === 1 ? 'y' : 'ies'}, to reach 14`);
       write('filled', exact(fill_M));
       $('[data-fill]').hidden = fill === 0;
       write('payroll', exact(total));
@@ -824,25 +830,43 @@ const teams = Object.fromEntries(
           ? "Over the second apron a team can't use the mid-level exception or combine players' salaries in a trade."
           : line
             ? "Over the first apron a team can't take back more salary than it sends out in a trade, and gets only the smaller mid-level exception."
-            : '') + (most && most >= min ? ` He'd have to start at ${exact(most)} or less to stay under it.` : ''),
+            : 'The aprons are payroll lines above the tax. A team over one has fewer ways to add players.') +
+          (most && most >= min ? ` He'd have to start at ${exact(most)} or less to stay under it.` : ''),
       );
       const signed = t.next_M != null && !t.next_option;
-      const { under, midLevel } = whoCouldPay(others, offer.start, lines);
-      const first = t.next_option === 'TO' ? 'Only if his own team turns down its option. ' : '';
+      // Between his own room and the mid-level exception, only Bird rights let a team go over the cap for him.
+      const needsRights = !signed && offer.start > lines.mid_level && offer.start > room(own, lines);
+      write('rights', needsRights ? 'They have no cap room for this, so it depends on his Bird rights.' : '');
+      const { under, maybe, midLevel } = whoCouldPay(others, offer.start, lines);
+      const first =
+        t.next_option === 'TO'
+          ? 'Only if his own team turns down its option. '
+          : t.next_option === 'RFA'
+            ? 'His own team can match any offer, if it makes him a qualifying offer first. '
+            : '';
+      const names = (list: { team: string }[]) =>
+        new Intl.ListFormat('en').format(list.map(({ team }) => others[team].name));
       write(
         'others',
         signed
           ? "Nobody. He's under contract, so another team would have to trade for him."
           : under.length
             ? `${first}${under.length} other team${under.length === 1 ? '' : 's'} would have the cap room, if they let their own free agents go.`
-            : `${first}No other team would have the cap room, even if it let its own free agents go.`,
+            : `${first}No other team would have the cap room with every option on its books picked up.`,
+      );
+      write(
+        'maybe',
+        signed || !maybe.length
+          ? ''
+          : `${maybe.length}${under.length ? ' more' : ''} would if every option on their books were turned down: ${names(maybe)}.`,
       );
       $('[data-rooms]').hidden = signed || !under.length;
       $('[data-under]').replaceChildren(
-        ...under.map(({ team, room }) => {
+        ...under.map(({ team, room, most }) => {
           const row = document.createElement('tr');
           const name = Object.assign(document.createElement('th'), { scope: 'row', textContent: others[team].name });
-          row.append(name, Object.assign(document.createElement('td'), { textContent: exact(room) }));
+          const cells = [room, most].map((m) => Object.assign(document.createElement('td'), { textContent: exact(m) }));
+          row.append(name, ...cells);
           return row;
         }),
       );

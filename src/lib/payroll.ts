@@ -5,6 +5,9 @@ export type Payroll = {
   /** Players under contract or option, and their pay. */
   signed: number;
   pay_M: number;
+  /** How many of them have an option on that season, and their pay. */
+  options: number;
+  options_M: number;
   /** Still owed to players the team waived or bought out. */
   waived_M: number;
 };
@@ -37,13 +40,22 @@ export const mostUnder = (team: Payroll, line: number, lines: Lines) =>
 export const room = (team: Payroll, lines: Lines) =>
   lines.cap - team.pay_M - team.waived_M - Math.max(0, CHARGED - team.signed - 1) * lines.rookie_minimum;
 
-/** Teams with the cap room for this salary, most first, and how many of the rest could use the mid-level exception
- * without going over the first apron. */
+/** The same if every option on its books is turned down. */
+export const mostRoom = (team: Payroll, lines: Lines) =>
+  room({ ...team, signed: team.signed - team.options, pay_M: team.pay_M - team.options_M }, lines);
+
+/** Teams with the cap room for this salary, those that would have it if every option were turned down, and how many of
+ * the rest could use the mid-level exception without going over the first apron. */
 export function whoCouldPay(teams: Record<string, Payroll>, salary: number, lines: Lines) {
-  const all = Object.entries(teams).map(([team, payroll]) => ({ team, payroll, room: room(payroll, lines) }));
-  const under = all.filter((t) => t.room >= salary).sort((a, b) => b.room - a.room);
+  const all = Object.entries(teams)
+    .map(([team, payroll]) => ({ team, payroll, room: room(payroll, lines), most: mostRoom(payroll, lines) }))
+    .sort((a, b) => b.room - a.room);
   const midLevel = all.filter(
-    (t) => t.room < salary && salary <= lines.mid_level && withHim(t.payroll, salary, lines).total <= lines.first_apron,
+    (t) => t.most < salary && salary <= lines.mid_level && withHim(t.payroll, salary, lines).total <= lines.first_apron,
   );
-  return { under, midLevel: midLevel.length };
+  return {
+    under: all.filter((t) => t.room >= salary),
+    maybe: all.filter((t) => t.room < salary && t.most >= salary),
+    midLevel: midLevel.length,
+  };
 }

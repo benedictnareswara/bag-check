@@ -13,7 +13,8 @@ export type Target = Futures & {
   salary_M: number | null;
   /** What he's already owed in the first season of the offer, if anything, and who decides on it. */
   next_M: number | null;
-  next_option: string;
+  /** RFA: nothing signed, and he can be a restricted free agent, so his team could match an offer. */
+  next_option: '' | 'PO' | 'TO' | 'RFA';
   /** Seasons in the league by the time the offer starts, and the most it can start at. */
   service: number;
   max_share: number;

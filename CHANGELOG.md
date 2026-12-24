@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The offer page shows what a deal does to the team's 2027-28 payroll, against the luxury tax line and both aprons, and which other teams would have the cap room to pay it.
+- The offer page shows what a deal does to the team's 2027-28 payroll, against the luxury tax line and both aprons, and which other teams would have the cap room to pay it. It also says when his own team could match an offer.
 - The Scorecard has a new test, the largest one: what became of 2,138 offers at the price similar players got.
 - The free agents and offer pages say how their chances have done. Pricing everyone who played enough each summer from 2015 on makes 2,138 offers that would be over by now: 30% were expected to pay off, and 31% did.
 - The offer page opens on Anthony Black, a restricted free agent in 2027: other teams can make him an offer, and Orlando can match it.
@@ -11,7 +11,7 @@
 - 2027 free agents are listed by what similar players signed for, with the chance each one is worth it. Players who can opt out have their own list.
 - Search opens the player when you type a name and press Enter before the list has loaded.
 - A card says so when its player has missed most of the season, because our ranges have been too narrow for those players.
-- Make an offer: pick a player and a 2027-28 contract and see the chance he's worth it at every starting salary, the chance season by season, other lengths and options, and what the 15 most similar players signed for. That middle price missed the real first salary by 3.4% of the cap on 609 past deals, against 4.0% for points per game and age alone.
+- Make an offer: pick a player and a 2027-28 contract and see the chance he's worth it at every starting salary, the chance season by season, other lengths and options, and what the 15 most similar players signed for. That middle price missed the real first salary by 3.4% of the cap on 608 past deals, against 4.0% for points per game and age alone.
 - Past deals known only by their total now use what was really paid each season. Spread evenly, Giannis Antetokounmpo's 2021 deal started at 41% of the cap, over the 35% maximum.
 - Heights and birth dates now come from NBA.com rosters too (SportsDataverse). That filled in 349 missing heights, fixed ages that were a year low, and brought back 178 player-seasons that were left out for having no birth date.
 - The similar players named on a page are also closest in size, possessions, assists, rebounds and blocks, each once. Before, Rudy Gobert's closest match was Mike Dunleavy.
@@ -37,7 +37,7 @@
 - Damian Lillard and Dejounte Murray get the Achilles adjustment.
 - Fixed a unit error: the "typical miss" was a % of the cap a season but was printed as dollars per deal.
 - This season's 64 rookies have player pages and roster spots.
-- Contracts refreshed for 2026-27 (435 deals, as of December 24, 2026). The old file predated the summer, so it missed new deals and trades and counted options and qualifying offers as real pay.
+- Contracts refreshed for 2026-27 (434 deals, as of December 24, 2026). The old file predated the summer, so it missed new deals and trades and counted options and qualifying offers as real pay.
 - Player and team options are modeled on every card. An option for a season that has started counts as settled, so it no longer lets a player "leave" a deal he's playing on.
 - Teams follow this season's stats file. Players without a team no longer show on a roster.
 - 2027 free agents are players with nothing signed after 2026-27.

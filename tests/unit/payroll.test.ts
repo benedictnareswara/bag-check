@@ -3,7 +3,13 @@ import { lines, payrolls, targets } from '../../src/lib/offers';
 import { mostUnder, room, whoCouldPay, withHim, without, type Payroll } from '../../src/lib/payroll';
 
 const league = { ...lines, cap: 100, tax: 120, first_apron: 130, second_apron: 140, mid_level: 10, minimum: 2 };
-const team = (signed: number, pay_M: number, waived_M = 0): Payroll => ({ signed, pay_M, waived_M });
+const team = (signed: number, pay_M: number, waived_M = 0): Payroll => ({
+  signed,
+  pay_M,
+  waived_M,
+  options: 0,
+  options_M: 0,
+});
 
 describe('payroll sums', () => {
   it('fills the roster to 14 with minimum players', () => {
@@ -24,9 +30,16 @@ describe('payroll sums', () => {
     expect(room(team(9, 60), league)).toBeCloseTo(40 - 2 * league.rookie_minimum);
   });
   it('splits the other teams into those with room and those with only the mid-level exception', () => {
-    const teams = { A: team(13, 70), B: team(13, 95), C: team(13, 125), D: team(13, 50) };
+    const teams = {
+      A: team(13, 70),
+      B: team(13, 95),
+      C: team(13, 125),
+      D: team(13, 50),
+      E: { ...team(13, 95), options: 1, options_M: 30 },
+    };
     const found = whoCouldPay(teams, 10, league);
     expect(found.under.map((t) => t.team)).toEqual(['D', 'A']);
+    expect(found.maybe.map((t) => t.team)).toEqual(['E']);
     expect(found.midLevel).toBe(1);
     expect(whoCouldPay(teams, 11, league).midLevel).toBe(0);
   });
@@ -36,6 +49,12 @@ describe('payroll data', () => {
   it('has a payroll for every team with a player to make an offer to', () => {
     expect(Object.keys(payrolls)).toHaveLength(30);
     for (const t of targets) expect(payrolls, t.name).toHaveProperty(t.team);
+  });
+  it('knows whose team could match an offer', () => {
+    const status = (name: string) => targets.find((t) => t.name === name)!.next_option;
+    expect(status('Anthony Black')).toBe('RFA');
+    expect(status('Isaiah Collier')).toBe('');
+    for (const t of targets.filter((t) => t.next_option === 'RFA')) expect(t.next_M, t.name).toBeNull();
   });
   it('keeps the lines in order', () => {
     expect(lines.cap).toBeLessThan(lines.tax);

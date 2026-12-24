@@ -32,7 +32,9 @@ def test_current_contracts_file():
         seasons = sorted(c["salary"])
         assert seasons == list(range(2027, 2027 + len(seasons))), c["player"]
         assert all(0.5 < v < 90 for v in c["salary"].values()), c["player"]
-        assert set(c["option"]) <= set(seasons) and set(c["option"].values()) <= {"PO", "TO"}, c["player"]
+        # An option covers a season he has pay for; RFA marks the season after his last, when he can be restricted.
+        for y, option in c["option"].items():
+            assert option in ("PO", "TO") if y in seasons else (option, y) == ("RFA", 2028), c["player"]
         assert len(c["team"]) == 3
 
 
