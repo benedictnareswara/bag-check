@@ -8,6 +8,14 @@
 - 2027 free agents are players with nothing signed after 2026-27.
 - The weekly data job reports contracts that look out of date.
 
+## 0.6.0 - 2026-12-24
+
+- New look: black on white, one text font and one headline font. Colour now only means a team or how good a deal is.
+- The contract board is a cap sheet: a cell for each season with the salary and the chance he's worth it. On phones the chance is visible without scrolling.
+- Player pages say each thing once. The "short version" box, the how-to-read guide, the generated bio and the second stats table are gone.
+- "Most likely" is now "middle case", because the number is a median.
+- Colleges, initials and per-game decimals fixed; stats carry an NBA.com credit.
+
 ## 0.5.0 - 2026-12-12
 
 - Model v2: forecasts recalibrated on the backtest. The 8-in-10 range now holds 81% of real seasons (was 78%), with misses split evenly above (9.8%) and below (9.1%). Brier score 0.138 (was 0.139).

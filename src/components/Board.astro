@@ -1,17 +1,39 @@
 ---
-import Badge from './Badge.astro';
+// Contracts laid out as a cap sheet: one row per deal, one cell per season still to play. The cell shows the salary
+// and the chance he is worth it that season; the shade repeats the chance.
 import Chance from './Chance.astro';
-import { playerUrl, money, verdict, teamUrl, type Card } from '../lib/data';
+import { playerUrl, money, pct, verdict, teamColor, years, type Card } from '../lib/data';
 interface Props {
   rows: Card[];
   filters?: boolean;
-  /** Hide the team column on pages that are about one team. */
+  /** Leave the team out on pages that are about one team. */
   showTeam?: boolean;
 }
 const { rows, filters = true, showTeam = true } = Astro.props;
+
+type Year = (typeof years)[number];
+const ahead = new Map<string, Map<string, Year>>();
+for (const y of years) {
+  if (y.p_worth_salary == null) continue;
+  if (!ahead.has(y.player)) ahead.set(y.player, new Map());
+  ahead.get(y.player)!.set(y.season, y);
+}
+const seasons = [...new Set(rows.flatMap((c) => [...(ahead.get(c.player)?.keys() ?? [])]))].sort();
+const shade = (p: number) => (p >= 0.8 ? 1 : p >= 0.6 ? 2 : p >= 0.4 ? 3 : p >= 0.2 ? 4 : 5);
+const SHADES = ['80% or more', '60 to 79%', '40 to 59%', '20 to 39%', 'under 20%'];
 ---
 
 <div class="board" data-board>
+  <p class="key small">
+    <span>Chance he's worth his salary that season:</span>
+    {SHADES.map((label, i) => (
+      <span class="swatch">
+        <i class={`c${i + 1}`} />
+        {label}
+      </span>
+    ))}
+    <span>PO: player option. TO: team option.</span>
+  </p>
   {filters && (
     <div class="tools">
       <div class="seg" role="group" aria-label="Filter by verdict">
@@ -28,8 +50,8 @@ const { rows, filters = true, showTeam = true } = Astro.props;
           ▼ Unlikely
         </button>
       </div>
-      <label class="small">
-        <span class="sr">Find a player</span>
+      <label>
+        <span class="sr">Find a player or team</span>
         <input type="search" placeholder="Find a player or team" data-q />
       </label>
       <span class="small muted" aria-live="polite" data-count>
@@ -37,37 +59,50 @@ const { rows, filters = true, showTeam = true } = Astro.props;
       </span>
     </div>
   )}
-  <div class="tbl-wrap" tabindex="0" role="region" aria-label="Scrollable table">
+  <div class="tbl-wrap" tabindex="0" role="region" aria-label="Contracts by season, scrolls sideways">
     <table>
       <thead>
         <tr>
-          <th>Player</th>
-          {showTeam && <th class="l">Team</th>}
-          <th>Deal</th>
-          <th>Seasons</th>
-          <th class="l">Chance it's worth it</th>
-          <th>Middle outcome</th>
+          <th scope="col">Player</th>
+          <th scope="col" class="l">
+            Worth it?
+          </th>
+          {seasons.map((s) => (
+            <th scope="col" class="season">
+              {s}
+            </th>
+          ))}
+          <th scope="col">Worth minus pay, middle case</th>
         </tr>
       </thead>
       <tbody>
         {rows.map((c) => (
           <tr data-v={verdict(c.p_worth_it).key} data-s={`${c.player} ${c.team}`.toLowerCase()}>
             <td class="player">
-              <a href={playerUrl(c.player)}>
-                <Badge name={c.player} team={c.team} />
-                {c.player}
-              </a>
+              <a href={playerUrl(c.player)}>{c.player}</a>
+              {showTeam && (
+                <span class="team-chip" style={`--team:${teamColor(c.team)}`}>
+                  {c.team}
+                </span>
+              )}
             </td>
-            {showTeam && (
-              <td class="l">
-                <a href={teamUrl(c.team)}>{c.team}</a>
-              </td>
-            )}
-            <td>{money(c.total_M)}</td>
-            <td>{c.seasons}</td>
             <td class="l">
               <Chance p={c.p_worth_it} />
             </td>
+            {seasons.map((s) => {
+              const y = ahead.get(c.player)?.get(s);
+              return y ? (
+                <td class={`cell c${shade(y.p_worth_salary!)}`}>
+                  {money(y.salary_M)}
+                  <span>
+                    {y.option && `${y.option} `}
+                    {pct(y.p_worth_salary!)}
+                  </span>
+                </td>
+              ) : (
+                <td />
+              );
+            })}
             <td>{money(c.surplus_p50_M, true)}</td>
           </tr>
         ))}
@@ -76,22 +111,81 @@ const { rows, filters = true, showTeam = true } = Astro.props;
   </div>
 </div>
 <style>
-  .tools {
+  .key {
     display: flex;
-    gap: var(--s3) var(--s4);
-    align-items: center;
     flex-wrap: wrap;
-    margin-bottom: var(--s4);
+    gap: var(--s1) var(--s4);
+    max-width: none;
+    margin: 0 0 var(--s3);
+    color: var(--ink-2);
   }
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch i {
+    width: 18px;
+    height: 14px;
+  }
+  .c1 {
+    background: var(--cell-1);
+  }
+  .c2 {
+    background: var(--cell-2);
+  }
+  .c3 {
+    background: var(--cell-3);
+  }
+  .c4 {
+    background: var(--cell-4);
+  }
+  .c5 {
+    background: var(--cell-5);
+  }
+  th:last-child {
+    white-space: normal;
+    min-width: 8rem;
+  }
+  .season {
+    width: 104px;
+  }
+  .cell {
+    padding: 5px 8px;
+    border-left: 2px solid var(--paper);
+    border-bottom: 2px solid var(--paper);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .cell span {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 400;
   }
   tr[hidden] {
     display: none;
+  }
+  @media (max-width: 640px) {
+    th:first-child,
+    .player {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      width: 38vw;
+      min-width: 38vw;
+      background: var(--paper);
+      white-space: normal;
+      line-height: 1.25;
+    }
+    .player .team-chip {
+      display: block;
+      width: fit-content;
+      margin: 3px 0 0;
+    }
+    .season {
+      width: 72px;
+      min-width: 72px;
+    }
   }
 </style>
 <script>

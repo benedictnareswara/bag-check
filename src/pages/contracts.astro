@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Board from '../components/Board.astro';
+import Credit from '../components/Credit.astro';
 import { cards, url } from '../lib/data';
 import meta from '../data/contracts_meta.json';
 const asOf = new Date(`${meta.as_of}T00:00:00Z`).toLocaleDateString('en-US', {
@@ -18,18 +19,10 @@ const asOf = new Date(`${meta.as_of}T00:00:00Z`).toLocaleDateString('en-US', {
 >
   <h1>All {cards.length} contracts</h1>
   <p class="lede">
-    Every NBA contract with two or more seasons left from 2026-27, sorted by the chance it's worth it. New to this? Read{' '}
-    <a href={url('/glossary/')}>the glossary</a> first.
+    Every NBA contract with two or more seasons left, best bets first. Words you don't know are in the{' '}
+    <a href={url('/glossary/')}>glossary</a>.
   </p>
   <Board rows={cards} />
-  <p class="small muted">
-    Contracts as of {asOf}. Pay, options and teams come from{' '}
-    {meta.sources.slice(0, 3).map((s, i) => (
-      <>
-        {i > 0 && (i === 2 ? ' and ' : ', ')}
-        <a href={s.url}>{s.name}</a>
-      </>
-    ))}
-    . Stats: NBA.com.
-  </p>
+  <p class="small muted">Contracts as of {asOf}.</p>
+  <Credit />
 </Base>

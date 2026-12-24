@@ -29,9 +29,9 @@ const teams = Object.keys(TEAMS)
         <tr>
           <th>Team</th>
           <th>Players this season</th>
-          <th>Tracked contracts</th>
+          <th>Longer contracts</th>
           <th>Committed</th>
-          <th>Middle outcome</th>
+          <th>Worth minus pay, middle case</th>
         </tr>
       </thead>
       <tbody>
@@ -39,7 +39,7 @@ const teams = Object.keys(TEAMS)
           <tr>
             <td class="player">
               <a href={teamUrl(x.t)}>
-                <span class="badge" style={`background:${teamColor(x.t)};font-size:.72rem`} aria-hidden="true">
+                <span class="team-chip" style={`--team:${teamColor(x.t)}`} aria-hidden="true">
                   {x.t}
                 </span>
                 {TEAMS[x.t].name}
@@ -55,3 +55,11 @@ const teams = Object.keys(TEAMS)
     </table>
   </div>
 </Base>
+
+<style>
+  td.player .team-chip {
+    width: 2.6rem;
+    margin: 0 var(--s2) 0 0;
+    text-align: center;
+  }
+</style>

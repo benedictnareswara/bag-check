@@ -1,8 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import Verdict from '../components/Verdict.astro';
-import { quotes, cards, playerUrl, pct } from '../lib/data';
+import { quotes, cards, playerUrl, pct, verdict } from '../lib/data';
 const byName = new Map(cards.map((c) => [c.player, c]));
+const monthYear = (said: string) =>
+  new Date(`${said}-01T00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
 <Base
@@ -18,42 +20,60 @@ const byName = new Map(cards.map((c) => [c.player, c]));
   {quotes.map((q) => {
     const c = byName.get(q.player);
     return (
-      <article class="q">
-        <blockquote>
-          <p>“{q.quote}”</p>
-        </blockquote>
-        <p class="small">
-          <strong>{q.speaker}</strong>, {q.said}. {q.context}{' '}
-          <a href={q.url} rel="noopener">
-            {q.source}
-          </a>
-        </p>
-        {c && (
-          <p class="small model">
-            The model on <a href={playerUrl(c.player)}>{c.player}'s deal</a>:{' '}
-            <strong class="num">{pct(c.p_worth_it)}</strong> chance it's worth it. <Verdict p={c.p_worth_it} />
+      <article>
+        <div>
+          <blockquote>“{q.quote}”</blockquote>
+          <p>
+            <strong>{q.speaker}</strong>, {monthYear(q.said)}. {q.context}{' '}
+            <a href={q.url} rel="noopener">
+              {q.source}
+            </a>
           </p>
+        </div>
+        {c && (
+          <a class="now" href={playerUrl(c.player)}>
+            <span>{c.player}'s deal now</span>
+            <strong class={verdict(c.p_worth_it).key}>{pct(c.p_worth_it)}</strong>
+            <Verdict p={c.p_worth_it} />
+          </a>
         )}
       </article>
     );
   })}
 </Base>
+
 <style>
-  .q {
-    border-top: 2px solid var(--ink);
+  article {
+    display: grid;
+    grid-template-columns: 1fr 14rem;
+    gap: var(--s4) var(--s6);
     padding: var(--s5) 0;
+    border-top: 1px solid var(--rule);
+  }
+  .lede {
+    margin-bottom: var(--s5);
   }
   blockquote {
-    margin: 0;
+    max-width: 34ch;
+    margin: 0 0 var(--s3);
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    font-weight: 600;
+    line-height: 1.25;
   }
-  blockquote p {
-    font: 700 clamp(1.4rem, 3vw, 2rem)/1.25 var(--f-body);
-    max-width: 40ch;
+  .now {
+    display: grid;
+    align-content: start;
+    text-decoration: none;
   }
-  .model {
-    display: flex;
-    gap: var(--s2);
-    align-items: center;
-    flex-wrap: wrap;
+  .now:hover span:first-child {
+    text-decoration: underline;
+  }
+  .now strong {
+    font: 800 3.2rem/1 var(--f-display);
+  }
+  @media (max-width: 640px) {
+    article {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
