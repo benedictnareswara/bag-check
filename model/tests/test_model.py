@@ -295,6 +295,18 @@ def test_usual_price_follows_what_deals_paid():
     assert np.allclose(price, 2 + x.pts, atol=1e-3)
 
 
+def test_chances_at_the_similar_price_match_what_happened():
+    from riskcard import nba, signings
+    from riskcard.comps import CompModel
+    df = value.add_value(nba.load())
+    model = CompModel(df)
+    deals = signings.load(df, pd.read_csv("data/salaries_by_season.csv"), "data/past_deals.csv", through=2026)
+    result = signings.test_chances(model, signings.profiles(model), df, deals, 5, first=2022)
+    assert result["offers"] > 300                                     # far more than ever sign a deal
+    assert abs(result["expected"] - result["paid_off"]) < 0.06
+    assert result["brier"] < result["brier_average"]
+
+
 def test_no_deal_starts_above_the_league_maximum():
     """35% of the cap, or 105% of the last salary. Deals known only by their total once broke this: spread evenly,
     Giannis Antetokounmpo's 2021 deal started at 41%."""

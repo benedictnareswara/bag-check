@@ -3,7 +3,7 @@
 // and the chance he is worth it that season; the shade repeats the chance.
 import Chance from './Chance.astro';
 import { fold } from '../lib/fold';
-import { playerUrl, money, chance, verdict, teamColor, teamName, years, type Card } from '../lib/data';
+import { playerUrl, money, chance, shade, verdict, teamColor, teamName, years, type Card } from '../lib/data';
 interface Props {
   rows: Card[];
   filters?: boolean;
@@ -20,7 +20,6 @@ for (const y of years) {
   ahead.get(y.player)!.set(y.season, y);
 }
 const seasons = [...new Set(rows.flatMap((c) => [...(ahead.get(c.player)?.keys() ?? [])]))].sort();
-const shade = (p: number) => (p >= 0.8 ? 1 : p >= 0.6 ? 2 : p >= 0.4 ? 3 : p >= 0.2 ? 4 : 5);
 const SHADES = ['80% or more', '60 to 79%', '40 to 59%', '20 to 39%', 'under 20%'];
 ---
 

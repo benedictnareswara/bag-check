@@ -4,17 +4,17 @@ import Credit from '../../components/Credit.astro';
 import Search from '../../components/Search.astro';
 import Share from '../../components/Share.astro';
 import { bt, model, pct, slug, url } from '../../lib/data';
+import { seasonLabel } from '../../lib/format';
 import { MAX_YEARS, RAISES } from '../../lib/offer';
-import { caps, isFree, leftOut, min, priced, seasons, test } from '../../lib/offers';
+import { caps, chances, isFree, leftOut, min, priced, seasons, test } from '../../lib/offers';
 
-const DEFAULT = 'Tyler Herro';
+const DEFAULT = 'Anthony Black';
 const raiseLabel = (r: number) => (r === 0 ? 'Same every year' : `${pct(Math.abs(r))} ${r > 0 ? 'up' : 'down'} a year`);
 const exact = (m: number) => `$${m.toFixed(1)}M`;
 /** A share of the cap, with what it comes to in the first season of the offer. */
 const cap = (share: number) => `${share.toFixed(1)}% of the cap (${exact((share * caps[0]) / 100)})`;
 /** The free agents whose similar players signed for the most. */
 const free = priced.filter(isFree).slice(0, 8);
-const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
 ---
 
 <Base
@@ -242,11 +242,17 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
       <a href={url('/scorecard/')}>The full test</a>
     </p>
     <p>
-      What similar players signed for is the better guide to price. On {test.deals} deals since {label(test.first)}, the
-      middle one missed the real first salary by {cap(test.miss)}. Going by points per game and age alone missed by{' '}
-      {cap(test.miss_lookup)}. Both come in low on the biggest deals. On those starting at {test.top_pay}% of the cap or
-      more, the middle one missed by {cap(test.top_miss)}. The test covers multi-year deals only, so read each price as
-      what he could get if a team wants him for more than a year.
+      What similar players signed for is the better guide to price. On {test.deals} deals since{' '}
+      {seasonLabel(test.first)}, the middle one missed the real first salary by {cap(test.miss)}. Going by points per
+      game and age alone missed by {cap(test.miss_lookup)}. Both come in low on the biggest deals. On those starting at{' '}
+      {test.top_pay}% of the cap or more, the middle one missed by {cap(test.top_miss)}. The test covers multi-year
+      deals only, so read each price as what he could get if a team wants him for more than a year.
+    </p>
+    <p>
+      The chance holds up at that middle salary. Each summer from {chances.first - 1} on, we priced everyone with 500
+      minutes that way. That makes {chances.offers.toLocaleString('en')} offers to {chances.players} players that would
+      be over by now. The forecast expected {pct(chances.expected)} to pay off, and {pct(chances.paid_off)} did. A
+      lookup on recent worth and age did nearly as well.
     </p>
     <p>
       The page doesn't check what his own team is allowed to pay. Over the cap, that depends on his{' '}
@@ -581,7 +587,7 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
 </style>
 
 <script>
-  import { chance, money, verdict } from '../../lib/format';
+  import { chance, money, shade, verdict } from '../../lib/format';
   import {
     allowed,
     fromLink,
@@ -608,7 +614,6 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
   const min = Number(root.dataset.min);
   // To a tenth of a million: at the top of the scale that's what a cap sheet argues about.
   const exact = (m: number) => `$${m.toFixed(1)}M`;
-  const shade = (p: number) => `c${p >= 0.8 ? 1 : p >= 0.6 ? 2 : p >= 0.4 ? 3 : p >= 0.2 ? 4 : 5}`;
 
   function facts(t: Shown) {
     const now = t.salary_M == null ? '' : ` Paid ${exact(t.salary_M)} this season.`;
@@ -720,7 +725,7 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
       root.querySelectorAll<HTMLElement>('[data-year]').forEach((td, i) => {
         td.hidden = i > last;
         if (i > last) return;
-        td.className = `cell ${shade(r.seasons[i].chance)}`;
+        td.className = `cell c${shade(r.seasons[i].chance)}`;
         td.querySelector('b')!.textContent = exact(r.seasons[i].salary);
         const tag = i === last && last > 0 && offer.option ? `${offer.option} ` : '';
         td.querySelector('span')!.textContent = tag + chance(r.seasons[i].chance);
@@ -739,7 +744,7 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
         const r = verdictOf({ ...offer, years, option });
         td.querySelector('b')!.textContent = chance(r.chance);
         td.querySelector('span')!.textContent = money(r.average, true);
-        td.className = `cell ${shade(r.chance)}${years === offer.years && option === (last ? offer.option : '') ? ' now' : ''}`;
+        td.className = `cell c${shade(r.chance)}${years === offer.years && option === (last ? offer.option : '') ? ' now' : ''}`;
       });
     };
     /** Redraws everything, with the curve the other terms change. */

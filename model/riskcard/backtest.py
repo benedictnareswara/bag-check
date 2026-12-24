@@ -265,15 +265,19 @@ def team_moves(df, gap=6, min_minutes=800):
     return {"gap": gap, "worse": row(moved & (change <= -gap)), "better": row(moved & (change >= gap)), "stayed": row(~moved)}
 
 
+def calibration(deals):
+    """The chance given against the share that paid off, in five groups by chance."""
+    bins = pd.cut(deals.p_worth_it, [0, .2, .4, .6, .8, 1.0], include_lowest=True)
+    return deals.groupby(bins, observed=True).agg(n=("worth_it", "size"), predicted=("p_worth_it", "mean"),
+                                                  actual=("worth_it", "mean"))
+
+
 def summarize(years, deals):
     coverage = years.groupby("year").inside.agg(["mean", "size"])
-    bins = pd.cut(deals.p_worth_it, [0, .2, .4, .6, .8, 1.0], include_lowest=True)
-    calibration = deals.groupby(bins, observed=True).agg(n=("worth_it", "size"), predicted=("p_worth_it", "mean"),
-                                                         actual=("worth_it", "mean"))
     miss = lambda col: (years[col] - years.actual).abs()
     return {**skill(deals), "seasons": len(years), "inside": years.inside.mean(), "coverage": coverage,
             "below": (years.actual < years.p10).mean(), "above": (years.actual > years.p90).mean(),
-            "share_worth_it": deals.worth_it.mean(), "calibration": calibration,
+            "share_worth_it": deals.worth_it.mean(), "calibration": calibration(deals),
             "miss_season_pct_cap": miss("p50").mean(), "miss_season_pct_cap_repeat": miss("persist").mean(),
             "miss_season_M": (miss("p50") * years.cap_M / 100).mean(),
             "miss_season_M_repeat": (miss("persist") * years.cap_M / 100).mean(),
