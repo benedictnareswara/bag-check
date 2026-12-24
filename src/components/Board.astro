@@ -2,7 +2,8 @@
 // Contracts laid out as a cap sheet: one row per deal, one cell per season still to play. The cell shows the salary
 // and the chance he is worth it that season; the shade repeats the chance.
 import Chance from './Chance.astro';
-import { playerUrl, money, pct, verdict, teamColor, years, type Card } from '../lib/data';
+import { fold } from '../lib/fold';
+import { playerUrl, money, pct, verdict, teamColor, teamName, years, type Card } from '../lib/data';
 interface Props {
   rows: Card[];
   filters?: boolean;
@@ -76,7 +77,7 @@ const SHADES = ['80% or more', '60 to 79%', '40 to 59%', '20 to 39%', 'under 20%
       </thead>
       <tbody>
         {rows.map((c) => (
-          <tr data-v={verdict(c.p_worth_it).key} data-s={`${c.player} ${c.team}`.toLowerCase()}>
+          <tr data-v={verdict(c.p_worth_it).key} data-s={fold(`${c.player} ${c.team} ${teamName(c.team)}`)}>
             <td class="player">
               <a href={playerUrl(c.player)}>{c.player}</a>
               {showTeam && (
@@ -188,6 +189,7 @@ const SHADES = ['80% or more', '60 to 79%', '40 to 59%', '20 to 39%', 'under 20%
   }
 </style>
 <script>
+  import { fold } from '../lib/fold';
   document.querySelectorAll<HTMLElement>('[data-board]').forEach((b) => {
     const rows = [...b.querySelectorAll<HTMLTableRowElement>('tbody tr')];
     const btns = [...b.querySelectorAll<HTMLButtonElement>('[data-f]')];
@@ -196,7 +198,7 @@ const SHADES = ['80% or more', '60 to 79%', '40 to 59%', '20 to 39%', 'under 20%
     const count = b.querySelector('[data-count]');
     let f = 'all';
     const apply = () => {
-      const t = (q?.value || '').trim().toLowerCase();
+      const t = fold(q?.value || '');
       let n = 0;
       rows.forEach((r) => {
         const show = (f === 'all' || r.dataset.v === f) && (!t || (r.dataset.s || '').includes(t));
