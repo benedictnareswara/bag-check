@@ -7,6 +7,7 @@ import Why from '../../components/Why.astro';
 import PlayerPhoto from '../../components/PlayerPhoto.astro';
 import CareerTable from '../../components/CareerTable.astro';
 import Term from '../../components/Term.astro';
+import Share from '../../components/Share.astro';
 import { summary } from '../../lib/words';
 import {
   years,
@@ -59,6 +60,7 @@ const ld = {
   description={desc}
   path={`/players/${player.slug}/`}
   jsonLd={ld}
+  image={card ? `/og/players/${player.slug}.png` : undefined}
 >
   <div slot="band" class="band" style={`--team:${teamColor(player.team)}`}>
     <header class="wrap">
@@ -83,6 +85,13 @@ const ld = {
           </span>
           <strong>{chance(card.p_worth_it)}</strong>
           <Verdict p={card.p_worth_it} />
+          <div class="send">
+            <Share
+              title={`${player.name} contract`}
+              text={`${player.name}, ${money(card.total_M)}: ${chance(card.p_worth_it)} chance the deal is worth it.`}
+              path={`/players/${player.slug}/`}
+            />
+          </div>
         </div>
       )}
     </header>
@@ -292,6 +301,9 @@ const ld = {
     align-content: start;
     justify-items: end;
   }
+  .send {
+    margin-top: var(--s3);
+  }
   .score strong {
     font: 800 clamp(4rem, 9vw, 6.5rem) / 1 var(--f-display);
   }
@@ -403,6 +415,9 @@ const ld = {
     .score :global(.verdict) {
       grid-column: 2;
       align-self: start;
+    }
+    .send {
+      grid-column: 1 / -1;
     }
   }
 </style>

@@ -35,6 +35,7 @@ jobs:
           python run_all.py > /dev/null
           python export_site_data.py
           python export_players.py
+          python export_sign_one.py
       - name: Note if the committed site data is out of date
         run: git diff --quiet -- ../src/data || echo "::notice::src/data differs from the committed copy; this build uses the fresh data."
       - uses: actions/upload-artifact@v4

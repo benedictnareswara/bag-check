@@ -15,10 +15,10 @@ interface Props {
   description: string;
   path: string;
   jsonLd?: Record<string, unknown>;
-  /** Link-preview picture, 1200 by 630, as a path on this site. */
+  /** Link-preview picture, 1200 by 630, as a path on this site. Drawn by src/pages/og. */
   image?: string;
 }
-const { title, description, path, jsonLd, image } = Astro.props;
+const { title, description, path, jsonLd, image = '/og/default.png' } = Astro.props;
 const full = title === 'Bag Check' ? "Bag Check: who's worth the bag?" : `${title} | Bag Check`;
 const canonical = new URL(url(path), Astro.site).href;
 const nav = [
@@ -26,7 +26,7 @@ const nav = [
   ['/teams/', 'Teams'],
   ['/players/', 'Players'],
   ['/free-agency-2027/', '2027 free agents'],
-  ['/fun-facts/', 'Fun facts'],
+  ['/sign-one/', 'Sign One'],
   ['/last-words/', 'Famous last words'],
   ['/scorecard/', 'Scorecard'],
   ['/method/', 'How it works'],
@@ -56,17 +56,11 @@ const isCurrent = (p: string) =>
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    {image ? (
-      <>
-        <meta property="og:image" content={new URL(url(image), Astro.site).href} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content={full} />
-        <meta name="twitter:card" content="summary_large_image" />
-      </>
-    ) : (
-      <meta name="twitter:card" content="summary" />
-    )}
+    <meta property="og:image" content={new URL(url(image), Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={full} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <link rel="sitemap" href={url('/sitemap.xml')} />
@@ -105,7 +99,7 @@ const isCurrent = (p: string) =>
         </p>
         <p>
           <a href={url('/method/')}>How it works</a> · <a href={url('/glossary/')}>Glossary</a> ·{' '}
-          <a href={url('/about/')}>About and contact</a>
+          <a href={url('/fun-facts/')}>Fun facts</a> · <a href={url('/about/')}>About and contact</a>
         </p>
       </div>
     </footer>
