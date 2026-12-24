@@ -1,7 +1,7 @@
 // Plain-language sentences for a risk card. Every card's lead must make sense on its own.
 import { dots, forPlayer, lastName, money, teamName, type Card } from './data';
 
-export const perYear = (c: Card) => {
+const perYear = (c: Card) => {
   const [first, last] = c.seasons.split(' to ').map((s) => +s.slice(0, 4));
   return c.total_M / (last - first + 1);
 };

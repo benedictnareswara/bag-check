@@ -65,8 +65,8 @@ import { url } from '../lib/data';
 </style>
 
 <script>
+  import { fold } from '../lib/fold';
   type Row = [string, string, string, string];
-  const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   document.querySelectorAll<HTMLElement>('[data-search]').forEach((box) => {
     const input = box.querySelector('input')!;
     const list = box.querySelector('ul')!;

@@ -1,3 +1,4 @@
+import { fold } from './fold';
 import cardsRaw from '../data/cards.json';
 import yearsRaw from '../data/card_years.json';
 import compsRaw from '../data/comps.json';
@@ -26,10 +27,7 @@ export const btDeals = btDealsRaw;
 export const achilles = achillesRaw;
 
 export const slug = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
+  fold(s)
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 
