@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The offer page shows what a deal does to the team's 2027-28 payroll, against the luxury tax line and both aprons, and which other teams would have the cap room to pay it. It also says when his own team could match an offer.
+- The offer page shows what a deal does to the team's 2027-28 payroll, against the luxury tax line and both aprons, and which other teams would have the cap room to pay it. It also says when his own team could match an offer, and when other teams can't offer the terms.
 - The Scorecard has a new test, the largest one: what became of 2,138 offers at the price similar players got.
 - The free agents and offer pages say how their chances have done. Pricing everyone who played enough each summer from 2015 on makes 2,138 offers that would be over by now: 30% were expected to pay off, and 31% did.
 - The offer page opens on Anthony Black, a restricted free agent in 2027: other teams can make him an offer, and Orlando can match it.

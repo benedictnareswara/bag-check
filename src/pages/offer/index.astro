@@ -819,9 +819,11 @@ const teams = Object.fromEntries(
       $('[data-fill]').hidden = fill === 0;
       write('payroll', exact(total));
       const over = (line: 'tax' | 'first_apron' | 'second_apron') => total > lines[line];
-      for (const line of ['tax', 'first_apron', 'second_apron'] as const)
+      for (const line of ['tax', 'first_apron', 'second_apron'] as const) {
+        const gap = exact(Math.abs(total - lines[line]));
         $(`[data-line="${line}"]`).textContent =
-          `${exact(Math.abs(total - lines[line]))} ${over(line) ? 'over' : 'under'}`;
+          gap === '$0.0M' ? 'Right at it' : `${gap} ${over(line) ? 'over' : 'under'}`;
+      }
       const line = over('second_apron') ? 'second_apron' : over('first_apron') ? 'first_apron' : null;
       const most = line && mostUnder(own, lines[line], lines);
       write(
@@ -844,6 +846,9 @@ const teams = Object.fromEntries(
           : t.next_option === 'RFA'
             ? 'His own team can match any offer, if it makes him a qualifying offer first. '
             : '';
+      // A fifth year, or raises or cuts over 5%, take the Bird rights only his own team can have.
+      const ownOnly = offer.years > 4 || Math.abs(offer.raise) > 0.05;
+      const allowance = ownOnly ? "Other teams can't offer these terms, only up to four years with raises or cuts of 5%. " : '';
       const names = (list: { team: string }[]) =>
         new Intl.ListFormat('en').format(list.map(({ team }) => others[team].name));
       write(
@@ -851,8 +856,8 @@ const teams = Object.fromEntries(
         signed
           ? "Nobody. He's under contract, so another team would have to trade for him."
           : under.length
-            ? `${first}${under.length} other team${under.length === 1 ? '' : 's'} would have the cap room, if they let their own free agents go.`
-            : `${first}No other team would have the cap room with every option on its books picked up.`,
+            ? `${first}${allowance}${under.length} other team${under.length === 1 ? '' : 's'} would have the cap room${ownOnly ? ' for this first salary' : ''}, if they let their own free agents go.`
+            : `${first}${allowance}No other team would have the cap room with every option on its books picked up.`,
       );
       write(
         'maybe',
