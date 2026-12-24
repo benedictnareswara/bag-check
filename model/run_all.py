@@ -16,7 +16,7 @@ NOW = 2026                     # last complete season: 2025-26
 STARTED = 2027                 # season being played: its options are settled
 current, teams = C.current(), C.current_teams()
 df = value.add_value(nba.load())
-model = CompModel(df, horizon=6, k=60)
+model = CompModel(df)
 curve = value.MarketCurve(df, CAP)
 names = df.drop_duplicates("player_id", keep="last").set_index("player_id").name
 
@@ -54,7 +54,7 @@ for c in everyone:
         "surplus_q20": [float(v) for v in k["surplus_q20"]],
         "projected_from": season_label(k["base_season"]) if "base_season" in k else None,
         "injury": bool(inj), "comps": comps,
-        "years": [{"season": r.season, "option": r.option, "salary": r.salary_M,
+        "years": [{"season": r.season, "option": None if pd.isna(r.option) else r.option, "salary": r.salary_M,
                    "actual": None if pd.isna(r.actual_M) else r.actual_M,
                    "p10": None if pd.isna(r.p10_M) else r.p10_M, "p50": None if pd.isna(r.p50_M) else r.p50_M,
                    "p90": None if pd.isna(r.p90_M) else r.p90_M,
@@ -63,25 +63,38 @@ for c in everyone:
 pd.DataFrame([{k: v for k, v in c.items() if k not in ("years", "comps")} for c in cards]).to_csv("outputs/risk_cards_summary.csv", index=False)
 
 # ---- backtest ----
-con = B.detect_contracts(df, pd.read_csv("data/salaries_by_season.csv"))
-bt_years, bt_deals = B.run(model, curve, df, con)
-S = B.summarize(bt_years, bt_deals)
+contracts = B.all_contracts(df, pd.read_csv("data/salaries_by_season.csv"), "data/past_deals.csv")
+bt_years, bt_deals = B.run(model, df, contracts)
 bt_years.to_csv("outputs/backtest_years.csv", index=False); bt_deals.to_csv("outputs/backtest_deals.csv", index=False)
+big = bt_deals.pay_pct_cap >= C.MIN_PAY
+big_deals = bt_deals[big].reset_index(drop=True)
+rule = B.simple_rule(big_deals)
+ruled = ~np.isnan(rule)
+unlikely = big_deals.verified & (big_deals.p_worth_it < 0.2)
+scores = lambda deals: {k: round(float(v), 3) for k, v in B.skill(deals).items()}
+S = B.summarize(bt_years[bt_years.pay_pct_cap >= C.MIN_PAY], bt_deals[big])
 backtest = {
-    "n_deals": int(S["n_deals"]), "n_years": int(len(bt_years)),
-    "coverage_by_year": {str(k): round(float(v), 3) for k, v in S["coverage"].inside_10_90.items()},
-    "below_p10": round(float(S["below_p10"]), 3), "above_p90": round(float(S["above_p90"]), 3),
-    "base_rate_worth_it": round(float(S["base_rate_worth_it"]), 3),
-    "brier": round(float(S["brier"]), 3), "brier_base_rate": round(float(S["brier_base_rate"]), 3),
-    "brier_persistence": round(float(S["brier_persistence"]), 3),
-    "brier_skill": round(float(S["brier_skill_vs_base"]), 3),
-    "mae_p50": round(float(S["mae_p50"]), 2), "mae_persistence": round(float(S["mae_persistence"]), 2),
-    "corr_surplus": round(float(S["corr_surplus"]), 3),
-    "calibration": [{"bin": str(i), "n": int(r.n), "predicted": round(float(r.predicted), 3),
-                     "actual": round(float(r.actual), 3)} for i, r in S["calibration"].iterrows()],
-    "examples": bt_deals.assign(label=lambda d: d.name + " " + d.first_season.map(lambda s: season_label(s)))
-        .sort_values("total_M", ascending=False).head(40)
-        [["label", "years", "total_M", "p_worth_it", "proj_surplus_p50", "actual_surplus", "worth_it"]]
+    **{k: round(float(v), 3) for k, v in S.items() if np.isscalar(v)},
+    "first": season_label(int(bt_deals.first_season.min())), "last": season_label(int(bt_deals.first_season.max())),
+    "verified_deals": int(bt_deals[big].verified.sum()), "min_pay": C.MIN_PAY,
+    # Splits the headline hides: by length, deals checked against news reports, seasons not used for settings, and
+    # the simple rule on the deals where it has enough history.
+    "by_length": [{"years": name, **scores(big_deals[big_deals.years.between(a, b)])}
+                  for name, a, b in (("2", 2, 2), ("3", 3, 3), ("4 or 5", 4, 5))],
+    "verified": scores(big_deals[big_deals.verified]),
+    "verified_unlikely": {"deals": int(unlikely.sum()), "predicted": round(float(big_deals[unlikely].p_worth_it.mean()), 3),
+                          "actual": round(float(big_deals[unlikely].worth_it.mean()), 3)},
+    "held_out": scores(big_deals[big_deals.first_season % 2 == 0]),
+    "rule": {**scores(big_deals[ruled]), "brier_rule": round(float(((rule - big_deals.worth_it)[ruled] ** 2).mean()), 3)},
+    "small": scores(bt_deals[bt_deals.pay_pct_cap < 3]),
+    "coverage": [{"contract_year": int(k), "inside_band": round(float(r["mean"]), 3), "seasons": int(r["size"])}
+                 for k, r in S["coverage"].iterrows()],
+    "calibration": [{"deals": int(r.n), "predicted": round(float(r.predicted), 3), "actual": round(float(r.actual), 3)}
+                    for r in S["calibration"].itertuples()],
+    # the biggest deals whose terms were checked against a news report
+    "examples": bt_deals[bt_deals.verified].nlargest(25, "total_M").assign(
+        deal=lambda d: d.name + " " + d.first_season.map(season_label))
+        [["deal", "years", "total_M", "p_worth_it", "proj_surplus_p50", "actual_surplus", "worth_it", "source"]]
         .round(2).to_dict("records"),
 }
 
@@ -93,7 +106,7 @@ cur = cur[cur.name.map(norm_name).isin(fa_keys)]
 fa_rows = []
 yrs = np.arange(NOW + 2, NOW + 6)                    # 2027-28 .. 2030-31
 for r in cur.itertuples():
-    t, comps, paths = model.project(r.player_id, NOW, max_comp_season=NOW - 5)
+    t, comps, paths = model.project(r.player_id, NOW, horizon=5, known_through=NOW)
     w = comps.weight.to_numpy()
     M = curve(paths[:, 1:5]) * np.array([CAP[s] for s in yrs])[None, :] / 100
     tot = M.sum(1)
@@ -111,6 +124,5 @@ meta = {"now": season_label(NOW), "cap": {season_label(k): v for k, v in CAP.ite
         "market_curve": {"x": curve.x.round(2).tolist(), "y": curve.y.round(2).tolist()}}
 json.dump({"meta": meta, "cards": cards, "backtest": backtest, "free_agents_2027": fa_df.to_dict("records")},
           open("outputs/results.json", "w"), indent=1, default=float)
-print("cards:", len(cards), "| backtest deals:", backtest["n_deals"], "coverage:", backtest["coverage_by_year"]["all"],
-      "| FA rows:", len(fa_df))
+print("cards:", len(cards), "| backtest:", {k: v for k, v in backtest.items() if k != "examples"})
 print(fa_df.to_string(index=False))

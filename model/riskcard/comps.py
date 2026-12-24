@@ -1,21 +1,26 @@
-"""Find similar past player-seasons ("comps") and project future value from what
-happened to them next. CARMELO-style nearest neighbours, league-agnostic.
+"""Forecast a player's future value from past players.
 
-Input: player-season table with player_id, season, age, value_pct_cap, min and
-any extra numeric feature columns. Seasons are consecutive integers.
+Two parts. A regression gives the expected path: what usually happens to players at this level, age and
+workload. Similar past players ("comps", CARMELO-style nearest neighbours) give the spread around it: how much
+players like him beat or missed that same expectation, season by season. League-agnostic.
+
+The player's own salary is not an input. If it were, a bigger contract would raise the forecast it is judged
+against, and a hypothetical offer could not be priced. Leaving it out costs under 1% in accuracy.
+
+Input: player-season table with player_id, season, age, value_pct_cap, min and any extra numeric feature
+columns. Seasons are consecutive integers.
 """
 import numpy as np
 import pandas as pd
 
-# feature -> weight in the distance. Value history dominates; style/size refine.
-DEFAULT_FEATURES = {
+# feature -> weight in the distance. Value history dominates; role and size refine.
+FEATURES = {
     "val_w": 3.0,      # minutes-weighted recent value (% cap), 3 seasons
     "val_0": 1.5,      # latest season value
     "val_trend": 1.0,  # latest minus the one before
     "min_w": 1.0,      # recent minutes
-    "rate_w": 1.0,     # production per 36
-    "usg": 0.5, "ts": 0.5, "ast_pct": 0.5, "reb_pct": 0.5, "height": 0.5,
-    "next_pay": 1.5,   # next season's salary, % cap: the market's view (defense, health, upside)
+    "rate_w": 1.0,     # impact per 48 above replacement
+    "usg": 0.5, "height": 0.5,
 }
 
 
@@ -33,7 +38,7 @@ def build_features(df):
             hist = [g.loc[s - i] if (s - i) in g.index else None for i in range(3)]
             vals = np.array([h.value_pct_cap if h is not None else 0.0 for h in hist])
             mins = np.array([h["min"] if h is not None else 0.0 for h in hist])
-            rates = np.array([h.rate36 if h is not None and h["min"] > 0 else np.nan for h in hist])
+            rates = np.array([h.rate if h is not None and h["min"] > 0 else np.nan for h in hist])
             w = np.array([5, 3, 2], float) * known
             rw = w * mins
             rows.append({
@@ -42,9 +47,8 @@ def build_features(df):
                 "val_trend": vals[0] - vals[1] if known[1] else 0.0,
                 "min_w": (w * mins).sum() / w.sum(),
                 "rate_w": np.nansum(rw * np.nan_to_num(rates)) / rw.sum() if rw.sum() > 0 else 0.0,
-                "usg": r.get("usg", np.nan), "ts": r.get("ts", np.nan),
-                "ast_pct": r.get("ast_pct", np.nan), "reb_pct": r.get("reb_pct", np.nan),
-                "height": r.get("height", np.nan), "next_pay": r.get("next_pay", np.nan),
+                "usg": r.get("usg", np.nan),
+                "height": r.get("height", np.nan),
             })
     return pd.DataFrame(rows)
 
@@ -67,64 +71,77 @@ def future_values(df, horizon):
 
 
 class CompModel:
-    def __init__(self, df, features=None, horizon=6, k=60, age_window=1, pay_filter=True, shift=1.0, spread=1.1):
-        self.df = df
-        self.features = features or DEFAULT_FEATURES
-        self.horizon, self.k, self.age_window, self.pay_filter = horizon, k, age_window, pay_filter
-        # v2 recalibration, fit on the backtest of 246 past deals: v1 under-predicted (13.5% of seasons above
-        # the 90th percentile, 8.8% below the 10th). shift adds 1% of cap per season; spread widens the comps'
-        # changes by 10%. Tested and not kept: steals+blocks per 36 and minutes trend as extra features,
-        # k=40 or 100, and a logistic recalibration of the chance (no gain in leave-one-season-out tests).
-        self.shift, self.spread = shift, spread
-        self.feat = build_features(df)
-        keys, fut = future_values(df, horizon)
-        self.feat = keys.merge(self.feat, on=["player_id", "season"], how="left")
-        self.fut = fut
-        cols = list(self.features)
-        X = self.feat[cols].astype(float)
-        self.mu, self.sd = X.mean(), X.std().replace(0, 1)
-        self.Z = ((X - self.mu) / self.sd).fillna(0).to_numpy()
-        self.wts = np.array([self.features[c] for c in cols])
+    """k, age_window, spread and level_power were chosen on base seasons 2016, 2018, ... 2024 and checked on
+    2015, 2017, ... 2025, always forecasting with earlier seasons only."""
 
-    def comps(self, player_id, season, max_comp_season=None, exclude_player=True):
-        """Return comps table for a target player-season (as of end of `season`)."""
+    def __init__(self, df, features=None, horizon=6, k=80, age_window=2, spread=1.05, level_power=1.0, ridge=30.0):
+        self.df = df
+        self.features = features or FEATURES
+        self.horizon, self.k, self.age_window = horizon, k, age_window
+        self.spread, self.level_power, self.ridge = spread, level_power, ridge
+        self.last = int(df.season.max())
+        keys, self.fut = future_values(df, horizon)
+        self.feat = keys.merge(build_features(df), on=["player_id", "season"], how="left")
+        self.wts = np.array(list(self.features.values()))
+        self._views = {}
+
+    def _view(self, known_through):
+        """Everything learned from seasons up to `known_through`: feature scaling and the expected paths."""
+        if known_through not in self._views:
+            f = self.feat
+            X = f[list(self.features)].astype(float)
+            seen = (f.season <= known_through).to_numpy()
+            Z = ((X - X[seen].mean()) / X[seen].std().replace(0, 1)).fillna(0).to_numpy()
+            age, v = (f.age.to_numpy() - 26) / 4, f.val_w.to_numpy() / 8
+            A = np.c_[np.ones(len(f)), Z, age, age ** 2, age ** 3 / 3, v * age, v * age ** 2, v ** 2]
+            expected = np.full((len(f), self.horizon), np.nan)
+            for h in range(self.horizon):
+                train = (f.season + h + 1 <= known_through).to_numpy() & (f.val_w > 0.5).to_numpy()
+                if train.sum() < 200:
+                    continue
+                G = A[train]
+                beta = np.linalg.solve(G.T @ G + self.ridge * np.eye(G.shape[1]), G.T @ self.fut[train, h])
+                expected[:, h] = np.clip(A @ beta, 0, None)
+            self._views[known_through] = Z, expected
+        return self._views[known_through]
+
+    def row(self, player_id, season):
         i = np.flatnonzero((self.feat.player_id == player_id) & (self.feat.season == season))
         if not len(i):
             raise KeyError((player_id, season))
-        i = i[0]
-        t = self.feat.iloc[i]
-        cand = (self.feat.age - t.age).abs() <= self.age_window
-        if exclude_player:
-            cand &= self.feat.player_id != player_id
-        if max_comp_season is not None:
-            cand &= self.feat.season <= max_comp_season
-        # selection: players who got paid like the target. A team committing real money says
-        # something the box score doesn't (defense, health, role), so comps must also have been
-        # paid at least half as much the next season.
-        tp = t.get("next_pay", np.nan)
-        if self.pay_filter and not np.isnan(tp) and tp >= 5:
-            cand &= self.feat.next_pay.fillna(0) >= 0.5 * tp
-        # need at least the first future year observed, and some playing time
-        cand &= ~np.isnan(self.fut[:, 0]) & (self.feat.min_w > 0)
-        idx = np.flatnonzero(cand.to_numpy())
-        d = np.sqrt((((self.Z[idx] - self.Z[i]) ** 2) * self.wts).sum(1) / self.wts.sum())
-        d += 0.25 * (self.feat.age.to_numpy()[idx] != t.age)  # prefer exact age
+        return i[0]
+
+    def comps(self, player_id, season, horizon, known_through=None):
+        """The k most similar past player-seasons whose next `horizon` seasons were over by `known_through`.
+        A player can appear more than once, with different seasons."""
+        known = self.last if known_through is None else known_through
+        i = self.row(player_id, season)
+        Z, _ = self._view(known)
+        t, f = self.feat.iloc[i], self.feat
+        ok = ((f.age - t.age).abs() <= self.age_window) & (f.player_id != player_id) \
+            & (f.season + horizon <= known) & (f.min_w > 0)
+        idx = np.flatnonzero(ok.to_numpy())
+        d = np.sqrt((((Z[idx] - Z[i]) ** 2) * self.wts).sum(1) / self.wts.sum())
+        d += 0.25 * (f.age.to_numpy()[idx] != t.age)  # prefer exact age
         order = np.argsort(d)[: self.k]
         idx, d = idx[order], d[order]
         sim = np.exp(-(d / max(np.median(d), 1e-6)) ** 2 / 2)
-        out = self.feat.iloc[idx][["player_id", "season", "age", "val_0", "val_w"]].copy()
+        out = f.iloc[idx][["player_id", "season", "age", "val_0", "val_w"]].copy()
         out["distance"], out["weight"] = d, sim / sim.sum()
         out["similarity"] = (100 * np.exp(-d)).round(0)
-        return t, out, self.fut[idx]
+        return t, out, idx
 
-    def project(self, player_id, season, max_comp_season=None):
-        """Simulated value paths (% cap) for offsets 1..horizon.
-        Additive transfer: target_base + (comp_future - comp_base), floored at 0."""
-        t, comps, fut = self.comps(player_id, season, max_comp_season)
-        base_t = t.val_w
-        delta = fut - comps.val_w.to_numpy()[:, None]
-        paths = np.clip(base_t + self.spread * delta + self.shift, 0, None)
-        return t, comps, paths  # paths may contain NaN where comp future unobserved
+    def project(self, player_id, season, horizon=None, known_through=None):
+        """Value paths (% cap) for the next `horizon` seasons, one per comp:
+        his expected value + how far the comp landed from his own expected value, scaled to the player's level."""
+        horizon = horizon or self.horizon
+        known = self.last if known_through is None else known_through
+        t, comps, idx = self.comps(player_id, season, horizon, known)
+        expected = self._view(known)[1][:, :horizon]
+        mine, theirs = expected[self.row(player_id, season)], expected[idx]
+        scale = np.clip(((mine + 2) / (theirs + 2)) ** self.level_power, 1 / 3, 3)
+        paths = np.clip(mine + self.spread * scale * (self.fut[idx][:, :horizon] - theirs), 0, None)
+        return t, comps, paths
 
 
 def weighted_quantiles(values, weights, qs):

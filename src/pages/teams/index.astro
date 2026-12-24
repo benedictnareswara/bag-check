@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { cards, TEAMS, teamUrl, teamColor, money } from '../../lib/data';
+import { cards, COVERAGE, TEAMS, teamUrl, teamColor, money } from '../../lib/data';
 import { roster } from '../../lib/players';
 const teams = Object.keys(TEAMS)
   .map((t) => {
@@ -22,7 +22,7 @@ const teams = Object.keys(TEAMS)
   path="/teams/"
 >
   <h1>Teams</h1>
-  <p class="lede">All 30 teams. Each page has the roster and every contract with two or more seasons left.</p>
+  <p class="lede">All 30 teams. Each page has the roster and every contract with {COVERAGE}.</p>
   <div class="tbl-wrap" tabindex="0" role="region" aria-label="Teams, scrolls sideways">
     <table>
       <thead>

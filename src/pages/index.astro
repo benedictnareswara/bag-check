@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Board from '../components/Board.astro';
-import { cards, url } from '../lib/data';
+import { cards, model, url } from '../lib/data';
 import { isBig } from '../lib/words';
 ---
 
@@ -13,7 +13,8 @@ import { isBig } from '../lib/words';
   <h1>Who's worth the bag?</h1>
   <p class="lede">
     The NBA's biggest deals, season by season: what he's paid, and the chance he's worth it. The forecasts come from
-    what happened to the 60 most similar players at the same age. <a href={url('/method/')}>How it works</a>
+    what happened next in the {model.comps} most similar seasons by past players his age.{' '}
+    <a href={url('/method/')}>How it works</a>
   </p>
   <Board rows={cards.filter(isBig)} />
   <p class="more">

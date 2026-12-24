@@ -34,6 +34,7 @@ for y in (2025, 2026):
                       "gp": gp, "age": r.AGE.astype(float)})
     for c in ["MIN", "FGM", "FGA", "FG3M", "FTM", "FTA", "OREB", "DREB", "AST", "STL", "BLK", "TOV", "PF", "PTS"]:
         d[c.lower()] = r[c] * gp          # per game -> season totals
+    d["pm"] = r.PLUS_MINUS * gp
     d["height"] = d.player_id.map(heights)
     m = d["min"].clip(lower=1)
     d["usg"] = (d.fga + 0.44 * d.fta + d.tov) / m * 36

@@ -8,8 +8,10 @@ Seasons are written like "2025-26"; internally a season is its end year (2026).
 import json
 import re
 import pandas as pd
+from .card import CAP
 from .nba_names import norm_name
 
+MIN_PAY = 5.0          # % of the cap a season. The backtest shows no skill on much smaller deals, so they get no card.
 OPTIONS = {"none": None, "PO": "PO", "TO": "TO", "ETO": "ETO"}
 
 
@@ -77,9 +79,14 @@ def current_teams(stats_path="data/sources/nbacom_player_pergame_2026-27.csv", p
     return teams
 
 
-def auto(df, first=2027, min_years=2, exclude=(), path=CURRENT):
-    """Every current contract with at least `min_years` seasons from `first` (2026-27), for players who
-    have a season on record. Options come from the current-contracts file."""
+def average_pay(salaries, first):
+    """Average pay as % of the cap in each season."""
+    return sum(100 * s / CAP[first + i] for i, s in enumerate(salaries)) / len(salaries)
+
+
+def auto(df, first=2027, min_years=2, min_pay=MIN_PAY, exclude=(), path=CURRENT):
+    """Every current contract with at least `min_years` seasons from `first` (2026-27) and average pay of at least
+    `min_pay`% of the cap, for players who have a season on record. Options come from the current-contracts file."""
     known = df.sort_values("season").drop_duplicates("player_id", keep="last").copy()
     known = known[known.season >= first - 2]
     names = {norm_name(n): n for n in known.name}
@@ -89,7 +96,10 @@ def auto(df, first=2027, min_years=2, exclude=(), path=CURRENT):
         seasons = sorted(y for y in c["salary"] if y >= first)
         if k in skip or k not in names or len(seasons) < min_years:
             continue
-        out.append(dict(player=names[k], first_season=first, salaries=[c["salary"][y] for y in seasons],
+        salaries = [c["salary"][y] for y in seasons]
+        if average_pay(salaries, first) < min_pay:
+            continue
+        out.append(dict(player=names[k], first_season=first, salaries=salaries,
                         note="Rest of current contract, from 2026-27.",
                         options=[c["option"].get(y) for y in seasons], base_season=None, return_season=None, auto=True))
     return out

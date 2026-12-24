@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Credit from '../../components/Credit.astro';
 import Badge from '../../components/Badge.astro';
 import Board from '../../components/Board.astro';
-import { cards, teamName, teamColor, money, TEAMS, url, stat } from '../../lib/data';
+import { cards, COVERAGE, teamName, teamColor, money, TEAMS, url, stat } from '../../lib/data';
 import { roster, feet } from '../../lib/players';
 export function getStaticPaths() {
   return Object.keys(TEAMS).map((t) => ({ params: { team: t.toLowerCase() }, props: { t } }));
@@ -39,7 +39,7 @@ const players = roster(t);
     {deals.length ? (
       <Board rows={deals} filters={false} showTeam={false} />
     ) : (
-      <p>No contract here has two or more seasons left, so there is nothing to forecast yet.</p>
+      <p>No contract here has {COVERAGE}, so there is nothing to forecast yet.</p>
     )}
   </section>
 
