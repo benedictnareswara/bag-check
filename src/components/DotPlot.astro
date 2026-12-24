@@ -6,26 +6,27 @@ interface Props {
 }
 const { values, name } = Astro.props;
 const W = 640,
-  H = 170,
   padL = 16,
   padR = 16,
   padB = 6,
-  r = 9;
-const lo = Math.min(0, ...values),
-  hi = Math.max(0, ...values);
-const span = hi - lo || 1;
-const nb = 18;
-const bw = span / nb;
+  r = 11;
+// Bins start at $0, so no bin mixes good and bad results.
+const bw = (Math.max(0, ...values) - Math.min(0, ...values) || 1) / 22;
+const bin = (v: number) => Math.floor(v / bw);
+const lo = Math.min(0, ...values.map((v) => bin(v) * bw)),
+  hi = Math.max(0, ...values.map((v) => (bin(v) + 1) * bw));
+const span = hi - lo;
 const x = (v: number) => padL + ((v - lo) / span) * (W - padL - padR);
 const stacks = new Map<number, number>();
-const pts = [...values]
+const placed = [...values]
   .sort((a, b) => a - b)
   .map((v) => {
-    const b = Math.min(nb - 1, Math.floor((v - lo) / bw));
-    const k = stacks.get(b) ?? 0;
-    stacks.set(b, k + 1);
-    return { v, cx: x(lo + (b + 0.5) * bw), cy: H - padB - r - k * (2 * r + 2), ok: v >= 0 };
+    const k = stacks.get(bin(v)) ?? 0;
+    stacks.set(bin(v), k + 1);
+    return { v, k, cx: x((bin(v) + 0.5) * bw), ok: v >= 0 };
   });
+const H = padB + (2 * r + 2) * Math.max(3, ...stacks.values()) + 8;
+const pts = placed.map((p) => ({ ...p, cy: H - padB - r - p.k * (2 * r + 2) }));
 const good = values.filter((v) => v >= 0).length;
 const ticks = (() => {
   const step = [10, 20, 25, 50, 100, 200].find((s) => span / s <= 6) ?? 500;
@@ -37,13 +38,15 @@ const fmt = (t: number) => (t === 0 ? '$0' : `${t > 0 ? '+' : '−'}$${Math.abs(
 ---
 
 <figure class="dots">
+  <div class="sides small" aria-hidden="true">
+    <span class="no">◀ Overpaid</span>
+    <span class="yes">Underpaid ▶</span>
+  </div>
   <svg
     viewBox={`0 0 ${W} ${H}`}
     role="img"
     aria-label={`${name}: ${good} of 20 likely outcomes end with the deal worth it.`}
   >
-    <rect x={padL} y="8" width={x(0) - padL} height={H - padB - 8} fill="var(--no)" opacity=".06" />
-    <rect x={x(0)} y="8" width={W - padR - x(0)} height={H - padB - 8} fill="var(--yes)" opacity=".06" />
     <line x1={x(0)} x2={x(0)} y1="4" y2={H - padB} stroke="var(--ink)" stroke-width="1.5" />
     {pts.map((p) => (
       <circle
@@ -70,13 +73,19 @@ const fmt = (t: number) => (t === 0 ? '$0' : `${t > 0 ? '+' : '−'}$${Math.abs(
     ))}
   </div>
   <figcaption class="small muted">
-    Each dot is one of 20 equally likely futures for the whole deal: what he's worth minus what he's paid. Green dots
-    end with the team getting more than it pays.
+    Each dot is one of 20 equally likely ways the deal could end: his total worth minus his total pay.
   </figcaption>
 </figure>
 <style>
   .dots {
     margin: 0;
+  }
+  .sides {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--s4);
+    font-weight: 600;
   }
   .axis {
     position: relative;

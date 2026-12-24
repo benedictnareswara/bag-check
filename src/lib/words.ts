@@ -1,44 +1,28 @@
 // Plain-language sentences for a risk card. Every card's lead must make sense on its own.
-import { dots, forPlayer, lastName, teamName, verdict, type Card } from './data';
+import { dots, forPlayer, lastName, money, teamName, type Card } from './data';
 
-const M = (v: number) => `$${Math.round(Math.abs(v))}M`;
-const seasonsLeft = (c: Card) => {
-  const [a, b] = c.seasons.split(' to ').map((s) => +s.slice(0, 4));
-  return b - a + 1;
+export const perYear = (c: Card) => {
+  const [first, last] = c.seasons.split(' to ').map((s) => +s.slice(0, 4));
+  return c.total_M / (last - first + 1);
 };
 
-export const perYear = (c: Card) => c.total_M / seasonsLeft(c);
+/** Featured deals, and any deal paying $20M or more a year. */
+export const isBig = (c: Card) => c.featured || perYear(c) >= 20;
 
-export function goodFutures(c: Card) {
-  return forPlayer(dots, c.player).filter((d) => d.surplus_M >= 0).length;
-}
+const goodFutures = (c: Card) => forPlayer(dots, c.player).filter((d) => d.surplus_M >= 0).length;
 
-/** One sentence: the verdict in words plus the count of good futures. */
-export function lead(c: Card) {
-  const v = verdict(c.p_worth_it);
+const versusPay = (surplus: number) =>
+  Math.abs(surplus) < 1
+    ? 'worth about what he is paid'
+    : `worth ${money(Math.abs(surplus))} ${surplus > 0 ? 'more' : 'less'} than he's paid`;
+
+/** The card in three sentences: how often it pays off, the middle result, and the two 1-in-10 cases. */
+export function summary(c: Card) {
   const n = goodFutures(c);
-  const team = teamName(c.team);
-  const who = lastName(c.player);
-  const count =
-    n === 20
-      ? `In all 20 possible futures, ${who} gives the ${team} more than they pay him`
-      : n === 0
-        ? `In none of 20 possible futures does ${who} give the ${team} as much as they pay him`
-        : `In ${n} of 20 possible futures, ${who} gives the ${team} more than they pay him`;
-  return { verdict: v.label, sentence: `${count}.` };
-}
-
-/** "Most likely" and the bad and good cases, in words. */
-export function cases(c: Card) {
-  const mid = c.surplus_p50_M;
-  const word = (v: number) =>
-    Math.abs(v) < 1 ? 'about what he is paid' : v > 0 ? `${M(v)} more than he's paid` : `${M(v)} less than he's paid`;
+  const count = n === 20 ? 'all 20' : n === 0 ? 'none of 20' : `${n} of 20`;
   return {
-    likely: `Most likely, he'll be worth ${word(mid)} over the ${c.featured ? 'deal' : 'rest of the deal'}.`,
-    bad: `Bad case (1 in 10): ${word(c.surplus_p10_M)}.`,
-    good: `Good case (1 in 10): ${word(c.surplus_p90_M)}.`,
+    lead: `In ${count} possible futures, ${lastName(c.player)} gives the ${teamName(c.team)} more than they pay him.`,
+    middle: `In the middle case he ends up ${versusPay(c.surplus_p50_M)} over the ${c.featured ? 'deal' : 'rest of the deal'}.`,
+    cases: `In a bad case (1 in 10) he's ${versusPay(c.surplus_p10_M)}. In a good case (1 in 10) he's ${versusPay(c.surplus_p90_M)}.`,
   };
 }
-
-/** Featured deals, and any deal paying 20M dollars or more a year. */
-export const isBig = (c: Card) => !!c.featured || perYear(c) >= 20;

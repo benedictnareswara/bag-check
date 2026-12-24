@@ -17,10 +17,8 @@ import { url } from '../lib/data';
         <div id={id}>
           <dt>{g.term}</dt>
           <dd>
-            <p>
-              <strong>{g.short}</strong>
-            </p>
-            <p>{g.long}</p>
+            <p>{g.short}</p>
+            <p class="muted">{g.long}</p>
           </dd>
         </div>
       ))}
@@ -39,12 +37,10 @@ import { url } from '../lib/data';
   }
   .gloss > div:target {
     background: var(--paper-2);
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
   }
   .gloss dt {
-    font: 800 1.5rem/1.1 var(--f-display);
-    text-transform: uppercase;
+    font-size: 1.2rem;
+    font-weight: 700;
   }
   .gloss dd {
     margin: var(--s2) 0 0;
