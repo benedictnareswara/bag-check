@@ -6,7 +6,7 @@ then on size and role. Deals still running count, since their price is known eve
 """
 import numpy as np
 import pandas as pd
-from .backtest import all_contracts
+from .backtest import all_contracts, run
 from .card import CAP
 
 SHOWN = 15          # deals looked at
@@ -14,6 +14,7 @@ TOP = 24            # % of the cap: close to a maximum salary
 AGE_WINDOW = 3      # years older or younger. There are far fewer signings than seasons, so wider than the forecast's 2
 PRICED = ["pts", "ast", "reb", "blk", "min", "worth", "age"]     # what the usual price is worked out from
 ROLE = ["height", "ast", "reb", "blk"]
+DOUBTFUL = (0.1, 0.4)     # the chance most free agents get at this price
 PRICE_WEIGHT = 5     # how much a gap in price counts against the same gap in size and role
 ABOVE = 3            # % of the cap: when his usual price beats his matches' by this much, they were lesser players
 
@@ -76,3 +77,20 @@ def test(who, deals, first=2017):
             "inside_middle_half": d.pay.between(low, high).mean(),
             "top_pay": TOP, "top": int(top.sum()), "top_miss": miss[top].mean(), "top_miss_lookup": lookup[top].mean(),
             "above": int(above.sum()), "above_low": int((middle < d.pay)[above].sum())}
+
+
+def test_chances(model, who, df, contracts, deals, min_pay):
+    """The chance the site gives at the similar deals' price, against what happened. Past deals are priced again as
+    the site prices one, with 5% raises. What the team really paid isn't used, not even to pick the deals."""
+    c = contracts[[(c.player_id, c.first_season - 1) in who.index for c in contracts.itertuples()]].copy()
+    near = [similar(who, deals, c.player_id, c.first_season - 1, c.first_season - 1).pay for c in c.itertuples()]
+    c["pay"] = [pay.median() if len(pay) == SHOWN else np.nan for pay in near]
+    c = c[c.pay >= min_pay]
+    c["salaries_M"] = [[c.pay * CAP[c.first_season] / 100 * (1 + 0.05 * i) for i in range(c.years)] for c in c.itertuples()]
+    _, d = run(model, df, c)
+    doubtful = d[d.p_worth_it.between(*DOUBTFUL)]
+    brier, brier_lookup, brier_average = (((p - d.worth_it) ** 2).mean() for p in (d.p_worth_it, d.p_lookup, d.worth_it.mean()))
+    return {"deals": len(d), "expected": d.p_worth_it.mean(), "paid_off": d.worth_it.mean(),
+            "brier": brier, "brier_lookup": brier_lookup, "brier_average": brier_average,
+            "doubtful": len(doubtful), "doubtful_expected": doubtful.p_worth_it.mean(),
+            "doubtful_paid_off": doubtful.worth_it.mean()}

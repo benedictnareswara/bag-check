@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from riskcard import contracts as C, midseason, nba, signings, value
+from riskcard.backtest import all_contracts
 from riskcard.card import CAP, risk_card, season_label
 from riskcard.comps import CompModel, weighted_quantiles
 from riskcard.nba_names import norm_name
@@ -87,14 +88,16 @@ def main():
         checks.append({"player": name, "start": start, "years": years, "raise": up, "option": option or "",
                        "chance": round(card["p_worth_it"], 3), "by_season": card["years"].p_worth_salary.tolist()})
 
-    test = {k: v if isinstance(v, int) else round(float(v), 3) for k, v in signings.test(who, deals).items()}
+    past = all_contracts(live, salaries, "data/past_deals.csv")
+    test, chances = ({k: v if isinstance(v, int) else round(float(v), 3) for k, v in result.items()} for result in (
+        signings.test(who, deals), signings.test_chances(model, who, live, past, deals, C.MIN_PAY)))
     json.dump({
         "seasons": [season_label(int(y)) for y in YEARS], "caps_M": caps.round(1).tolist(),
         "min_M": round(C.MIN_PAY * caps[0] / 100, 1), "players": players,
         "deals": {i: {"name": names[d.player_id], "began": season_label(d.first_season),
                       "pay": round(d.pay, 1), "back": back(d), "over": d.first_season + d.years - 1 <= NOW}
                   for i, d in sorted(used.items())},
-        "too_few": too_few, "test": test, "checks": checks}, open(OUT, "w"), allow_nan=False, ensure_ascii=False, separators=(",", ":"))
+        "too_few": too_few, "test": test, "chances": chances, "checks": checks}, open(OUT, "w"), allow_nan=False, ensure_ascii=False, separators=(",", ":"))
     print(f"offers: {len(players)} players, {len(used)} of {len(deals)} past deals shown;", test)
 
 

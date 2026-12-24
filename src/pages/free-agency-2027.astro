@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Credit from '../components/Credit.astro';
 import FreeAgents from '../components/FreeAgents.astro';
 import { pct, url } from '../lib/data';
-import { leftOut, priced, test } from '../lib/offers';
+import { chances, leftOut, priced, test } from '../lib/offers';
 
 const unsigned = priced.filter((r) => r.next_M == null).slice(0, 25);
 const canLeave = priced.filter((r) => r.next_option === 'PO').slice(0, 20);
@@ -30,20 +30,28 @@ const canLeave = priced.filter((r) => r.next_option === 'PO').slice(0, 20);
     <FreeAgents rows={canLeave} pay="His option" from="next_M" label="Players who can opt out" />
   </section>
 
-  <p class="small muted">
-    On {test.deals} past deals, {pct(test.inside_middle_half)} of real first salaries landed inside that range. All of
-    those ran two years or more, so a player who has to settle for one cheap year isn't in the test. The prices also
-    ignore what his own team is allowed to pay him.
-  </p>
-  <p class="small muted">
-    A price marked probably low belongs to someone better than most players who signed near his age. On {test.above}{' '}
-    deals like that, the real first salary was higher {test.above_low} times. {leftOut}
-  </p>
-  <p class="small muted">
-    Offers run four years, or two for players 35 and older, with 5% raises. 1 in 10 results should be worse than the bad
-    case, and 1 in 10 better than the good case. The numbers move with this season's games. We'll freeze them when the
-    regular season ends and grade them against the real contracts.{' '}
-    <a href={url('/offer/')}>How far to trust the prices</a>
-  </p>
+  <section class="section">
+    <h2>How prices like these have done</h2>
+    <p>
+      We priced {chances.deals} past deals this way too. The forecast expected {pct(chances.expected)} of them to be
+      worth it, and {pct(chances.paid_off)} were. Low chances ran a little harsh: players given 10% to 40% were worth it{' '}
+      {pct(chances.doubtful_paid_off)} of the time, against {pct(chances.doubtful_expected)} expected.
+    </p>
+    <p class="small muted">
+      On {test.deals} past deals, {pct(test.inside_middle_half)} of real first salaries landed inside that range. All of
+      those ran two years or more, so a player who has to settle for one cheap year isn't in the test. The prices also
+      ignore what his own team is allowed to pay him.
+    </p>
+    <p class="small muted">
+      A price marked probably low belongs to someone better than most players who signed near his age. On {test.above}{' '}
+      deals like that, the real first salary was higher {test.above_low} times. {leftOut}
+    </p>
+    <p class="small muted">
+      Offers run four years, or two for players 35 and older, with 5% raises. 1 in 10 results should be worse than the
+      bad case, and 1 in 10 better than the good case. The numbers move with this season's games. We'll freeze them when
+      the regular season ends and grade them against the real contracts.{' '}
+      <a href={url('/offer/')}>How far to trust the prices</a>
+    </p>
+  </section>
   <Credit />
 </Base>

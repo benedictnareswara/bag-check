@@ -5,9 +5,9 @@ import Search from '../../components/Search.astro';
 import Share from '../../components/Share.astro';
 import { bt, model, pct, slug, url } from '../../lib/data';
 import { MAX_YEARS, RAISES } from '../../lib/offer';
-import { caps, isFree, leftOut, min, priced, seasons, test } from '../../lib/offers';
+import { caps, chances, isFree, leftOut, min, priced, seasons, test } from '../../lib/offers';
 
-const DEFAULT = 'Tyler Herro';
+const DEFAULT = 'Anthony Black';
 const raiseLabel = (r: number) => (r === 0 ? 'Same every year' : `${pct(Math.abs(r))} ${r > 0 ? 'up' : 'down'} a year`);
 const exact = (m: number) => `$${m.toFixed(1)}M`;
 /** A share of the cap, with what it comes to in the first season of the offer. */
@@ -247,6 +247,12 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
       {cap(test.miss_lookup)}. Both come in low on the biggest deals. On those starting at {test.top_pay}% of the cap or
       more, the middle one missed by {cap(test.top_miss)}. The test covers multi-year deals only, so read each price as
       what he could get if a team wants him for more than a year.
+    </p>
+    <p>
+      We also priced {chances.deals} past deals at that middle salary. The forecast expected {pct(chances.expected)} of
+      them to pay off, and {pct(chances.paid_off)} did. Chances from 10% to 40% ran low:{' '}
+      {pct(chances.doubtful_paid_off)} of those paid off, against {pct(chances.doubtful_expected)} expected. The lookup
+      on worth and age did as well.
     </p>
     <p>
       The page doesn't check what his own team is allowed to pay. Over the cap, that depends on his{' '}
