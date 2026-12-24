@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Opening from '../../components/Opening.astro';
 import Credit from '../../components/Credit.astro';
 import Search from '../../components/Search.astro';
 import Share from '../../components/Share.astro';
@@ -26,10 +27,9 @@ const teams = Object.fromEntries(
   description="Pick an NBA player and a contract for 2027-28. See the chance he's worth it at every price, and what similar players signed for."
   path="/offer/"
 >
-  <div class="top">
-    <h1>Make an offer</h1>
+  <Opening slot="band" title="Make an offer">
     <Search id="offer-q" label="Pick another player" index="/offer/players.json" to="/offer/?p=*" />
-  </div>
+  </Opening>
 
   <noscript>
     <p>
@@ -53,9 +53,9 @@ const teams = Object.fromEntries(
   >
     <div class="desk">
       <section class="answer" aria-label="The answer">
-        <h2>
+        <h2 data-slab>
+          <span data-t="team"></span>
           <a data-t="name"></a>
-          <span class="team-chip" data-t="team"></span>
         </h2>
         <p class="facts" data-t="facts"></p>
         <p class="big num" data-big>
@@ -357,16 +357,6 @@ const teams = Object.fromEntries(
 </Base>
 
 <style>
-  .top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: var(--s3) var(--s5);
-  }
-  .top :global(.search) {
-    flex: 0 1 280px;
-  }
   .load {
     min-height: 60vh;
     margin-top: var(--s5);
@@ -385,15 +375,20 @@ const teams = Object.fromEntries(
     grid-area: 1 / 2 / 3;
   }
   .answer h2 {
-    font: 800 2.2rem/1.05 var(--f-display);
+    display: grid;
+    gap: var(--s1);
+    padding: var(--s3) var(--s4);
+    border-bottom: 5px solid var(--trim);
+    background: var(--team);
+    color: #fff;
+    font: italic 900 clamp(2.4rem, 5vw, 3.2rem) / 0.95 var(--f-display);
+  }
+  .answer h2 span {
+    font: 600 1rem/1.2 var(--f-body);
+    text-transform: none;
   }
   .answer h2 a:not([href]) {
     text-decoration: none;
-  }
-  .answer .team-chip {
-    margin-left: var(--s2);
-    vertical-align: 5px;
-    font-family: var(--f-body);
   }
   .facts {
     margin: var(--s2) 0 0;
@@ -401,7 +396,7 @@ const teams = Object.fromEntries(
   }
   .big {
     margin: var(--s4) 0 0;
-    font: 800 clamp(5rem, 13vw, 9rem) / 0.95 var(--f-display);
+    font: italic 900 clamp(6.5rem, 16vw, 11rem) / 0.86 var(--f-display);
   }
   .big span {
     margin-right: 0.04em;
@@ -714,6 +709,7 @@ const teams = Object.fromEntries(
       page: string | null;
       abbr: string;
       color: string;
+      trim: string;
       similar: (PastDeal & { page: string | null })[];
     };
 
@@ -754,7 +750,8 @@ const teams = Object.fromEntries(
     name.textContent = t.name;
     if (t.page) name.href = t.page;
     write('team', t.team);
-    $('.team-chip').style.setProperty('--team', t.color);
+    $('[data-slab]').style.setProperty('--team', t.color);
+    $('[data-slab]').style.setProperty('--trim', t.trim);
     write('facts', facts(t));
     const band = $('[data-market]');
     band.hidden = $('[data-shaded]').hidden = market[2] <= min || market[0] >= t.max_M;

@@ -1,10 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import Opening from '../components/Opening.astro';
 import { Content, frontmatter } from '../../content/about.md';
 ---
 
 <Base title="About" description="About Bag Check, an independent NBA contract forecasting project." path="/about/">
-  <h1>{frontmatter.title}</h1>
+  <Opening slot="band" title={frontmatter.title} />
   <div class="prose">
     <Content />
   </div>

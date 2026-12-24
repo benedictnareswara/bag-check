@@ -1,6 +1,7 @@
 ---
 import { fold } from '../../lib/fold';
 import Base from '../../layouts/Base.astro';
+import Opening from '../../components/Opening.astro';
 import Credit from '../../components/Credit.astro';
 import Badge from '../../components/Badge.astro';
 import { lastName, longDate, url, stat, TEAMS } from '../../lib/data';
@@ -15,10 +16,11 @@ const teams = Object.keys(TEAMS).sort();
   description={`${players.length} NBA players: team, age, height, position and ${season.season} stats, with a full profile page for each.`}
   path="/players/"
 >
-  <h1>Players</h1>
-  <p class="lede">
-    {season.season} per-game stats as of {longDate(season.fetched)}. Pick a player for the full profile.
-  </p>
+  <Opening slot="band" title="Players">
+    <p class="lede">
+      {season.season} per-game stats as of {longDate(season.fetched)}. Pick a player for the full profile.
+    </p>
+  </Opening>
   <div class="tools" data-plist>
     <label class="small">
       Team

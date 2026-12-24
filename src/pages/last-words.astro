@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Opening from '../components/Opening.astro';
 import BigChance from '../components/BigChance.astro';
 import Verdict from '../components/Verdict.astro';
 import { quotes, cards, playerUrl, verdict } from '../lib/data';
@@ -13,11 +14,12 @@ const monthYear = (said: string) =>
   description="What players and executives said about big NBA contracts, next to what the numbers now say."
   path="/last-words/"
 >
-  <h1>Famous last words</h1>
-  <p class="lede">
-    What players and team executives said about these deals, set next to what the model says now. Every quote links to
-    where it was reported.
-  </p>
+  <Opening slot="band" title="Famous last words">
+    <p class="lede">
+      What players and team executives said about these deals, set next to what the model says now. Every quote links to
+      where it was reported.
+    </p>
+  </Opening>
   {quotes.map((q) => {
     const c = byName.get(q.player);
     return (
@@ -72,7 +74,7 @@ const monthYear = (said: string) =>
     text-decoration: underline;
   }
   .now strong {
-    font: 800 3.2rem/1 var(--f-display);
+    font: italic 900 4.4rem/0.9 var(--f-display);
   }
   @media (max-width: 640px) {
     article {

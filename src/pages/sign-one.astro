@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Opening from '../components/Opening.astro';
 import Credit from '../components/Credit.astro';
 import { url } from '../lib/data';
 ---
@@ -10,11 +11,12 @@ import { url } from '../lib/data';
   path="/sign-one/"
   image="/og/sign-one.png"
 >
-  <h1>Sign One</h1>
-  <p class="lede">
-    Two real deals that started the same season, for similar yearly pay. Sign the one that gave more back. New game
-    every day.
-  </p>
+  <Opening slot="band" title="Sign One">
+    <p class="lede">
+      Two real deals that started the same season, for similar yearly pay. Sign the one that gave more back. New game
+      every day.
+    </p>
+  </Opening>
 
   <noscript>
     <p>
@@ -37,7 +39,7 @@ import { url } from '../lib/data';
           <button type="button" class="deal" data-deal>
             <span class="who">
               <span class="name" data-f="name" />
-              <span class="team-chip" data-f="team" />
+              <span class="abbr" data-f="team" />
             </span>
             <span class="terms" data-f="terms" />
             <span class="before" data-f="before" />
@@ -149,11 +151,22 @@ import { url } from '../lib/data';
   }
   .who {
     display: flex;
-    align-items: center;
+    align-items: end;
+    justify-content: space-between;
     gap: var(--s3);
+    min-height: 104px;
+    margin: calc(var(--s4) * -1) calc(var(--s4) * -1) var(--s1);
+    padding: var(--s3) var(--s4);
+    border-bottom: 5px solid var(--trim);
+    background: var(--team);
+    color: #fff;
   }
   .name {
-    font: 800 clamp(1.35rem, 3.6vw, 2rem) / 1.05 var(--f-display);
+    font: italic 900 clamp(2rem, 5vw, 3.1rem) / 0.9 var(--f-display);
+    text-transform: uppercase;
+  }
+  .abbr {
+    font: italic 900 1.5rem/1 var(--f-display);
   }
   .terms {
     font-weight: 600;
@@ -258,9 +271,6 @@ import { url } from '../lib/data';
       grid-template-columns: 1fr;
       gap: var(--s3);
     }
-    .deal {
-      padding: var(--s3);
-    }
   }
 </style>
 
@@ -283,7 +293,7 @@ import { url } from '../lib/data';
   } from '../lib/sign-one';
   import { share } from '../lib/share';
 
-  type Shown = Deal & { color: string; page: string | null };
+  type Shown = Deal & { color: string; trim: string; page: string | null };
   type Data = { start: string; deals: Record<string, Shown>; days: Round[][] };
 
   const KEY = 'bag-check:sign-one';
@@ -329,7 +339,8 @@ import { url } from '../lib/data';
         back: `${perDollar(d)} back per $1`,
       };
       card.querySelectorAll<HTMLElement>('[data-f]').forEach((el) => (el.textContent = text[el.dataset.f!]));
-      card.querySelector<HTMLElement>('.team-chip')!.style.setProperty('--team', d.color);
+      card.style.setProperty('--team', d.color);
+      card.style.setProperty('--trim', d.trim);
       card.querySelector<HTMLElement>('[data-bar="paid"]')!.style.setProperty('--w', `${(100 * d.paid) / scale}%`);
       const worth = card.querySelector<HTMLElement>('[data-bar="worth"]')!;
       worth.style.setProperty('--w', `${(100 * d.worth) / scale}%`);

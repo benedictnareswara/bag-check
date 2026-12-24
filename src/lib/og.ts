@@ -9,16 +9,24 @@ const font = (path: string) => readFileSync(require.resolve(`@fontsource/${path}
 const fonts = [
   {
     name: 'Display',
-    weight: 800 as const,
-    data: font('big-shoulders-display/files/big-shoulders-display-latin-800-normal.woff'),
+    weight: 900 as const,
+    data: font('sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-900-italic.woff'),
   },
   {
     name: 'Display',
-    weight: 800 as const,
-    data: font('big-shoulders-display/files/big-shoulders-display-latin-ext-800-normal.woff'),
+    weight: 900 as const,
+    data: font('sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-ext-900-italic.woff'),
   },
-  { name: 'Body', weight: 400 as const, data: font('source-sans-3/files/source-sans-3-latin-400-normal.woff') },
-  { name: 'Body', weight: 700 as const, data: font('source-sans-3/files/source-sans-3-latin-700-normal.woff') },
+  {
+    name: 'Body',
+    weight: 400 as const,
+    data: font('sofia-sans-semi-condensed/files/sofia-sans-semi-condensed-latin-400-normal.woff'),
+  },
+  {
+    name: 'Body',
+    weight: 700 as const,
+    data: font('sofia-sans-semi-condensed/files/sofia-sans-semi-condensed-latin-700-normal.woff'),
+  },
 ];
 
 // An image can't read the site's CSS variables, so these repeat the light theme from styles.css.
@@ -37,15 +45,15 @@ export const box = (style: Style, children?: (Node | string)[] | string): Node =
   props: { style: { display: 'flex', boxSizing: 'border-box', ...style }, children },
 });
 
-/** One line of type that shrinks to fit the image instead of wrapping. */
-export const headline = (text: string, max = 150) =>
+/** One line of capitals that shrinks to fit the image instead of wrapping. */
+const headline = (text: string) =>
   box(
-    { fontFamily: 'Display', fontSize: Math.min(max, Math.floor(2350 / text.length)), lineHeight: 1, color: INK.ink },
-    text,
+    { fontFamily: 'Display', fontSize: Math.min(170, Math.floor(2300 / text.length)), lineHeight: 1 },
+    text.toUpperCase(),
   );
 
-/** The shared frame: the content on white, and the site's name on a band in the team's colour. */
-export async function image(band: string, content: Node[]): Promise<Response> {
+/** The shared frame: the title on a band in the team's colour, the content on white, and the site's name below. */
+export async function image(band: string, title: string, content: Node[]): Promise<Response> {
   const card = box(
     {
       width: 1200,
@@ -57,17 +65,21 @@ export async function image(band: string, content: Node[]): Promise<Response> {
       fontSize: 38,
     },
     [
-      box({ flexDirection: 'column', height: 526, padding: '52px 64px 0' }, content),
+      box({ height: 220, padding: '0 64px', alignItems: 'center', background: band, color: INK.paper }, [
+        headline(title),
+      ]),
+      box({ flexDirection: 'column', height: 322, padding: '34px 64px 0' }, content),
       box(
         {
-          height: 104,
+          height: 88,
           padding: '0 64px',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: band,
+          background: INK.ink,
           color: INK.paper,
+          fontSize: 32,
         },
-        [box({ fontFamily: 'Display', fontSize: 52 }, 'Bag Check'), box({}, 'benedictnareswara.github.io/bag-check')],
+        [box({ fontFamily: 'Display', fontSize: 52 }, 'BAG CHECK'), box({}, 'benedictnareswara.github.io/bag-check')],
       ),
     ],
   );

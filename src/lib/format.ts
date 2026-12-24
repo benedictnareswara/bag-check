@@ -4,7 +4,7 @@ export const money = (m: number | null | undefined, signed = false) => {
   if (m == null || Number.isNaN(m)) return '–';
   const v = Math.round(m);
   if (v === 0) return '$0';
-  const s = `$${Math.abs(v)}M`;
+  const s = Math.abs(v) >= 1000 ? `$${(Math.abs(v) / 1000).toFixed(2)}B` : `$${Math.abs(v)}M`;
   if (!signed) return v < 0 ? `−${s}` : s;
   return v > 0 ? `+${s}` : v < 0 ? `−${s}` : s;
 };

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Opening from '../components/Opening.astro';
 import { achilles, bt, btMidseason, cards, longDate, model, pct, seasonNow } from '../lib/data';
 const CODE = 'https://github.com/benedictnareswara/bag-check/blob/main/model/riskcard';
 const recovering = new Intl.ListFormat('en').format(cards.filter((c) => c.achilles_adjusted).map((c) => c.player));
@@ -32,11 +33,12 @@ const signed = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)}`;
   description="How Bag Check values NBA contracts: production share of the cap, a market price curve, similar-player forecasts and an Achilles adjustment."
   path="/method/"
 >
-  <h1>How it works</h1>
-  <div class="prose">
+  <Opening slot="band" title="How it works">
     <p class="lede">
       Bag Check asks one question about each contract: will the player produce more value than he's paid?
     </p>
+  </Opening>
+  <div class="prose">
     <h2>1. Value of a season</h2>
     <p>
       We rate each player from his box score and from how his team does while he's on the court. We didn't pick how much

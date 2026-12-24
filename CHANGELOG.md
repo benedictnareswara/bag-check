@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New look, like a TV basketball broadcast. Pages open in a dark arena with the title in heavy slanted capitals. Player and team pages carry the team's two colours, the home page introduces the five best chances like a starting lineup, and each contract row starts with a team plate.
+- Large photos are tinted in the colour of the player's current team, because many show an old jersey.
+- Player pages open with points, rebounds and assists. Rosters list the players with the most minutes first and use short positions (SG/SF).
+- Amounts over $1,000M are written in billions.
 - The 2027 free agents page marks restricted free agents, whose teams can match an offer.
 - The offer page shows what a deal does to the team's 2027-28 payroll, against the luxury tax line and both aprons, and which other teams would have the cap room to pay it. It also says when his own team could match an offer, and when other teams can't offer the terms.
 - The Scorecard has a new test, the largest one: what became of 2,138 offers at the price similar players got.

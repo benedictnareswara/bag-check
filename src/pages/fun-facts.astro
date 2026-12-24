@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Opening from '../components/Opening.astro';
 import Credit from '../components/Credit.astro';
 import { playerUrl } from '../lib/data';
 import { facts } from '../lib/facts';
@@ -10,10 +11,11 @@ import { facts } from '../lib/facts';
   description="Superlatives from Bag Check's NBA contract forecasts: safest bet, toughest contract, biggest gamble and more."
   path="/fun-facts/"
 >
-  <h1>Fun facts</h1>
-  <p class="lede">
-    All worked out from the same data as the contract cards, and recalculated every time the data updates.
-  </p>
+  <Opening slot="band" title="Fun facts">
+    <p class="lede">
+      All worked out from the same data as the contract cards, and recalculated every time the data updates.
+    </p>
+  </Opening>
   <dl>
     {facts().map((f) => (
       <div>
@@ -46,7 +48,7 @@ import { facts } from '../lib/facts';
   }
   dd strong {
     display: block;
-    font: 800 2rem/1.1 var(--f-display);
+    font: italic 900 2.6rem/1 var(--f-display);
   }
   dd span {
     margin-right: var(--s2);

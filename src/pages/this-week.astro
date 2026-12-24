@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Opening from '../components/Opening.astro';
 import Credit from '../components/Credit.astro';
 import PaceTable from '../components/PaceTable.astro';
 import { url } from '../lib/data';
@@ -19,11 +20,12 @@ const since = shortDate(season.since);
   path="/this-week/"
   image="/og/this-week.png"
 >
-  <h1>Who's earning it?</h1>
-  <p class="lede">
-    About {season.games} games in, {earning} of the {big} regulars paid ${BIG_PAY_M}M or more are playing well enough to
-    earn it. Updated {asOf}, and every week of the season.
-  </p>
+  <Opening slot="band" title="Who's earning it?">
+    <p class="lede">
+      About {season.games} games in, {earning} of the {big} regulars paid ${BIG_PAY_M}M or more are playing well enough
+      to earn it. Updated {asOf}, and every week of the season.
+    </p>
+  </Opening>
 
   <div class="pair">
     <PaceTable

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Opening from '../components/Opening.astro';
 import { GLOSSARY } from '../lib/glossary';
 import { url } from '../lib/data';
 ---
@@ -9,9 +10,10 @@ import { url } from '../lib/data';
   description="Plain-English meanings of the words used on Bag Check: possible futures, what a player is worth, the verdict, bad and good cases, and more."
   path="/glossary/"
 >
-  <h1>Glossary</h1>
-  <div class="prose">
+  <Opening slot="band" title="Glossary">
     <p class="lede">Every word on a Bag Check card, in plain English.</p>
+  </Opening>
+  <div class="prose">
     <dl class="gloss">
       {Object.entries(GLOSSARY).map(([id, g]) => (
         <div id={id}>

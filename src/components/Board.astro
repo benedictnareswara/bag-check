@@ -3,7 +3,7 @@
 // and the chance he is worth it that season; the shade repeats the chance.
 import Chance from './Chance.astro';
 import { fold } from '../lib/fold';
-import { playerUrl, money, chance, shade, verdict, teamColor, teamName, years, type Card } from '../lib/data';
+import { playerUrl, money, chance, shade, verdict, teamName, teamStyle, years, type Card } from '../lib/data';
 interface Props {
   rows: Card[];
   filters?: boolean;
@@ -79,12 +79,12 @@ const SHADES = ['80% or more', '60 to 79%', '40 to 59%', '20 to 39%', 'under 20%
         {rows.map((c) => (
           <tr data-v={verdict(c.p_worth_it).key} data-s={fold(`${c.player} ${c.team} ${teamName(c.team)}`)}>
             <td class="player">
-              <a href={playerUrl(c.player)}>{c.player}</a>
               {showTeam && (
-                <span class="team-chip" style={`--team:${teamColor(c.team)}`}>
+                <span class="plate" style={teamStyle(c.team)}>
                   {c.team}
                 </span>
               )}
+              <a href={playerUrl(c.player)}>{c.player}</a>
             </td>
             <td class="l">
               <Chance p={c.p_worth_it} />
@@ -176,11 +176,6 @@ const SHADES = ['80% or more', '60 to 79%', '40 to 59%', '20 to 39%', 'under 20%
       background: var(--paper);
       white-space: normal;
       line-height: 1.25;
-    }
-    .player .team-chip {
-      display: block;
-      width: fit-content;
-      margin: 3px 0 0;
     }
     .season {
       width: 72px;

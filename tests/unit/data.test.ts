@@ -27,6 +27,7 @@ describe('formatting helpers', () => {
     expect(money(12.4)).toBe('$12M');
     expect(money(-7)).toBe('−$7M');
     expect(money(5, true)).toBe('+$5M');
+    expect(money(1052)).toBe('$1.05B');
     expect(money(null)).toBe('–');
   });
   it('formats percentages', () => expect(pct(0.604)).toBe('60%'));

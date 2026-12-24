@@ -1,6 +1,6 @@
 // Deals and rounds for the Sign One game, with what the page needs to draw them.
 import data from '../data/sign_one.json';
-import { teamColor, playerUrl, slug } from '../lib/data';
+import { teamColor, teamTrim, playerUrl, slug } from '../lib/data';
 import { playerBySlug } from '../lib/players';
 
 export function GET() {
@@ -10,6 +10,7 @@ export function GET() {
       {
         ...d,
         color: teamColor(d.team),
+        trim: teamTrim(d.team),
         page: playerBySlug.has(slug(d.name)) ? playerUrl(d.name) : null,
       },
     ]),
