@@ -5,6 +5,7 @@ import {
   money,
   chance,
   pct,
+  shade,
   stat,
   verdict,
   initials,
@@ -36,6 +37,10 @@ describe('formatting helpers', () => {
     expect(verdict(0.59).key).toBe('flip');
     expect(verdict(0.4).key).toBe('flip');
     expect(verdict(0.39).key).toBe('no');
+  });
+  it('colours a chance by the percentage shown', () => {
+    expect([1, 0.8, 0.79, 0.6, 0.4, 0.39, 0.2, 0.19, 0].map(shade)).toEqual([1, 1, 2, 2, 3, 4, 4, 5, 5]);
+    expect([pct(0.396), verdict(0.396).key, shade(0.396)]).toEqual(['40%', 'flip', 3]);
   });
   it('builds initials and last names, ignoring Jr. and III', () => {
     expect(initials('Shai Gilgeous-Alexander')).toBe('SA');

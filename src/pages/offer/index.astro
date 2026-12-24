@@ -249,10 +249,10 @@ const free = priced.filter(isFree).slice(0, 8);
       deals only, so read each price as what he could get if a team wants him for more than a year.
     </p>
     <p>
-      The chance holds up at that middle salary. We priced everyone who had played enough each summer from{' '}
-      {chances.first - 1} on, for every offer that would be over by now: {chances.offers.toLocaleString('en')} in all.
-      The forecast expected {pct(chances.expected)} to pay off, and {pct(chances.paid_off)} did. A lookup on recent
-      worth and age did nearly as well.
+      The chance holds up at that middle salary. Each summer from {chances.first - 1} on, we priced everyone with 500
+      minutes that way. That makes {chances.offers.toLocaleString('en')} offers to {chances.players} players that would
+      be over by now. The forecast expected {pct(chances.expected)} to pay off, and {pct(chances.paid_off)} did. A
+      lookup on recent worth and age did nearly as well.
     </p>
     <p>
       The page doesn't check what his own team is allowed to pay. Over the cap, that depends on his{' '}
@@ -587,7 +587,7 @@ const free = priced.filter(isFree).slice(0, 8);
 </style>
 
 <script>
-  import { chance, money, verdict } from '../../lib/format';
+  import { chance, money, shade, verdict } from '../../lib/format';
   import {
     allowed,
     fromLink,
@@ -614,7 +614,6 @@ const free = priced.filter(isFree).slice(0, 8);
   const min = Number(root.dataset.min);
   // To a tenth of a million: at the top of the scale that's what a cap sheet argues about.
   const exact = (m: number) => `$${m.toFixed(1)}M`;
-  const shade = (p: number) => `c${p >= 0.8 ? 1 : p >= 0.6 ? 2 : p >= 0.4 ? 3 : p >= 0.2 ? 4 : 5}`;
 
   function facts(t: Shown) {
     const now = t.salary_M == null ? '' : ` Paid ${exact(t.salary_M)} this season.`;
@@ -726,7 +725,7 @@ const free = priced.filter(isFree).slice(0, 8);
       root.querySelectorAll<HTMLElement>('[data-year]').forEach((td, i) => {
         td.hidden = i > last;
         if (i > last) return;
-        td.className = `cell ${shade(r.seasons[i].chance)}`;
+        td.className = `cell c${shade(r.seasons[i].chance)}`;
         td.querySelector('b')!.textContent = exact(r.seasons[i].salary);
         const tag = i === last && last > 0 && offer.option ? `${offer.option} ` : '';
         td.querySelector('span')!.textContent = tag + chance(r.seasons[i].chance);
@@ -745,7 +744,7 @@ const free = priced.filter(isFree).slice(0, 8);
         const r = verdictOf({ ...offer, years, option });
         td.querySelector('b')!.textContent = chance(r.chance);
         td.querySelector('span')!.textContent = money(r.average, true);
-        td.className = `cell ${shade(r.chance)}${years === offer.years && option === (last ? offer.option : '') ? ' now' : ''}`;
+        td.className = `cell c${shade(r.chance)}${years === offer.years && option === (last ? offer.option : '') ? ' now' : ''}`;
       });
     };
     /** Redraws everything, with the curve the other terms change. */

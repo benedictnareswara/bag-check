@@ -10,17 +10,22 @@ export const money = (m: number | null | undefined, signed = false) => {
 };
 /** Per-game stats always show one decimal, as box scores do: 26.0, not 26. */
 export const stat = (x: number | null | undefined) => (x == null ? '–' : x.toFixed(1));
-export const pct = (p: number) => `${Math.round(100 * p)}%`;
+const percent = (p: number) => Math.round(100 * p);
+export const pct = (p: number) => `${percent(p)}%`;
 /** A forecast chance. It comes from a few dozen past players, so it never claims to be certain. */
 export const chance = (p: number) => (p > 0.99 ? '>99%' : p < 0.01 ? '<1%' : pct(p));
 
 export type Verdict = { key: 'yes' | 'flip' | 'no'; label: string; mark: string };
+/** Labels and colours go by the percentage shown, so a 39.6% that reads 40% counts as 40%. */
 export const verdict = (p: number): Verdict =>
-  p >= 0.6
+  percent(p) >= 60
     ? { key: 'yes', label: 'Likely worth it', mark: '▲' }
-    : p >= 0.4
+    : percent(p) >= 40
       ? { key: 'flip', label: 'Coin flip', mark: '◆' }
       : { key: 'no', label: 'Unlikely to pay off', mark: '▼' };
+
+/** A cell's colour, 1 (80% or more) to 5 (under 20%). */
+export const shade = (p: number) => 5 - Math.min(4, Math.floor(percent(p) / 20));
 
 /** 2027 as 2026-27: the data names a season by the year it ends. */
 export const seasonLabel = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
