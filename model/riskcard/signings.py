@@ -15,6 +15,7 @@ AGE_WINDOW = 3      # years older or younger. There are far fewer signings than 
 PRICED = ["pts", "ast", "reb", "blk", "min", "worth", "age"]     # what the usual price is worked out from
 ROLE = ["height", "ast", "reb", "blk"]
 PRICE_WEIGHT = 5     # how much a gap in price counts against the same gap in size and role
+ABOVE = 3            # % of the cap: when his usual price beats his matches' by this much, they were lesser players
 
 
 def load(df, salaries, path, through):
@@ -46,8 +47,9 @@ def usual_price(deals, x, pay, ridge=3.0):
 
 
 def similar(who, deals, player_id, season, begun_by, k=SHOWN, points_only=False):
-    """The k deals begun by `begun_by` whose players, the season before, were most like him in `season`.
-    points_only is the simple lookup this is compared with: points per game, at about his age."""
+    """The k deals begun by `begun_by` whose players, the season before, were most like him in `season`. `above` is
+    his usual price less the player's. points_only is the simple lookup this is compared with: points per game, at
+    about his age."""
     d = deals[(deals.first_season <= begun_by) & (deals.player_id != player_id)]
     then = who.loc[list(zip(d.player_id, d.first_season - 1))].set_index(d.index)
     him = who.loc[(player_id, season)]
@@ -55,9 +57,9 @@ def similar(who, deals, player_id, season, begun_by, k=SHOWN, points_only=False)
         apart = (then.pts - him.pts).abs()
     else:
         price = usual_price(then[PRICED], then[PRICED], d.pay)
-        gap = (price - usual_price(then[PRICED], him[PRICED], d.pay)) / price.std()
+        d = d.assign(above=usual_price(then[PRICED], him[PRICED], d.pay) - price)
         role = ((then[ROLE] - him[ROLE]) / then[ROLE].std()).fillna(0)
-        apart = PRICE_WEIGHT * gap ** 2 + (role ** 2).mean(axis=1)
+        apart = PRICE_WEIGHT * (d.above / price.std()) ** 2 + (role ** 2).mean(axis=1)
     return d.loc[apart[(then.age - him.age).abs() <= AGE_WINDOW].sort_values(kind="stable").index[:k]]
 
 
@@ -65,9 +67,12 @@ def test(who, deals, first=2017):
     """For each deal: the middle first salary of the similar deals begun before it, against what he got. % of the cap."""
     d = deals[deals.first_season >= first]
     ask = [(who, deals, c.player_id, c.first_season - 1, c.first_season - 1) for c in d.itertuples()]
-    low, middle, high = np.array([similar(*a).pay.quantile([.25, .5, .75]) for a in ask]).T
+    near = [similar(*a) for a in ask]
+    low, middle, high = np.array([n.pay.quantile([.25, .5, .75]) for n in near]).T
+    above = np.array([n.above.median() for n in near]) >= ABOVE
     miss, top = (middle - d.pay).abs(), d.pay >= TOP
     lookup = (np.array([similar(*a, points_only=True).pay.median() for a in ask]) - d.pay).abs()
     return {"deals": len(d), "first": first, "miss": miss.mean(), "miss_lookup": lookup.mean(),
             "inside_middle_half": d.pay.between(low, high).mean(),
-            "top_pay": TOP, "top": int(top.sum()), "top_miss": miss[top].mean(), "top_miss_lookup": lookup[top].mean()}
+            "top_pay": TOP, "top": int(top.sum()), "top_miss": miss[top].mean(), "top_miss_lookup": lookup[top].mean(),
+            "above": int(above.sum()), "above_low": int((middle < d.pay)[above].sum())}

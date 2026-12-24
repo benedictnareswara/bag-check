@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Similar deals are matched on what teams pay for (points, minutes, assists, rebounds, blocks, age and worth), not mostly on our measure of worth. Davion Mitchell had come out at $24M, above Tyler Herro. The free agents page also shows the range similar deals started in.
+- Similar deals are matched on what teams pay for (points, minutes, assists, rebounds, blocks, age and worth), not mostly on our measure of worth. Davion Mitchell had come out at $24M, above Tyler Herro. The free agents page also shows the range similar deals started in, and marks prices that are probably too low.
+- The offer page no longer says any team can give its own player a fifth year or 8% raises. That takes Bird rights.
 - 2027 free agents are listed by what similar players signed for, with the chance each one is worth it. Players who can opt out have their own list.
 - Search opens the player when you type a name and press Enter before the list has loaded.
 - A card says so when its player has missed most of the season, because our ranges have been too narrow for those players.

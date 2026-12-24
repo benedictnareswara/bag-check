@@ -73,6 +73,8 @@ def main():
             "salary_M": pay.get(STARTED), "next_M": pay.get(STARTED + 1), "next_option": options.get(STARTED + 1) or "",
             "service": service, "max_share": share_max,
             "max_M": round(max(share_max * caps[0] / 100, 1.05 * pay.get(STARTED, 0), pay.get(STARTED + 1, 0)), 1),
+            # He's better than the players he's matched with, so their deals price him too low, unless they got the most.
+            "low": bool(near.above.median() >= signings.ABOVE and round(near.pay.median(), 1) < share_max),
             "weights": (1000 * w / w.max()).round().astype(int).tolist(),
             "worth": (10 * share.T).round().astype(int).tolist(),      # by season, then path: tenths of a % of the cap
             "similar": near.index.tolist()})

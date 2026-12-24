@@ -283,6 +283,9 @@ def test_similar_deals_were_known_before_the_offer():
     near = signings.similar(signings.profiles(model), deals, pid, 2022, 2022)
     assert len(near) == signings.SHOWN
     assert near.first_season.max() <= 2022 and pid not in set(near.player_id)
+    # LeBron James in 2018 was far better than anyone near his age who had signed, and Brunson wasn't.
+    james = signings.similar(signings.profiles(model), deals, nba.find(df, "LeBron James"), 2018, 2018)
+    assert james.above.median() > signings.ABOVE > near.above.median()
 
 
 def test_usual_price_follows_what_deals_paid():

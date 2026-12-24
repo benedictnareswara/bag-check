@@ -43,6 +43,7 @@ const { rows, pay, from, label } = Astro.props;
             </td>
             <td>
               <strong>{money(r.start)}</strong>
+              {r.low && <span class="low">Probably low</span>}
             </td>
             <td class={v.key}>
               <span aria-hidden="true">{v.mark}</span> <strong>{chance(r.chance)}</strong>
@@ -65,5 +66,10 @@ const { rows, pay, from, label } = Astro.props;
   td.player {
     min-width: 10.5rem;
     white-space: normal;
+  }
+  .low {
+    display: block;
+    color: var(--ink-2);
+    font-size: 0.8125rem;
   }
 </style>

@@ -18,6 +18,8 @@ export type Target = Futures & {
   service: number;
   max_share: number;
   max_M: number;
+  /** Similar players' deals are probably too low a guide: few signers near his age were this good. */
+  low: boolean;
   similar: number[];
 };
 

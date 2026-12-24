@@ -16,9 +16,9 @@ const canLeave = priced.filter((r) => r.next_option === 'PO').slice(0, 20);
 >
   <h1>2027 free agents</h1>
   <p class="lede">
-    What each player could ask for, and the chance he's worth it. The first salary is the middle one of the 15 deals
-    players most like him signed. It's a rough guide, so the range half of them started in is there too. Pick a name to
-    try another price.
+    What each player could ask for if he gets a multi-year deal, and the chance he's worth it. The first salary is the
+    middle one of the 15 deals players most like him signed. It's a rough guide, so the range half of them started in is
+    there too. Pick a name to try another price.
   </p>
   <FreeAgents rows={unsigned} pay="Pay now" from="salary_M" label="Free agents" />
 
@@ -31,10 +31,18 @@ const canLeave = priced.filter((r) => r.next_option === 'PO').slice(0, 20);
   </section>
 
   <p class="small muted">
-    On {test.deals} past deals, {pct(test.inside_middle_half)} of real first salaries landed inside that range. Offers
-    run four years, or two for players 35 and older, with 5% raises. 1 in 10 results should be worse than the bad case,
-    and 1 in 10 better than the good case. {leftOut} The numbers move with this season's games. We'll freeze them when
-    the regular season ends and grade them against the real contracts.{' '}
+    On {test.deals} past deals, {pct(test.inside_middle_half)} of real first salaries landed inside that range. All of
+    those ran two years or more, so a player who has to settle for one cheap year isn't in the test. The prices also
+    ignore what his own team is allowed to pay him.
+  </p>
+  <p class="small muted">
+    A price marked probably low belongs to someone better than most players who signed near his age. On {test.above}{' '}
+    deals like that, the real first salary was higher {test.above_low} times. {leftOut}
+  </p>
+  <p class="small muted">
+    Offers run four years, or two for players 35 and older, with 5% raises. 1 in 10 results should be worse than the bad
+    case, and 1 in 10 better than the good case. The numbers move with this season's games. We'll freeze them when the
+    regular season ends and grade them against the real contracts.{' '}
     <a href={url('/offer/')}>How far to trust the prices</a>
   </p>
   <Credit />
