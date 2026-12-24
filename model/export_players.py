@@ -10,10 +10,12 @@ LATEST = 2026
 df = pd.read_csv("data/player_seasons.csv")
 bio = pd.read_csv("data/player_bio.csv").set_index("pid")
 from riskcard.nba_names import norm_name
+from riskcard.contracts import current_teams
 tracked = {norm_name(c["player"]) for c in json.load(open("../content/contracts.json"))["contracts"]}
-# Everyone who played this season, plus tracked-contract players who are out injured (their last season).
+teams = current_teams()
+# Everyone who played last season, plus players on a team or tracked contract who missed it (their last season).
 latest_rows = df.sort_values("season").groupby("player_id").tail(1)
-current = latest_rows[(latest_rows.season == LATEST) | latest_rows.k.isin(tracked)]
+current = latest_rows[(latest_rows.season == LATEST) | latest_rows.k.isin(tracked | set(teams))]
 current = current.sort_values("min", ascending=False)
 
 
@@ -66,7 +68,9 @@ for p in current.itertuples():
     gp = int(tot.gp) or 1
     bd = bio.bd.get(p.player_id) if p.player_id in bio.index else None
     out.append({
-        "pid": int(p.player_id), "name": p.name, "slug": slug(p.name), "team": p.team,
+        "pid": int(p.player_id), "name": p.name, "slug": slug(p.name),
+        # team now; "active" is false for players with no team this season (team is then their last one)
+        "team": teams.get(norm_name(p.name), p.team), "active": norm_name(p.name) in teams,
         "age": int(p.age) if p.age == p.age else None,
         "height_in": int(p.height) if p.height == p.height else None,
         "birthdate": bd if isinstance(bd, str) else None,
@@ -80,5 +84,8 @@ slugs = [o["slug"] for o in out]
 assert len(slugs) == len(set(slugs)), "duplicate player slugs"
 json.dump(out, open("../src/data/players.json", "w"), allow_nan=False, separators=(",", ":"))
 json.dump(now_meta or {}, open("../src/data/season_now.json", "w"), indent=1)
+cm = json.load(open("data/sources/contracts_2026-27.meta.json"))
+json.dump({k: cm[k] for k in ("season", "as_of", "contracts", "checked_against_espn", "sources")},
+          open("../src/data/contracts_meta.json", "w"), indent=1)
 print(f"players: {len(out)}, with {NOW_SEASON} stats: {sum(1 for o in out if o['now'])}")
 print(len(out), "players")

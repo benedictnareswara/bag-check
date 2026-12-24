@@ -1,0 +1,53 @@
+{
+ "season": "2026-27",
+ "as_of": "2026-12-24",
+ "contracts": 435,
+ "checked_against_espn": 328,
+ "sources": [
+  {
+   "name": "Armchair GM team payroll pages",
+   "url": "https://armchairgm.io/contracts/teams",
+   "used_for": "Salary by season, options and years left"
+  },
+  {
+   "name": "ESPN NBA player salaries 2026-27",
+   "url": "https://www.espn.com/nba/salaries",
+   "used_for": "Cross-check of 2026-27 pay"
+  },
+  {
+   "name": "Hoops Rumors 2026/27 extension tracker",
+   "url": "https://www.hoopsrumors.com/2026/07/2026-27-nba-contract-extension-tracker.html",
+   "used_for": "Extensions, and their seasons after 2030-31"
+  },
+  {
+   "name": "Yardbarker recap of 2027-28 rookie option decisions",
+   "url": "https://www.yardbarker.com/nba/articles/recap_of_202728_rookie_scale_option_decisions/s1_14822_44511139",
+   "used_for": "Declined rookie-scale options"
+  },
+  {
+   "name": "ABC7 News",
+   "url": "https://abc7news.com/post/draymond-green-returns-warriors-1-year-277m-deal/19591786/",
+   "used_for": "Draymond Green"
+  },
+  {
+   "name": "Hoops Rumors via Yardbarker",
+   "url": "https://www.yardbarker.com/nba/articles/lakers_austin_reaves_complete_four_year_max_deal/s1_14822_44054957",
+   "used_for": "Austin Reaves"
+  },
+  {
+   "name": "Bleacher Report free agent tracker",
+   "url": "https://bleacherreport.com/articles/25447444-nba-free-agent-tracker-2026-and-updates-all-latest-contract-signings-trades",
+   "used_for": "Cross-check of 2026 signings and their options"
+  },
+  {
+   "name": "NBC Sports",
+   "url": "https://www.nbcsports.com/nba/news/thunder-reportedly-to-turn-down-isaiah-hartensteins-option-re-sign-him-for-three-years-75-million",
+   "used_for": "Isaiah Hartenstein's mutual option"
+  },
+  {
+   "name": "TSN",
+   "url": "https://www.tsn.ca/nba/article/report-shamet-will-stay-with-knicks-on-4-year-24-million-deal/",
+   "used_for": "Landry Shamet"
+  }
+ ]
+}

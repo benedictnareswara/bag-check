@@ -40,6 +40,7 @@ export type Player = {
   name: string;
   slug: string;
   team: string;
+  active: boolean;
   age: number | null;
   height_in: number | null;
   birthdate: string | null;
@@ -134,4 +135,4 @@ export const players: Player[] = playersRaw.map((raw) => {
   };
 });
 
-export const roster = (team: string) => players.filter((p) => p.team === team);
+export const roster = (team: string) => players.filter((p) => p.active && p.team === team);

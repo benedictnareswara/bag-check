@@ -62,6 +62,7 @@ const ld = {
     <header class="wrap">
       <PlayerPhoto player={player} />
       <div class="who">
+        {!player.active && 'Last played for the '}
         <a href={teamUrl(player.team)}>{teamName(player.team)}</a>
         <h1>{player.name}</h1>
         {card && (

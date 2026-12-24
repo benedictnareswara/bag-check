@@ -24,6 +24,45 @@ def test_every_contract_loads_with_salaries():
         assert all(o in (None, "PO", "TO", "ETO") for o in c["options"])
 
 
+def test_current_contracts_file():
+    """Each deal has pay for consecutive seasons from 2026-27, sane amounts, a real team and known option codes."""
+    cur = contracts.current()
+    assert len(cur) > 400
+    for c in cur.values():
+        seasons = sorted(c["salary"])
+        assert seasons == list(range(2027, 2027 + len(seasons))), c["player"]
+        assert all(0.5 < v < 90 for v in c["salary"].values()), c["player"]
+        assert set(c["option"]) <= set(seasons) and set(c["option"].values()) <= {"PO", "TO"}, c["player"]
+        assert len(c["team"]) == 3
+
+
+def test_tracked_contracts_match_the_current_file():
+    """Pay and options left on the tracked contracts agree with the current-contracts file."""
+    cur = contracts.current()
+    for c in contracts.load():
+        f = cur[contracts.norm_name(c["player"])]
+        for i, (s, o) in enumerate(zip(c["salaries"], c["options"])):
+            y = c["first_season"] + i
+            if y >= 2027:
+                assert f["salary"][y] == pytest.approx(s, abs=0.05), (c["player"], y)
+            if y > 2027:
+                assert f["option"].get(y) == o, (c["player"], y)
+
+
+def test_options_for_a_started_season_are_settled():
+    """A player on the last year of his deal can't still opt out of it."""
+    from riskcard import nba
+    from riskcard.card import CAP, risk_card
+    from riskcard.comps import CompModel
+    df = value.add_value(nba.load())
+    model, curve = CompModel(df), value.MarketCurve(df, CAP)
+    pid = nba.find(df, "Austin Reaves")
+    args = (model, curve, df, pid, [12.9, 13.9, 14.9], 2025, [None, None, "PO"])
+    still_open, settled = risk_card(*args), risk_card(*args, decided_through=2027)
+    assert settled["surplus_M"]["p90"] > still_open["surplus_M"]["p90"]
+    assert settled["years"].option.isna().all()
+
+
 def test_contract_names_are_unique():
     rows = json.load(open("../content/contracts.json"))["contracts"]
     names = [r["player"] for r in rows]

@@ -22,6 +22,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks every change must pass.
 
 ## Data
 
-Stats: NBA.com box scores via public data dumps. Salaries: ESPN (past seasons) and HoopsHype (current contracts).
+Stats: NBA.com box scores via public data dumps. Salaries: ESPN (past seasons), HoopsHype (2025-26) and Armchair GM (current contracts, checked against ESPN and Hoops Rumors).
 
 Bag Check is an independent fan project, not affiliated with the NBA or any team.

@@ -1,7 +1,8 @@
-"""Contract list from content/contracts.json (editable in the admin view).
+"""Contracts: the tracked list from content/contracts.json (editable in the admin view) and every current
+contract from data/sources/contracts_2026-27.csv.
 
-Salaries come from data/salaries_by_season.csv (ESPN for past seasons, HoopsHype for current
-contracts) unless a contract lists them explicitly in salaries_M.
+Salaries come from data/salaries_by_season.csv (ESPN for past seasons, HoopsHype for 2025-26, the
+current-contracts file from 2026-27) unless a contract lists them explicitly in salaries_M.
 Seasons are written like "2025-26"; internally a season is its end year (2026).
 """
 import json
@@ -51,28 +52,44 @@ def load(path="../content/contracts.json", salaries_path="data/salaries_by_seaso
     return out
 
 
-def auto(df, salaries_path="data/salaries_by_season.csv", first=2027, min_years=2, exclude=()):
-    """Every current multi-year contract: players who played last season and have salaries
-    for at least `min_years` straight seasons from `first` (2026-27). Options aren't in the
-    salary data, so none are modeled for these contracts."""
-    sal = pd.read_csv(salaries_path)
-    last = df[df.season == first - 1].drop_duplicates("player_id", keep="last").copy()
-    last["k"] = last["name"].map(norm_name)
+CURRENT = "data/sources/contracts_2026-27.csv"
+
+
+def current(path=CURRENT):
+    """Every contract in force in 2026-27, keyed by normalized name: team, and salary ($M) and option per season."""
+    out = {}
+    for r in pd.read_csv(path, keep_default_na=False).to_dict("records"):
+        pay = {season_end_year(c): float(r[c]) for c in r if re.fullmatch(r"\d{4}-\d{2}", c) and r[c] != ""}
+        opts = {season_end_year(x.split()[0]): x.split()[1] for x in r["options"].split(";") if x}
+        out[norm_name(r["player"])] = dict(player=r["player"], team=r["team"], salary=pay, option=opts, note=r["note"])
+    return out
+
+
+def current_teams(stats_path="data/sources/nbacom_player_pergame_2026-27.csv", path=CURRENT):
+    """Team by normalized name: this season's stats file first (refreshed weekly, so it follows trades),
+    then the current-contracts file for players who haven't played yet."""
+    teams = {k: c["team"] for k, c in current(path).items()}
+    try:
+        now = pd.read_csv(stats_path, usecols=["PLAYER_NAME", "TEAM_ABBREVIATION"])
+    except FileNotFoundError:
+        return teams
+    teams.update(zip(now.PLAYER_NAME.map(norm_name), now.TEAM_ABBREVIATION))
+    return teams
+
+
+def auto(df, first=2027, min_years=2, exclude=(), path=CURRENT):
+    """Every current contract with at least `min_years` seasons from `first` (2026-27), for players who
+    have a season on record. Options come from the current-contracts file."""
+    known = df.sort_values("season").drop_duplicates("player_id", keep="last").copy()
+    known = known[known.season >= first - 2]
+    names = {norm_name(n): n for n in known.name}
     skip = {norm_name(x) for x in exclude}
-    by_k = {k: g.set_index("season").salary for k, g in sal[sal.season >= first].groupby("k")}
     out = []
-    for r in last.itertuples():
-        if r.k in skip or r.k not in by_k:
+    for k, c in current(path).items():
+        seasons = sorted(y for y in c["salary"] if y >= first)
+        if k in skip or k not in names or len(seasons) < min_years:
             continue
-        s = by_k[r.k]
-        seasons = []
-        y = first
-        while y in s.index and s[y] > 0:
-            seasons.append(y)
-            y += 1
-        if len(seasons) < min_years:
-            continue
-        out.append(dict(player=r.name, first_season=first, salaries=[round(float(s[y]) / 1e6, 2) for y in seasons],
-                        note="Rest of current contract, from 2026-27. Player and team options aren't modeled.",
-                        options=[None] * len(seasons), base_season=None, return_season=None, auto=True))
+        out.append(dict(player=names[k], first_season=first, salaries=[c["salary"][y] for y in seasons],
+                        note="Rest of current contract, from 2026-27.",
+                        options=[c["option"].get(y) for y in seasons], base_season=None, return_season=None, auto=True))
     return out

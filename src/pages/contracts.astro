@@ -1,7 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import Board from '../components/Board.astro';
+import Credit from '../components/Credit.astro';
 import { cards, url } from '../lib/data';
+import meta from '../data/contracts_meta.json';
+const asOf = new Date(`${meta.as_of}T00:00:00Z`).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
 ---
 
 <Base
@@ -15,4 +23,6 @@ import { cards, url } from '../lib/data';
     <a href={url('/glossary/')}>glossary</a>.
   </p>
   <Board rows={cards} />
+  <p class="small muted">Contracts as of {asOf}.</p>
+  <Credit />
 </Base>

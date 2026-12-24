@@ -8,7 +8,9 @@ Sources (all public; no Basketball-Reference data):
   * Birthdates/heights: public nba_api common_player_info dumps -> data/player_bio.csv
   * Salaries 2010-11..2024-25: ESPN salary pages (as collected in Kalifino/Bachelor_Thesis_Replication)
     -> data/sources/espn_salaries_2000_2025.csv
-  * Salaries 2025-26 onward (current contracts): HoopsHype -> data/sources/hoopshype_contracts_2025-26.csv
+  * Salaries 2025-26: HoopsHype -> data/sources/hoopshype_contracts_2025-26.csv (only its 2025-26 column:
+    the file predates summer 2026, so its later columns miss new deals and count options as real pay)
+  * Salaries 2026-27 onward: current contracts -> data/sources/contracts_2026-27.csv (see contracts_2026-27.meta.json)
 """
 import re, unicodedata
 import numpy as np, pandas as pd
@@ -49,7 +51,12 @@ hh = pd.read_csv("data/sources/hoopshype_contracts_2025-26.csv")
 hh_long = hh.melt(id_vars=["team", "player"], var_name="season_str", value_name="salary").dropna()
 hh_long["season"] = hh_long.season_str.str[:4].astype(int) + 1
 hh_long["k"] = hh_long.player.map(norm_name)
-sal = pd.concat([espn, hh_long[hh_long.season >= 2026][["season", "k", "salary"]]])
+cur = pd.read_csv("data/sources/contracts_2026-27.csv")
+cur_long = cur.melt(id_vars=["team", "player", "options", "note"], var_name="season_str", value_name="salary").dropna(subset=["salary"])
+cur_long["season"] = cur_long.season_str.str[:4].astype(int) + 1
+cur_long["k"] = cur_long.player.map(norm_name)
+cur_long["salary"] = (cur_long.salary * 1e6).round()
+sal = pd.concat([espn, hh_long[hh_long.season == 2026][["season", "k", "salary"]], cur_long[["season", "k", "salary"]]])
 sal = sal.groupby(["season", "k"]).salary.max().reset_index()   # traded/duplicate rows: keep one
 sal.to_csv("data/salaries_by_season.csv", index=False)           # includes future seasons (current contracts)
 ps["k"] = ps.name.map(norm_name)
