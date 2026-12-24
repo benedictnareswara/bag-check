@@ -13,9 +13,25 @@ page prints a fair price. We tested that price first.
   and age missed by $16.7M, and what teams paid by $20.5M. So our price is no better than something anyone can do in a
   spreadsheet.
 - The range holds up: deals bought at or under the middle case paid off 64% of the time, and those at over 1.5 times it 16%.
-- What similar players signed for does better than the lookup, by a little. The middle first salary of the 15 most similar
-  signers before a deal missed the real one by 3.8% of the cap, against 4.2% (609 deals from 2016-17 on). It comes in low
-  for stars, and on deals starting at 24% of the cap or more the lookup does as well (6.7% against 6.8%, 91 deals).
+- What similar players signed for is the better guide to price. At first we matched signers on our own measure of worth, and
+  Davion Mitchell came out at $24M, above Tyler Herro. Teams pay for points and minutes too: points per game tracks first
+  salaries better (correlation 0.81) than our worth does (0.78). So deals are now matched on the price a player's numbers
+  usually bring (`usual_price` in `signings.py`), then on height, assists, rebounds and blocks. Mitchell's own price is
+  still shaky: it runs from $13M to $20M with other reasonable settings, while Herro's stays between $36M and $39M.
+- The middle first salary of the 15 matched deals missed the real one by 3.4% of the cap (609 deals from 2016-17 on, each
+  matched only with earlier ones). Matching on worth missed by 3.8%, and points per game and age alone by 4.0%. The gain over
+  points and age is 0.4 to 0.9 points (95%, resampling players). It holds in both halves (4.1% against 4.6% through 2020-21,
+  2.9% against 3.6% after), on fifth-season deals (3.0% against 3.4%) and after seasons of 40 games or fewer (3.5% against
+  3.9%). On deals starting at 24% of the cap or more it misses by 5.0%, nearly always low.
+- The usual price alone misses by 3.5%, about the same. The matched deals are there so a reader can check the names. They don't
+  add accuracy.
+- Some players are better than nearly everyone who signed near their age, so their matches are lesser players. Where a
+  player's usual price beats his matches' by 3% of the cap or more, the middle deal was too low on 30 of 34 past deals, by
+  4.6% of the cap on average. The pages mark those prices as probably low. Kevin Durant is one. We picked the 3% after
+  seeing these deals.
+- The test covers multi-year deals only, so it can't see players who settle for one cheap year. Gary Trent Jr. in 2024 is
+  priced at 18% of the cap and signed for one year near the minimum.
+- 45% of real first salaries landed in the middle half of the matched deals, so the range is shown beside the price.
 
 ## Decision
 
@@ -29,5 +45,8 @@ page prints a fair price. We tested that price first.
   the model's own code, and a unit test holds the page to them.
 
 ## Limits
+
+The prices ignore Bird rights, which limit what a team over the cap can pay its own player. Bobby Marks puts Minnesota's
+largest offer to Jonathan Kuminga in 2027 at $7.2M to start, where similar players' deals say about $21M.
 
 Option values are untested, because salary records don't show options. Tax, aprons, fit and medical reports aren't in it.

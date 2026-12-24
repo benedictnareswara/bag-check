@@ -39,6 +39,7 @@ def main():
 
     salaries = pd.read_csv("data/salaries_by_season.csv")
     deals = signings.load(live, salaries, "data/past_deals.csv", through=STARTED)
+    who = signings.profiles(model)
 
     def back(deal):
         """Worth per dollar paid, over the seasons already played."""
@@ -59,7 +60,7 @@ def main():
         w, share = comps.weight.to_numpy(), curve(paths)
         if weighted_quantiles(share[:, [0]], w, [.9])[0, 0] < C.MIN_PAY:
             continue                    # even his good case is under the smallest offer the forecast is any good for
-        near = signings.similar(model, deals, r.player_id, STARTED, NOW)
+        near = signings.similar(who, deals, r.player_id, STARTED, STARTED)
         if len(comps) < model.k or len(near) < signings.SHOWN:
             too_few.append(r.name)      # LeBron James at 43: almost nobody has played that long
             continue
@@ -72,6 +73,8 @@ def main():
             "salary_M": pay.get(STARTED), "next_M": pay.get(STARTED + 1), "next_option": options.get(STARTED + 1) or "",
             "service": service, "max_share": share_max,
             "max_M": round(max(share_max * caps[0] / 100, 1.05 * pay.get(STARTED, 0), pay.get(STARTED + 1, 0)), 1),
+            # He's better than the players he's matched with, so their deals price him too low, unless they got the most.
+            "low": bool(near.above.median() >= signings.ABOVE and round(near.pay.median(), 1) < share_max),
             "weights": (1000 * w / w.max()).round().astype(int).tolist(),
             "worth": (10 * share.T).round().astype(int).tolist(),      # by season, then path: tenths of a % of the cap
             "similar": near.index.tolist()})
@@ -84,7 +87,7 @@ def main():
         checks.append({"player": name, "start": start, "years": years, "raise": up, "option": option or "",
                        "chance": round(card["p_worth_it"], 3), "by_season": card["years"].p_worth_salary.tolist()})
 
-    test = {k: round(v, 3) for k, v in signings.test(model, deals).items()}
+    test = {k: v if isinstance(v, int) else round(float(v), 3) for k, v in signings.test(who, deals).items()}
     json.dump({
         "seasons": [season_label(int(y)) for y in YEARS], "caps_M": caps.round(1).tolist(),
         "min_M": round(C.MIN_PAY * caps[0] / 100, 1), "players": players,

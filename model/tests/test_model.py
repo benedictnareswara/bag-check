@@ -280,9 +280,19 @@ def test_similar_deals_were_known_before_the_offer():
     model = CompModel(df)
     deals = signings.load(df, pd.read_csv("data/salaries_by_season.csv"), "data/past_deals.csv", through=2026)
     pid = nba.find(df, "Jalen Brunson")
-    near = signings.similar(model, deals, pid, 2022, 2021)
+    near = signings.similar(signings.profiles(model), deals, pid, 2022, 2022)
     assert len(near) == signings.SHOWN
     assert near.first_season.max() <= 2022 and pid not in set(near.player_id)
+    # LeBron James in 2018 was far better than anyone near his age who had signed, and Brunson wasn't.
+    james = signings.similar(signings.profiles(model), deals, nba.find(df, "LeBron James"), 2018, 2018)
+    assert james.above.median() > signings.ABOVE > near.above.median()
+
+
+def test_usual_price_follows_what_deals_paid():
+    from riskcard import signings
+    x = pd.DataFrame({"pts": np.arange(30.0), "age": np.tile([24.0, 27.0, 30.0], 10)})
+    price = signings.usual_price(x, x, 2 + x.pts, ridge=1e-6)
+    assert np.allclose(price, 2 + x.pts, atol=1e-3)
 
 
 def test_no_deal_starts_above_the_league_maximum():

@@ -225,8 +225,9 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
         </table>
       </div>
       <p class="small muted">
-        Closest match first, by production, minutes, role, size and age in the season before the deal. Multi-year deals
-        only. A 15%-of-the-cap salary then is shown as 15% of the cap now.
+        Closest match first: players within three years of his age whose numbers usually bring the same price, and who
+        are closest in height, assists, rebounds and blocks. Multi-year deals only. A 15%-of-the-cap salary then is
+        shown as 15% of the cap now.
       </p>
     </section>
   </div>
@@ -241,15 +242,22 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
       <a href={url('/scorecard/')}>The full test</a>
     </p>
     <p>
-      What similar players signed for is a better guide to price than that lookup, by a little. On {test.deals} deals
-      since {label(test.first)}, the middle one missed the real first salary by {cap(test.miss)}, and the lookup's by{' '}
-      {cap(test.miss_lookup)}. It runs low for stars: where it was {test.star_pay}% of the cap or more, the player got{' '}
-      {cap(test.stars_got_more)} more on average. On deals starting at {test.top_pay}% of the cap or more, the lookup
-      does as well.
+      What similar players signed for is the better guide to price. On {test.deals} deals since {label(test.first)}, the
+      middle one missed the real first salary by {cap(test.miss)}. Going by points per game and age alone missed by{' '}
+      {cap(test.miss_lookup)}. Both come in low on the biggest deals. On those starting at {test.top_pay}% of the cap or
+      more, the middle one missed by {cap(test.top_miss)}. The test covers multi-year deals only, so read each price as
+      what he could get if a team wants him for more than a year.
+    </p>
+    <p>
+      The page doesn't check what his own team is allowed to pay. Over the cap, that depends on his{' '}
+      <a href="https://www.hoopsrumors.com/2026/03/hoops-rumors-glossary-bird-rights-8.html">Bird rights</a>. A fifth
+      year usually takes three seasons without changing teams as a free agent.{' '}
+      <a href="https://www.hoopsrumors.com/2025/03/hoops-rumors-glossary-early-bird-rights-8.html">After two</a>, he can
+      get four years with 8% raises, but his first salary is limited.
     </p>
     <p>
       It doesn't know luxury tax, aprons, fit or medical reports, and it sees only part of what a good defender does.
-      Offers start at {exact(min)}, {bt.min_pay}% of the cap. On smaller deals the forecast was no better than guessing.
+      Offers start at {exact(min)}, {bt.min_pay}% of the cap. On smaller deals the forecast was no better than guessing.{' '}
       {leftOut}
     </p>
     <p>
@@ -637,7 +645,8 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
     write(
       'market',
       `The middle one of these ${count} deals started at ${exact(market[1])}, and half of them between ` +
-        `${exact(market[0])} and ${exact(market[2])}.${market[1] > t.max_M ? " That's over his maximum." : ''} ${played.filter((d) => d.back! >= 1).length} of the ` +
+        `${exact(market[0])} and ${exact(market[2])}.${market[1] > t.max_M ? " That's over his maximum." : ''}` +
+        `${t.low ? ' For him that price is probably low, because few players this good have signed near his age.' : ''} ${played.filter((d) => d.back! >= 1).length} of the ` +
         `${played.length} with a season played have been worth what they cost.`,
     );
     const seasonsIn = t.max_share === 35 ? '10 or more' : t.max_share === 30 ? '7 to 9' : 'up to 6';
@@ -653,7 +662,7 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
         (t.max_share < 35 && t.max_M < 0.35 * caps[0] - 0.1
           ? ' An award like All-NBA can raise that, which this page leaves out.'
           : '') +
-        ' Only his own team can offer a fifth year or raises over 5%.',
+        ' Only his own team can offer a fifth year or raises over 5%, and only if he has the Bird rights for it, which usually move with him in a trade.',
     );
     $('[data-deals]').replaceChildren(
       ...t.similar.map((d) => {

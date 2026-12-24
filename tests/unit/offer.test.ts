@@ -119,5 +119,7 @@ describe('free agents', () => {
     expect(herro.cases[1] - herro.total).toBeCloseTo(shown.cases[1], 6);
     expect(priced.every((p, i) => i === 0 || p.start <= priced[i - 1].start)).toBe(true);
     expect(priced.every((p) => p.start >= min && p.start <= p.max_M)).toBe(true);
+    // A price at the usual maximum can't be too low.
+    expect(priced.filter((p) => p.low).every((p) => p.start < (p.max_share * caps[0]) / 100)).toBe(true);
   });
 });

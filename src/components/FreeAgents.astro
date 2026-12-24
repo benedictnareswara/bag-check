@@ -20,6 +20,7 @@ const { rows, pay, from, label } = Astro.props;
         <th scope="col">Player</th>
         <th scope="col">First salary</th>
         <th scope="col">Worth it?</th>
+        <th scope="col">Similar deals started at</th>
         <th scope="col">Whole deal</th>
         <th scope="col" class="l">
           His worth over it: bad, middle, good
@@ -42,10 +43,12 @@ const { rows, pay, from, label } = Astro.props;
             </td>
             <td>
               <strong>{money(r.start)}</strong>
+              {r.low && <span class="low">Probably low</span>}
             </td>
             <td class={v.key}>
               <span aria-hidden="true">{v.mark}</span> <strong>{chance(r.chance)}</strong>
             </td>
+            <td>{r.similarPay.map((m) => money(m)).join(' to ')}</td>
             <td>{`${money(r.total)}, ${r.years} years`}</td>
             <td class="l">
               {money(bad)}, <strong>{money(middle)}</strong>, {money(good)}
@@ -63,5 +66,10 @@ const { rows, pay, from, label } = Astro.props;
   td.player {
     min-width: 10.5rem;
     white-space: normal;
+  }
+  .low {
+    display: block;
+    color: var(--ink-2);
+    font-size: 0.8125rem;
   }
 </style>
