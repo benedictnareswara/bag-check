@@ -1,14 +1,16 @@
 ---
 import type { Card } from '../lib/data';
-import { why, EFFECT_LABEL } from '../lib/why';
+import { why } from '../lib/why';
 interface Props {
   card: Card;
 }
 const { drivers, numbers } = why(Astro.props.card);
-const MARK = { helps: '▲', hurts: '▼', neutral: '◆' } as const;
-const CLASS = { helps: 'yes', hurts: 'no', neutral: 'flip' } as const;
-const groups = (['helps', 'hurts', 'neutral'] as const)
-  .map((effect) => ({ effect, items: drivers.filter((d) => d.effect === effect) }))
+const groups = [
+  { effect: 'helps', title: 'Helps the deal', mark: '▲', color: 'yes' },
+  { effect: 'hurts', title: 'Hurts the deal', mark: '▼', color: 'no' },
+  { effect: 'neutral', title: 'Neutral', mark: '◆', color: 'flip' },
+]
+  .map((g) => ({ ...g, items: drivers.filter((d) => d.effect === g.effect) }))
   .filter((g) => g.items.length);
 ---
 
@@ -17,8 +19,8 @@ const groups = (['helps', 'hurts', 'neutral'] as const)
   <div class="groups">
     {groups.map((g) => (
       <div>
-        <h3 class={CLASS[g.effect]}>
-          <span aria-hidden="true">{MARK[g.effect]}</span> {EFFECT_LABEL[g.effect]}
+        <h3 class={g.color}>
+          <span aria-hidden="true">{g.mark}</span> {g.title}
         </h3>
         {g.items.map((d) => (
           <p>
@@ -41,7 +43,7 @@ const groups = (['helps', 'hurts', 'neutral'] as const)
         <dt>{n.label}</dt>
         <dd>
           {n.text}
-          {n.pctile >= 0 && (
+          {n.pctile != null && (
             <span class="rank" aria-hidden="true">
               <i style={`left:${n.pctile}%`} />
             </span>

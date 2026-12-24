@@ -17,7 +17,7 @@ const players = roster(t);
 
 <Base
   title={`${teamName(t)} roster and contracts`}
-  description={`${teamName(t)}: the ${players.length} players who have played this season, and the chance each of its longer contracts pays off.`}
+  description={`${teamName(t)}: the roster, and the chance each of its longer contracts pays off.`}
   path={`/teams/${t.toLowerCase()}/`}
 >
   <div slot="band" class="band" style={`--team:${teamColor(t)}`}>
@@ -31,8 +31,8 @@ const players = roster(t);
       <h2>Contracts</h2>
       {deals.length > 0 && (
         <span class="num">
-          {money(total)} on the books here. Most likely worth {money(Math.abs(net))} {net >= 0 ? 'more' : 'less'} than
-          that.
+          {money(total)} on the books here. Adding up the middle cases, worth {money(Math.abs(net))}{' '}
+          {net >= 0 ? 'more' : 'less'} than that.
         </span>
       )}
     </div>
@@ -46,11 +46,10 @@ const players = roster(t);
   <section class="section">
     <div class="section-head">
       <h2>Roster</h2>
-      <span class="small muted">{players.length} players this season</span>
+      <span class="small muted">{players.length} players</span>
     </div>
     <ul class="roster">
       {players.map((p) => {
-        const s = p.seasons[p.seasons.length - 1];
         return (
           <li>
             <a href={url(`/players/${p.slug}/`)}>
@@ -62,7 +61,7 @@ const players = roster(t);
               <span>
                 <strong>{p.name}</strong>
                 <span class="small muted num">
-                  {[p.position, feet(p.height_in), s ? `${stat(s.ppg)} PPG` : null].filter(Boolean).join(', ')}
+                  {[p.position, feet(p.height_in), p.now && `${stat(p.now.ppg)} PPG`].filter(Boolean).join(', ')}
                 </span>
               </span>
             </a>
