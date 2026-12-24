@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The free agents and offer pages say how the chance at the similar deals' price did on 511 past deals: 37% were expected to pay off, and 41% did.
+- The free agents and offer pages say how their chances have done. Pricing everyone who played enough every summer since 2015 makes 2,138 offers: 30% were expected to pay off, and 31% did.
 - The offer page opens on Anthony Black, a restricted free agent in 2027: other teams can make him an offer, and Orlando can match it.
 - Similar deals are matched on what teams pay for (points, minutes, assists, rebounds, blocks, age and worth), not mostly on our measure of worth. Davion Mitchell had come out at $24M, above Tyler Herro. The free agents page also shows the range similar deals started in, and marks prices that are probably too low.
 - The offer page no longer says any team can give its own player a fifth year or 8% raises. That takes Bird rights.

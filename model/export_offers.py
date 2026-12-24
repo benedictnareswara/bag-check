@@ -10,7 +10,6 @@ import numpy as np
 import pandas as pd
 
 from riskcard import contracts as C, midseason, nba, signings, value
-from riskcard.backtest import all_contracts
 from riskcard.card import CAP, risk_card, season_label
 from riskcard.comps import CompModel, weighted_quantiles
 from riskcard.nba_names import norm_name
@@ -88,9 +87,8 @@ def main():
         checks.append({"player": name, "start": start, "years": years, "raise": up, "option": option or "",
                        "chance": round(card["p_worth_it"], 3), "by_season": card["years"].p_worth_salary.tolist()})
 
-    past = all_contracts(live, salaries, "data/past_deals.csv")
     test, chances = ({k: v if isinstance(v, int) else round(float(v), 3) for k, v in result.items()} for result in (
-        signings.test(who, deals), signings.test_chances(model, who, live, past, deals, C.MIN_PAY)))
+        signings.test(who, deals), signings.test_chances(model, who, live, deals, C.MIN_PAY)))
     json.dump({
         "seasons": [season_label(int(y)) for y in YEARS], "caps_M": caps.round(1).tolist(),
         "min_M": round(C.MIN_PAY * caps[0] / 100, 1), "players": players,

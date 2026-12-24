@@ -31,10 +31,12 @@ page prints a fair price. We tested that price first.
   seeing these deals.
 - The test covers multi-year deals only, so it can't see players who settle for one cheap year. Gary Trent Jr. in 2024 is
   priced at 18% of the cap and signed for one year near the minimum.
-- The chance at that price holds up. We priced 511 past deals at the middle one of their similar deals, without looking at
-  what teams really paid. The forecast expected 37% to pay off and 41% did. Chances of 10% to 40% ran low: 32% paid off,
-  against 25% expected (245 deals). The Brier score is 0.203, against 0.241 for guessing and 0.206 for the lookup on worth
-  and age, so again the lookup does as well.
+- The chance at that price holds up. Every summer from 2015, we priced everyone with 500 minutes as the site prices him,
+  whatever he signed next: 2,138 offers to 572 players. The forecast expected 30% to pay off and 31% did (95% interval for
+  the gap, resampling players: 1 point under to 4 over). It fits at every level: 5% expected and 7% paid off for chances under
+  10%, 49% and 49% from 40% to 60%, 87% and 91% over 80%.
+- The lookup on worth and age is nearly as good there too: a Brier score of 0.179 against 0.167, and 0.214 for guessing the
+  average. All of that gain comes from deals starting by 2018-19. Since then it's 0.168 against 0.165, which could be chance.
 - 45% of real first salaries landed in the middle half of the matched deals, so the range is shown beside the price.
 
 ## Decision

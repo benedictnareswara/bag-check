@@ -295,16 +295,16 @@ def test_usual_price_follows_what_deals_paid():
     assert np.allclose(price, 2 + x.pts, atol=1e-3)
 
 
-def test_chances_at_the_similar_price_ignore_what_teams_paid():
+def test_chances_at_the_similar_price_match_what_happened():
     from riskcard import nba, signings
-    from riskcard.backtest import all_contracts
     from riskcard.comps import CompModel
-    df, salaries = value.add_value(nba.load()), pd.read_csv("data/salaries_by_season.csv")
-    model, deals = CompModel(df), signings.load(df, salaries, "data/past_deals.csv", through=2026)
-    who, some = signings.profiles(model), all_contracts(df, salaries, "data/past_deals.csv").iloc[::15]
-    other = some.assign(salaries_M=[[1.0] * n for n in some.years])
-    result = signings.test_chances(model, who, df, some, deals, 5)
-    assert result == signings.test_chances(model, who, df, other, deals, 5) and result["deals"] > 20
+    df = value.add_value(nba.load())
+    model = CompModel(df)
+    deals = signings.load(df, pd.read_csv("data/salaries_by_season.csv"), "data/past_deals.csv", through=2026)
+    result = signings.test_chances(model, signings.profiles(model), df, deals, 5, first=2022)
+    assert result["offers"] > 300                                     # far more than ever sign a deal
+    assert abs(result["expected"] - result["paid_off"]) < 0.06
+    assert result["brier"] < result["brier_average"]
 
 
 def test_no_deal_starts_above_the_league_maximum():

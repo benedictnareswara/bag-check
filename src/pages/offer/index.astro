@@ -249,10 +249,10 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
       what he could get if a team wants him for more than a year.
     </p>
     <p>
-      We also priced {chances.deals} past deals at that middle salary. The forecast expected {pct(chances.expected)} of
-      them to pay off, and {pct(chances.paid_off)} did. Chances from 10% to 40% ran low:{' '}
-      {pct(chances.doubtful_paid_off)} of those paid off, against {pct(chances.doubtful_expected)} expected. The lookup
-      on worth and age did as well.
+      The chance holds up at that middle salary. We priced everyone who had played enough every summer since{' '}
+      {chances.first - 1}, {chances.offers.toLocaleString('en')} offers in all. The forecast expected{' '}
+      {pct(chances.expected)} to pay off, and {pct(chances.paid_off)} did. A lookup on recent worth and age did nearly
+      as well.
     </p>
     <p>
       The page doesn't check what his own team is allowed to pay. Over the cap, that depends on his{' '}
