@@ -1,4 +1,4 @@
-import { cards as allCards, comps, btDeals, fa2027, money, pct } from './data';
+import { cards as allCards, comps, btDeals, fa2027, chance, money } from './data';
 import { isBig } from './words';
 
 export type Fact = { label: string; headline: string; player?: string; detail: string };
@@ -32,7 +32,7 @@ export function facts(): Fact[] {
   return [
     {
       label: 'Safest bet',
-      headline: pct(best.p_worth_it),
+      headline: chance(best.p_worth_it),
       player: best.player,
       detail: `Of deals starting in 2025-26 or later, ${best.player}'s has the best chance of paying off.`,
     },

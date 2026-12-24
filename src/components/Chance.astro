@@ -1,6 +1,6 @@
 ---
 // The chance a deal is worth it. The mark says the same thing as the colour, for anyone who can't tell them apart.
-import { verdict, pct } from '../lib/data';
+import { verdict, chance } from '../lib/data';
 interface Props {
   p: number;
 }
@@ -10,5 +10,5 @@ const v = verdict(p);
 
 <span class:list={['verdict', v.key]}>
   <span aria-hidden="true">{v.mark}</span>
-  {pct(p)}
+  {chance(p)}
 </span>

@@ -2,14 +2,9 @@
 import Base from '../layouts/Base.astro';
 import Board from '../components/Board.astro';
 import Credit from '../components/Credit.astro';
-import { cards, url } from '../lib/data';
+import { cards, longDate, url } from '../lib/data';
 import meta from '../data/contracts_meta.json';
-const asOf = new Date(`${meta.as_of}T00:00:00Z`).toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
+const rows = [...cards].sort((a, b) => b.surplus_p50_M - a.surplus_p50_M);
 ---
 
 <Base
@@ -19,10 +14,10 @@ const asOf = new Date(`${meta.as_of}T00:00:00Z`).toLocaleDateString('en-US', {
 >
   <h1>All {cards.length} contracts</h1>
   <p class="lede">
-    Every NBA contract with two or more seasons left, best bets first. Words you don't know are in the{' '}
-    <a href={url('/glossary/')}>glossary</a>.
+    Every NBA contract with two or more seasons left, with the most worth over pay first. Words you don't know are in
+    the <a href={url('/glossary/')}>glossary</a>.
   </p>
-  <Board rows={cards} />
-  <p class="small muted">Contracts as of {asOf}.</p>
+  <Board rows={rows} />
+  <p class="small muted">Contracts as of {longDate(meta.as_of)}.</p>
   <Credit />
 </Base>

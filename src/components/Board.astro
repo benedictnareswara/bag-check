@@ -3,7 +3,7 @@
 // and the chance he is worth it that season; the shade repeats the chance.
 import Chance from './Chance.astro';
 import { fold } from '../lib/fold';
-import { playerUrl, money, pct, verdict, teamColor, teamName, years, type Card } from '../lib/data';
+import { playerUrl, money, chance, verdict, teamColor, teamName, years, type Card } from '../lib/data';
 interface Props {
   rows: Card[];
   filters?: boolean;
@@ -97,7 +97,7 @@ const SHADES = ['80% or more', '60 to 79%', '40 to 59%', '20 to 39%', 'under 20%
                   {money(y.salary_M)}
                   <span>
                     {y.option && `${y.option} `}
-                    {pct(y.p_worth_salary!)}
+                    {chance(y.p_worth_salary!)}
                   </span>
                 </td>
               ) : (
