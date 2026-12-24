@@ -8,7 +8,7 @@ Seasons are written like "2025-26"; internally a season is its end year (2026).
 import json
 import re
 import pandas as pd
-from .card import CAP
+from .card import CAP, season_label
 from .nba_names import norm_name
 
 MIN_PAY = 5.0          # % of the cap a season. The backtest shows no skill on much smaller deals, so they get no card.
@@ -56,6 +56,15 @@ def load(path="../content/contracts.json", salaries_path="data/salaries_by_seaso
 
 CURRENT = "data/sources/contracts_2026-27.csv"
 STATS_NOW = "data/sources/nbacom_player_pergame_2026-27.csv"    # this season so far, refreshed weekly
+WAIVED = "data/sources/dead_money_2027-28.csv"      # what teams still owe players they waived or bought out
+
+# What a 2027-28 payroll is held against, in $M. The tax line is the league's own projection:
+# https://www.nbcsports.com/nba/news/nba-informs-teams-of-slight-increase-in-salary-cap-projection-for-2027-28-season-to-176-million
+# The rest grow with the cap, so they're this season's (https://pr.nba.com/2026-27-salary-cap/) scaled up. The minimums
+# are https://www.yardbarker.com/nba/articles/nba_minimum_salaries_for_202627/s1_14822_44016395
+LINES = {"cap": CAP[2028], "tax": 213.0} | {name: round(this_season * CAP[2028] / CAP[2027], 2) for name, this_season in {
+    "first_apron": 209.015, "second_apron": 221.686, "mid_level": 15.044,
+    "minimum": 2.449, "rookie_minimum": 1.358}.items()}
 
 
 def current(path=CURRENT):
@@ -78,6 +87,21 @@ def current_teams(stats_path=STATS_NOW, path=CURRENT):
         return teams
     teams.update(zip(now.PLAYER_NAME.map(norm_name), now.TEAM_ABBREVIATION))
     return teams
+
+
+def payrolls(season=2028, teams=None):
+    """Each team's payroll for `season`: players under contract or option, their pay, and what waived ones are owed ($M)."""
+    teams = teams or current_teams()
+    out = {}
+    for k, c in current().items():
+        team = out.setdefault(teams.get(k, c["team"]), {"signed": 0, "pay_M": 0.0, "waived_M": 0.0})
+        if season in c["salary"]:
+            team["signed"] += 1
+            team["pay_M"] += c["salary"][season]
+    waived = pd.read_csv(WAIVED)
+    for team, owed in waived[season_label(season)].groupby(waived.team).sum().items():
+        out[team]["waived_M"] = owed
+    return {t: {k: round(v, 1) for k, v in out[t].items()} for t in sorted(out)}
 
 
 def average_pay(salaries, first):

@@ -63,6 +63,20 @@ def test_options_for_a_started_season_are_settled():
     assert settled["years"].option.isna().all()
 
 
+def test_payrolls_count_every_team_once():
+    from riskcard.contracts import WAIVED, current, payrolls
+    from riskcard.nba_names import norm_name
+    teams = payrolls()
+    assert len(teams) == 30 and all(5 <= t["signed"] <= 15 for t in teams.values())
+    signed = sum(c["salary"].get(2028, 0) for c in current().values())
+    assert abs(sum(t["pay_M"] for t in teams.values()) - signed) < 2          # rounding only
+    # A player a team waived mustn't also be on its payroll. Milwaukee still owes Lillard, and Portland pays him now.
+    owed = pd.read_csv(WAIVED)
+    for r in owed.itertuples():
+        his = current().get(norm_name(r.player))
+        assert not (his and his["team"] == r.team and 2028 in his["salary"]), r.player
+
+
 def test_contract_names_are_unique():
     rows = json.load(open("../content/contracts.json"))["contracts"]
     names = [r["player"] for r in rows]

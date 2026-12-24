@@ -83,6 +83,18 @@ test('an offer updates as the price moves, and its address opens the same offer'
   expect(Number(await slider.inputValue())).toBeLessThan(70);
 });
 
+test('an offer changes the payroll it joins, and who else could pay it', async ({ page }) => {
+  await page.goto('offer/?p=anthony-black&pay=12');
+  const payroll = page.locator('[data-t="payroll"]');
+  const teams = page.locator('[data-under] tr');
+  const before = Number((await payroll.textContent())!.replace(/[$M]/g, ''));
+  const room = await teams.count();
+  await page.getByLabel('First salary, $M').fill('32');
+  await page.getByLabel('First salary, $M').press('Enter');
+  await expect(payroll).toHaveText(`$${(before + 20).toFixed(1)}M`);
+  expect(await teams.count()).toBeLessThan(room);
+});
+
 test('the offer page finds another player, and says so when it has no forecast for one', async ({ page }) => {
   // A slow list: Enter must still work when it's pressed before the names arrive.
   await page.route('**/offer/players.json', async (route) => {

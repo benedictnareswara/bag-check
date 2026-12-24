@@ -27,6 +27,8 @@ export const targets = raw.players as Target[];
 export const deals = raw.deals as Record<string, PastDeal>;
 /** `test`: the similar deals' price against the real one. `chances`: the chance at that price against what happened. */
 export const { seasons, caps_M: caps, min_M: min, test, chances, checks } = raw;
+/** Every team's payroll for the first season of the offer, and what the league holds it against. */
+export const { payrolls, lines } = raw;
 /** Says who can't be priced, for the pages that list everyone else. */
 export const leftOut = raw.too_few.length
   ? `${new Intl.ListFormat('en').format(raw.too_few)} ${raw.too_few.length > 1 ? 'are' : 'is'} left out, because too few players have lasted that long to compare with.`

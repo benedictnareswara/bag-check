@@ -40,6 +40,12 @@ page prints a fair price. We tested that price first.
   average. All of that gain comes from deals starting by 2018-19. Since then it's 0.168 against 0.165, which could be chance.
 - 45% of real first salaries landed in the middle half of the matched deals, so the range is shown beside the price.
 
+- Payrolls: our 2027-28 totals match Armchair GM's team pages, apart from rookie options teams declined in October that it
+  still lists, and pages saved before a trade. ESPN's Bobby Marks named nine teams that could have cap room in 2027
+  (https://africa.espn.com/nba/story/_/id/49522331/nba-free-agency-2027-preview-bobby-marks-stars-teams-salary-cap-extension-decisions).
+  All nine have room in ours. The two we add, Charlotte and Denver, made room by declining an option and trading Aaron
+  Gordon.
+
 ## Decision
 
 - The page shows the chance at every starting salary, and leaves the choice of price to the reader.
@@ -50,10 +56,17 @@ page prints a fair price. We tested that price first.
   our data, so the page says it leaves them out.
 - The browser does the sums (`src/lib/offer.ts`) from each player's 80 paths. `export_offers.py` works out three offers with
   the model's own code, and a unit test holds the page to them.
+- The page adds the offer to his team's 2027-28 payroll, fills the roster to 14 with minimum players, and sets the total
+  against the luxury tax line and both aprons. It also lists the teams with the cap room to pay him.
 
 ## Limits
+
+Cap room counts every option and non-guaranteed season in full, so it's the room a team has if it keeps those players and
+lets its free agents go. Golden State's is higher if it cuts Kristaps Porzingis. The dead money
+(`model/data/sources/dead_money_2027-28.csv`) was collected by hand on December 24, 2026, so refresh it with the contracts.
 
 The prices ignore Bird rights, which limit what a team over the cap can pay its own player. Bobby Marks puts Minnesota's
 largest offer to Jonathan Kuminga in 2027 at $7.2M to start, where similar players' deals say about $21M.
 
-Option values are untested, because salary records don't show options. Tax, aprons, fit and medical reports aren't in it.
+Option values are untested, because salary records don't show options. The tax bill itself, fit and medical reports
+aren't in it.

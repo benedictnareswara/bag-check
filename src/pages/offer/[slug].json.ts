@@ -15,6 +15,7 @@ export const GET: APIRoute = ({ props }) => {
     slug: slug(t.name),
     page: page(t.name),
     color: teamColor(t.team),
+    abbr: t.team,
     team: teamName(t.team),
     similar: t.similar.map((id) => ({ ...deals[id], page: page(deals[id].name) })),
   };
