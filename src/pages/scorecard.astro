@@ -116,10 +116,11 @@ const sure = chances.by_chance[chances.by_chance.length - 1];
         <h3>At the price similar players got</h3>
         <Calibration unit="offers" rows={chances.by_chance} />
         <p class="small">
-          Each summer from {chances.first - 1} on, we priced everyone with 500 minutes the way the{' '}
-          <a href={url('/offer/')}>offer page</a> does, whatever he signed next. That gives {offers} offers to{' '}
-          {chances.players} players that would be over by now. We expected {pct(chances.expected)} to pay off, and{' '}
-          {pct(chances.paid_off)} did. Only {sure.n} were given over 80%, and {pct(sure.actual)} of those did.
+          Each summer from {chances.first - 1} on, with the season over, we priced everyone with 500 minutes on the
+          terms the <a href={url('/offer/')}>offer page</a> opens with, whatever he signed next. That gives {offers}{' '}
+          offers to {chances.players} players that would be over by now. We expected {pct(chances.expected)} to pay off,
+          and {pct(chances.paid_off)} did. Only {sure.n} were given over 80%, and {pct(sure.actual)} of those did. An
+          offer judged partway through a season, as the page does now, is a little less sure.
         </p>
       </div>
       <div>
