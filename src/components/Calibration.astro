@@ -9,10 +9,10 @@ interface Props {
 }
 const { rows, unit } = Astro.props;
 const W = 420,
-  H = 420,
-  p = 64;
-const sx = (v: number) => p + v * (W - 2 * p);
-const sy = (v: number) => H - p - v * (H - 2 * p);
+  H = 400;
+const edge = { top: 20, right: 24, bottom: 68, left: 84 };
+const sx = (v: number) => edge.left + v * (W - edge.left - edge.right);
+const sy = (v: number) => H - edge.bottom - v * (H - edge.top - edge.bottom);
 const maxN = Math.max(...rows.map((r) => r.n));
 const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
 ---
@@ -26,10 +26,10 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
     <g>
       <line x1={sx(t)} x2={sx(t)} y1={sy(0)} y2={sy(1)} stroke="var(--rule)" />
       <line x1={sx(0)} x2={sx(1)} y1={sy(t)} y2={sy(t)} stroke="var(--rule)" />
-      <text x={sx(t)} y={H - p + 24} text-anchor="middle" font-size="19" fill="var(--ink-3)">
+      <text x={sx(t)} y={sy(0) + 32} text-anchor="middle" font-size="19" fill="var(--ink-3)">
         {pct(t)}
       </text>
-      <text x={p - 8} y={sy(t) + 4} text-anchor="end" font-size="19" fill="var(--ink-3)">
+      <text x={sx(0) - 18} y={sy(t) + 6} text-anchor="end" font-size="19" fill="var(--ink-3)">
         {pct(t)}
       </text>
     </g>
@@ -42,7 +42,7 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
     <circle
       cx={sx(r.predicted)}
       cy={sy(r.actual)}
-      r={5 + 14 * Math.sqrt(r.n / maxN)}
+      r={4 + 11 * Math.sqrt(r.n / maxN)}
       fill="var(--ink-2)"
       fill-opacity=".75"
       stroke="var(--paper)"
@@ -50,10 +50,10 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
       <title>{`Predicted ${pct(r.predicted)}, actual ${pct(r.actual)}, ${r.n} ${unit}`}</title>
     </circle>
   ))}
-  <text x={W / 2} y={H - 8} text-anchor="middle" font-size="19" fill="var(--ink-2)">
+  <text x={sx(0.5)} y={H - 8} text-anchor="middle" font-size="19" fill="var(--ink-2)">
     Predicted chance
   </text>
-  <text transform={`translate(18 ${H / 2}) rotate(-90)`} text-anchor="middle" font-size="19" fill="var(--ink-2)">
+  <text transform={`translate(16 ${sy(0.5)}) rotate(-90)`} text-anchor="middle" font-size="19" fill="var(--ink-2)">
     Share that paid off
   </text>
 </svg>
