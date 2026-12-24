@@ -3,20 +3,22 @@ import { fold } from '../../lib/fold';
 import Base from '../../layouts/Base.astro';
 import Credit from '../../components/Credit.astro';
 import Badge from '../../components/Badge.astro';
-import { url, stat, TEAMS } from '../../lib/data';
+import { lastName, longDate, url, stat, TEAMS } from '../../lib/data';
 import { players, feet } from '../../lib/players';
-const rows = [...players].sort((a, b) => a.name.split(' ').slice(-1)[0].localeCompare(b.name.split(' ').slice(-1)[0]));
+import season from '../../data/season_now.json';
+const rows = [...players].sort((a, b) => lastName(a.name).localeCompare(lastName(b.name)));
 const teams = Object.keys(TEAMS).sort();
-const last = (p: (typeof players)[number]) => p.seasons[p.seasons.length - 1];
 ---
 
 <Base
   title="Players"
-  description="Every current NBA player: team, age, height, position and this season's stats, with a full profile page for each."
+  description={`${players.length} NBA players: team, age, height, position and ${season.season} stats, with a full profile page for each.`}
   path="/players/"
 >
   <h1>Players</h1>
-  <p class="lede">All {players.length} players who have played this season. Pick one for the full profile.</p>
+  <p class="lede">
+    {season.season} per-game stats as of {longDate(season.fetched)}. Pick a player for the full profile.
+  </p>
   <div class="tools" data-plist>
     <label class="small">
       Team
@@ -52,7 +54,6 @@ const last = (p: (typeof players)[number]) => p.seasons[p.seasons.length - 1];
       </thead>
       <tbody>
         {rows.map((p) => {
-          const s = last(p);
           return (
             <tr data-t={p.team} data-n={fold(p.name)}>
               <td class="player">
@@ -77,10 +78,10 @@ const last = (p: (typeof players)[number]) => p.seasons[p.seasons.length - 1];
               <td>{p.age ?? '–'}</td>
               <td>{feet(p.height_in) ?? '–'}</td>
               <td class="l">{p.position ?? '–'}</td>
-              <td>{s?.gp}</td>
-              <td>{stat(s?.ppg)}</td>
-              <td>{stat(s?.rpg)}</td>
-              <td>{stat(s?.apg)}</td>
+              <td>{p.now?.gp ?? '–'}</td>
+              <td>{stat(p.now?.ppg)}</td>
+              <td>{stat(p.now?.rpg)}</td>
+              <td>{stat(p.now?.apg)}</td>
             </tr>
           );
         })}

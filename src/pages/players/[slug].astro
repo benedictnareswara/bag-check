@@ -14,9 +14,11 @@ import {
   comps,
   dots,
   quotes,
+  COVERAGE,
   forPlayer,
+  model,
   money,
-  pct,
+  chance,
   teamName,
   teamColor,
   teamUrl,
@@ -39,17 +41,17 @@ const text = card ? summary(card) : null;
 const sorted = [...ds].sort((a, b) => a - b);
 const CODE = 'https://github.com/benedictnareswara/bag-check/blob/main/model/riskcard';
 const ln = lastName(player.name);
-const last = player.seasons[player.seasons.length - 1];
+const recent = player.now ?? player.seasons.at(-1);
 const desc = card
-  ? `${player.name}'s ${money(card.total_M)} deal (${card.seasons}): ${pct(card.p_worth_it)} chance it's worth it. Value by season, the stats behind it and similar past players.`
-  : `${player.name} (${teamName(player.team)}): profile and season stats${last ? `. ${last.season}: ${stat(last.ppg)} PPG, ${stat(last.rpg)} RPG, ${stat(last.apg)} APG` : ''}.`;
+  ? `${player.name}'s ${money(card.total_M)} deal (${card.seasons}): ${chance(card.p_worth_it)} chance it's worth it. Value by season, the stats behind it and similar past players.`
+  : `${player.name} (${teamName(player.team)}): profile and season stats${recent ? `. ${recent.season}: ${stat(recent.ppg)} PPG, ${stat(recent.rpg)} RPG, ${stat(recent.apg)} APG` : ''}.`;
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: player.name,
   ...(player.birthdate ? { birthDate: player.birthdate } : {}),
   ...(player.height_in ? { height: { '@type': 'QuantitativeValue', value: player.height_in, unitCode: 'INH' } } : {}),
-  memberOf: { '@type': 'SportsTeam', name: teamName(player.team) },
+  ...(player.active ? { memberOf: { '@type': 'SportsTeam', name: teamName(player.team) } } : {}),
 };
 ---
 
@@ -81,12 +83,12 @@ const ld = {
             Chance it's worth it
             <Term id="verdict" />
           </span>
-          <strong>{pct(card.p_worth_it)}</strong>
+          <strong>{chance(card.p_worth_it)}</strong>
           <Verdict p={card.p_worth_it} />
           <div class="send">
             <Share
               title={`${player.name} contract`}
-              text={`${player.name}, ${money(card.total_M)}: ${pct(card.p_worth_it)} chance the deal is worth it.`}
+              text={`${player.name}, ${money(card.total_M)}: ${chance(card.p_worth_it)} chance the deal is worth it.`}
               path={`/players/${player.slug}/`}
             />
           </div>
@@ -96,7 +98,15 @@ const ld = {
   </div>
 
   {player.bio && <p class="lede">{player.bio}</p>}
-  {!card && <p>{ln} has no risk card because he isn't on a contract with two or more seasons left.</p>}
+  {!card && player.seasons.length === 0 && (
+    <p>{ln} has no risk card yet. Forecasts start once a player has finished his first NBA season.</p>
+  )}
+  {!card && player.seasons.length > 0 && (
+    <p>
+      {ln} has no risk card. Cards are for contracts with {COVERAGE}.{' '}
+      <a href={url('/scorecard/')}>Why small deals are left out</a>
+    </p>
+  )}
 
   {card && text && (
     <>
@@ -140,7 +150,7 @@ const ld = {
                     <td>{money(y.salary_M)}</td>
                     <td>{money(y.actual_M ?? y.p50_M)}</td>
                     <td>{y.p10_M == null ? 'played' : `${money(y.p10_M)} to ${money(y.p90_M)}`}</td>
-                    <td>{y.p_worth_salary == null ? '' : pct(y.p_worth_salary)}</td>
+                    <td>{y.p_worth_salary == null ? '' : chance(y.p_worth_salary)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -162,7 +172,7 @@ const ld = {
   {cps.length > 0 && (
     <section class="section">
       <h2>Players most like him at the same age</h2>
-      <p class="muted">Matched on production, role, efficiency, size and pay. 100 would be identical.</p>
+      <p class="muted">Matched on production, minutes, role and size, not on pay. 100 would be identical.</p>
       <ol class="comps">
         {cps.map((c) => (
           <li>
@@ -213,11 +223,12 @@ const ld = {
       </ol>
       <h3>How the verdict is computed</h3>
       <p>
-        Each of the 60 most similar past players gives one path: his base worth plus how that player's worth changed in
-        the seasons after the same age. For each path we add up <code>worth − salary</code> over every season of the
-        deal (seasons already played use his real worth). The chance it's worth it is the share of paths that end at or
-        above zero, weighted by match score: {pct(card.p_worth_it)}. The 20 futures above are that spread cut into 20
-        equal slices. The middle case is the median, the bad case the 10th percentile and the good case the 90th.
+        Each of the {model.comps} most similar seasons by past players gives one path: what we expect from {ln}, plus
+        how far that player went on to beat or miss what was expected of him. For each path we add up{' '}
+        <code>worth − salary</code> over every season of the deal (seasons already played use his real worth). The
+        chance it's worth it is the share of paths that end at or above zero, weighted by match score:{' '}
+        {chance(card.p_worth_it)}. The 20 futures above are that spread cut into 20 equal slices. The middle case is the
+        median, the bad case the 10th percentile and the good case the 90th.
       </p>
       <h3>Inputs for this card</h3>
       <dl class="inputs">
@@ -230,8 +241,10 @@ const ld = {
           <dd>{card.age}</dd>
         </div>
         <div>
-          <dt>Similar players used</dt>
-          <dd>60, weighted by match score (the closest {cps.length} are listed above)</dd>
+          <dt>Similar seasons used</dt>
+          <dd>
+            {model.comps}, weighted by match score (the closest {cps.length} are listed above)
+          </dd>
         </div>
         <div>
           <dt>Injury adjustment</dt>
@@ -240,7 +253,9 @@ const ld = {
         <div>
           <dt>Options</dt>
           <dd>
-            {card.featured ? 'Modeled from the contract terms' : 'Not modeled: every season treated as guaranteed'}
+            {yrs.some((y) => y.option)
+              ? "Modeled: he leaves if he's worth more than his pay, and the team ends the deal if he's worth less"
+              : 'None left on this deal'}
           </dd>
         </div>
         <div>

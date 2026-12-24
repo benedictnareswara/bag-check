@@ -11,9 +11,11 @@ import btCoverageRaw from '../data/bt_coverage.json';
 import btCalRaw from '../data/bt_calibration.json';
 import btDealsRaw from '../data/bt_deals.json';
 import achillesRaw from '../data/achilles.json';
+import modelRaw from '../data/model.json';
 
 export type Card = (typeof cardsRaw)[number];
-export const cards = [...cardsRaw].sort((a, b) => b.p_worth_it - a.p_worth_it);
+/** Best chance first; the bigger middle case breaks a tie. */
+export const cards = [...cardsRaw].sort((a, b) => b.p_worth_it - a.p_worth_it || b.surplus_p50_M - a.surplus_p50_M);
 export const years = yearsRaw;
 export const comps = compsRaw;
 export const dots = dotsRaw;
@@ -25,6 +27,9 @@ export const btCoverage = btCoverageRaw;
 export const btCalibration = btCalRaw;
 export const btDeals = btDealsRaw;
 export const achilles = achillesRaw;
+export const model = modelRaw;
+/** Which contracts get a card. Used wherever the site says what it covers. */
+export const COVERAGE = `two or more seasons left and average pay of at least ${model.min_pay}% of the cap`;
 
 export const slug = (s: string) =>
   fold(s)
@@ -47,6 +52,12 @@ export const money = (m: number | null | undefined, signed = false) => {
 /** Per-game stats always show one decimal, as box scores do: 26.0, not 26. */
 export const stat = (x: number | null | undefined) => (x == null ? '–' : x.toFixed(1));
 export const pct = (p: number) => `${Math.round(100 * p)}%`;
+/** A forecast chance. It comes from a few dozen past players, so it never claims to be certain. */
+export const chance = (p: number) => (p > 0.99 ? '>99%' : p < 0.01 ? '<1%' : pct(p));
+
+/** 2026-12-21 as "December 21, 2026". */
+export const longDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 
 export type Verdict = { key: 'yes' | 'flip' | 'no'; label: string; mark: string };
 export const verdict = (p: number): Verdict =>

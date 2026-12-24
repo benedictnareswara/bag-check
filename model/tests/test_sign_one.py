@@ -47,3 +47,13 @@ def test_find_pairs_needs_same_season_similar_pay_and_a_clear_gap():
         {**row, "id": "d", "returned": 0.2, "signed_M": 300.0}, {**row, "id": "e", "returned": 0.2, "first_season": 2021},
     ])
     assert set(game.find_pairs(d)) == {("a", "b"), ("b", "c")}
+
+
+def test_a_replacement_round_rests_players_kept_for_the_next_days():
+    ids = [f"player-{i}-2020" for i in range(80)]          # enough players for everyone to rest three days
+    pairs, money = {p: 0.3 for p in itertools.combinations(sorted(ids), 2)}, dict.fromkeys(ids, 50)
+    first = game.schedule(pairs, money, days=6)
+    gone = tuple(sorted(first[1][0]))
+    second = game.schedule({p: g for p, g in pairs.items() if p != gone}, money, previous=first, days=6)
+    (new,) = [p for p in second[1] if p not in first[1]]
+    assert not set(new) & {i for day in second[2:5] for p in day for i in p}

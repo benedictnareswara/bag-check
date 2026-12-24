@@ -33,7 +33,6 @@ jobs:
         run: |
           mkdir -p outputs
           python run_all.py > /dev/null
-          python export_page_data.py
           python export_site_data.py
           python export_players.py
           python export_sign_one.py

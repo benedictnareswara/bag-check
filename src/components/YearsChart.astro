@@ -1,5 +1,7 @@
 ---
 // Per season: salary (line), forecast range from 10th to 90th percentile (bar), middle forecast (open dot), what he was worth (filled dot).
+import { money } from '../lib/data';
+
 interface Row {
   season: string;
   salary_M: number;
@@ -21,9 +23,8 @@ const W = 640,
   padT = 12,
   padB = 4;
 const vals = rows.flatMap((r) => [r.salary_M, r.actual_M, r.p10_M, r.p90_M]).filter((v): v is number => v != null);
-const hi = Math.max(...vals) * 1.08,
-  lo = 0;
-const y = (v: number) => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
+const hi = Math.max(...vals) * 1.08;
+const y = (v: number) => padT + (1 - v / hi) * (H - padT - padB);
 const step = (W - padL - padR) / rows.length;
 const cx = (i: number) => padL + step * (i + 0.5);
 const gstep = [10, 20, 25, 50].find((s) => hi / s <= 6) ?? 100;
@@ -35,7 +36,7 @@ for (let g = 0; g <= hi; g += gstep) grid.push(g);
   <div class="plot">
     <div class="yaxis num" aria-hidden="true">
       {grid.map((g) => (
-        <span style={`top:${((y(g) / H) * 100).toFixed(2)}%`}>{g === 0 ? '$0' : `$${g}M`}</span>
+        <span style={`top:${((y(g) / H) * 100).toFixed(2)}%`}>{money(g)}</span>
       ))}
     </div>
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${name}: value by season against salary.`}>
@@ -55,12 +56,12 @@ for (let g = 0; g <= hi; g += gstep) grid.push(g);
           )}
           {r.p50_M != null && (
             <circle cx={cx(i)} cy={y(r.p50_M)} r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5">
-              <title>{`Middle case ${r.season}: $${r.p50_M}M`}</title>
+              <title>{`Middle case ${r.season}: ${money(r.p50_M)}`}</title>
             </circle>
           )}
           {r.actual_M != null && (
             <circle cx={cx(i)} cy={y(r.actual_M)} r="6" fill="var(--ink)">
-              <title>{`What he was worth ${r.season}: $${r.actual_M}M`}</title>
+              <title>{`What he was worth ${r.season}: ${money(r.actual_M)}`}</title>
             </circle>
           )}
           <line
@@ -78,7 +79,7 @@ for (let g = 0; g <= hi; g += gstep) grid.push(g);
       {rows.map((r) => (
         <span>
           <span class="num">{r.season}</span>
-          {r.option && <span class="opt">{r.option} option</span>}
+          {r.option && <span class="opt">{r.option === 'PO' ? 'his option' : 'team option'}</span>}
         </span>
       ))}
     </div>

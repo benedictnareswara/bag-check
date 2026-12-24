@@ -1,6 +1,25 @@
 {
   "contracts": [
     {
+      "player": "Damian Lillard",
+      "first_season": "2025-26",
+      "years": 3,
+      "salaries_M": [14.1, 13.4, 14.1],
+      "options": ["none", "none", "PO"],
+      "note": "2025 return to Portland; Achilles tear April 2025",
+      "base_season": "2024-25",
+      "return_season": "2026-27"
+    },
+    {
+      "player": "Dejounte Murray",
+      "first_season": "2024-25",
+      "years": 4,
+      "options": ["none", "none", "none", "PO"],
+      "note": "2023 extension; Achilles tear January 2025",
+      "base_season": "2024-25",
+      "return_season": "2025-26"
+    },
+    {
       "player": "Jalen Brunson",
       "first_season": "2025-26",
       "years": 4,
@@ -39,10 +58,10 @@
     },
     {
       "player": "Shai Gilgeous-Alexander",
-      "first_season": "2027-28",
-      "years": 4,
-      "options": ["none", "none", "none", "PO"],
-      "note": "supermax extension"
+      "first_season": "2026-27",
+      "years": 5,
+      "options": ["none", "none", "none", "none", "PO"],
+      "note": "this season, then a supermax extension from 2027-28"
     },
     {
       "player": "Jaylen Brown",

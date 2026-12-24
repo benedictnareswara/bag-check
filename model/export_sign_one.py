@@ -2,7 +2,7 @@
 
 The deals are the signed contracts in data/past_deals.csv, each with the page its terms came from. A deal
 is only listed if salary records show he was paid about that total over those seasons. Players known mainly
-for defense are left out of the list, because box scores miss most of what they do.
+for defense are left out of the list, because the stats miss much of what they do.
 
 Each round shows two deals that started in the same season for similar yearly pay. The better deal is the
 one that returned more per dollar: what the player was worth over the deal, divided by its total.
@@ -20,16 +20,16 @@ from collections import Counter
 import pandas as pd
 
 from riskcard import backtest, nba, value
-from riskcard.card import CAP, season_label
+from riskcard.card import season_label
 from riskcard.comps import CompModel
 from riskcard.contracts import season_end_year
 from riskcard.nba_names import norm_name
 
 OUT = "../src/data/sign_one.json"
-START = "2026-12-28"          # the day game 1 is played
+START = "2026-12-24"          # the day game 1 is played
 DAYS = 180
 ROUNDS = 5
-MAX_PAY_RATIO = 1.35          # "similar money": yearly pay within 35%
+MAX_PAY_RATIO = 1.35          # "similar yearly pay": within 35%
 MIN_GAP = 0.25                # returns at least 25 cents per dollar apart, so the answer isn't noise
 REST_DAYS = 3                 # a player sits out this many days after appearing
 MIN_TOTAL_M = 40              # smaller deals are mostly forgotten, and guessing isn't fun
@@ -69,21 +69,22 @@ def player(deal_id):
 def schedule(pairs, money, previous=(), days=DAYS):
     """Five rounds a day, biggest names first. Prefers the pairs and players used least so far."""
     used, seen, last_seen = Counter(), Counter(), {}
+    kept = [[tuple(p) for p in rounds if tuple(sorted(p)) in pairs] for rounds in previous]
     out = []
     for day in range(days):
         rng = random.Random(day)
-        kept = previous[day] if day < len(previous) else []
-        today = [tuple(p) for p in kept if tuple(sorted(p)) in pairs]
+        today = list(kept[day]) if day < len(kept) else []
         players = {player(i) for p in today for i in p}
         pool = sorted(pairs)
         rng.shuffle(pool)
         pool.sort(key=lambda p: (used[p], sum(seen[player(i)] for i in p)))
         for rest in range(REST_DAYS, -1, -1):          # relax the rest rule only if a day can't be filled
+            soon = {player(i) for rounds in kept[day + 1:day + 1 + rest] for p in rounds for i in p}
             for p in pool:
                 if len(today) == ROUNDS:
                     break
                 who = {player(i) for i in p}
-                if who & players or any(day - last_seen.get(w, -99) <= rest for w in who):
+                if who & (players | soon) or any(day - last_seen.get(w, -99) <= rest for w in who):
                     continue
                 today.append(p if rng.random() < 0.5 else p[::-1])
                 players |= who
@@ -101,7 +102,7 @@ def main():
     df = value.add_value(nba.load())
     deals = load_deals()
     deals["player_id"] = [nba.find(df, n) for n in deals.name]
-    _, forecast = backtest.run(CompModel(df, horizon=6, k=60), value.MarketCurve(df, CAP), df, deals)
+    _, forecast = backtest.run(CompModel(df), df, deals)
     d = deals.merge(forecast[["name", "first_season", "actual_surplus", "proj_surplus_p50"]], on=["name", "first_season"])
     paid = d.salaries_M.map(sum)
     d["returned"] = (paid + d.actual_surplus) / d.signed_M
