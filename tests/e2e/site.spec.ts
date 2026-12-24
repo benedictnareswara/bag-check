@@ -93,6 +93,11 @@ test('an offer changes the payroll it joins, and who else could pay it', async (
   await page.getByLabel('First salary, $M').press('Enter');
   await expect(payroll).toHaveText(`$${(before + 20).toFixed(1)}M`);
   expect(await teams.count()).toBeLessThan(room);
+
+  const others = page.locator('[data-t="others"]');
+  await expect(others).not.toContainText("can't offer these terms");
+  await page.getByRole('button', { name: '5', exact: true }).click();
+  await expect(others).toContainText("can't offer these terms");
 });
 
 test('the offer page finds another player, and says so when it has no forecast for one', async ({ page }) => {
