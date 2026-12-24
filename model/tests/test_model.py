@@ -129,7 +129,7 @@ def test_detected_contracts_repair_the_salary_history(history):
     beal = con[(con.name == "Bradley Beal") & (con.first_season == 2017)].iloc[0]
     assert beal.years == 5
     assert not con.duplicated(["player_id", "first_season"]).any()
-    doncic = con[con.name == "Luka Doncic"]
+    doncic = con[con.name == "Luka Dončić"]
     assert 2020 not in set(doncic.first_season)         # year 2 of his rookie deal, not a new one
 
 

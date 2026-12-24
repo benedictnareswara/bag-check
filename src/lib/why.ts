@@ -1,6 +1,6 @@
 // The "Why" and "His game against the league" sections as data, so the rules can be tested on every card.
 // Each driver pushes the verdict one way by the rule written above it. Numbers only show where he ranks.
-import { achilles, btMidseason, forPlayer, lastName, money, pct, stats, years, type Card } from './data';
+import { achilles, btMidseason, forPlayer, lastName, money, pct, stat, stats, years, type Card } from './data';
 import { allDefense } from './defenders';
 
 export type Effect = 'helps' | 'hurts' | 'neutral';
@@ -142,13 +142,13 @@ export function why(card: Card): { drivers: Driver[]; numbers: LeagueNumber[]; b
   if (recent?.usg_pct != null)
     numbers.push({
       label: 'Role',
-      text: `Uses ${recent.usg} plays per 36 minutes: more than ${recent.usg_pct}% of regular players.`,
+      text: `Uses ${stat(recent.usg)} plays per 36 minutes: more than ${recent.usg_pct}% of regular players.`,
       pctile: recent.usg_pct,
     });
   if (recent?.stocks36_pct != null)
     numbers.push({
       label: 'Defense (box score only)',
-      text: `${recent.stocks36} steals plus blocks per 36 minutes: more than ${recent.stocks36_pct}% of regular players.`,
+      text: `${stat(recent.stocks36)} steals plus blocks per 36 minutes: more than ${recent.stocks36_pct}% of regular players.`,
       pctile: recent.stocks36_pct,
     });
   if (last?.worth_M != null && !hurt)
