@@ -21,6 +21,7 @@ import {
   teamUrl,
   verdict,
   lastName,
+  stat,
   url,
 } from '../../lib/data';
 import { players, feet, type Player } from '../../lib/players';
@@ -44,7 +45,7 @@ const ln = lastName(player.name);
 const last = player.seasons[player.seasons.length - 1];
 const desc = card
   ? `${player.name}'s ${money(card.total_M)} deal (${card.seasons}): ${pct(card.p_worth_it)} chance it's worth it. Value by season, the stats behind it and similar past players.`
-  : `${player.name} (${teamName(player.team)}): profile, bio and season stats${last ? `. ${last.season}: ${last.ppg} PPG, ${last.rpg} RPG, ${last.apg} APG` : ''}.`;
+  : `${player.name} (${teamName(player.team)}): profile, bio and season stats${last ? `. ${last.season}: ${stat(last.ppg)} PPG, ${stat(last.rpg)} RPG, ${stat(last.apg)} APG` : ''}.`;
 const facts: [string, string | null][] = [
   ['Team', teamName(player.team)],
   ['Age', player.age != null ? String(player.age) : null],
@@ -160,7 +161,7 @@ const ld = {
     <section class="section bio">
       <p>{player.bio}</p>
       {!card && (
-        <p class="small muted">There's no risk card for {ln} yet. Cards cover the league's biggest recent contracts.</p>
+        <p class="small muted">{ln} has no risk card because he isn't on a contract with two or more seasons left.</p>
       )}
     </section>
 

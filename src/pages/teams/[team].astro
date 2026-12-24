@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Credit from '../../components/Credit.astro';
 import Board from '../../components/Board.astro';
-import { cards, teamName, teamColor, money, TEAMS, url, initials } from '../../lib/data';
+import { cards, teamName, teamColor, money, TEAMS, url, initials, stat } from '../../lib/data';
 import { roster, feet } from '../../lib/players';
 export function getStaticPaths() {
   return Object.keys(TEAMS).map((t) => ({ params: { team: t.toLowerCase() }, props: { t } }));
@@ -15,7 +16,7 @@ const players = roster(t);
 
 <Base
   title={`${teamName(t)} roster and contracts`}
-  description={`${teamName(t)}: the ${players.length} players who have played this season, and the chance the team's biggest contracts pay off.`}
+  description={`${teamName(t)}: the ${players.length} players who have played this season, and the chance each of its longer contracts pays off.`}
   path={`/teams/${t.toLowerCase()}/`}
 >
   <p class="kicker">
@@ -27,7 +28,7 @@ const players = roster(t);
 
   <section class="section">
     <div class="section-head">
-      <h2>Big contracts</h2>
+      <h2>Contracts</h2>
       {deals.length > 0 && (
         <span class="small muted num">
           {money(total)} committed · middle outcome {money(net, true)}
@@ -35,9 +36,9 @@ const players = roster(t);
       )}
     </div>
     {deals.length ? (
-      <Board rows={deals} filters={false} />
+      <Board rows={deals} filters={false} showTeam={false} />
     ) : (
-      <p>None of this team's contracts are tracked yet. Risk cards cover the league's biggest recent deals.</p>
+      <p>No contract here has two or more seasons left, so there is nothing to forecast yet.</p>
     )}
   </section>
 
@@ -62,7 +63,7 @@ const players = roster(t);
               <span>
                 <strong>{p.name}</strong>
                 <span class="small muted num">
-                  {[p.position, feet(p.height_in), s ? `${s.ppg} PPG` : null].filter(Boolean).join(' · ')}
+                  {[p.position, feet(p.height_in), s ? `${stat(s.ppg)} PPG` : null].filter(Boolean).join(' · ')}
                 </span>
               </span>
             </a>
@@ -70,6 +71,7 @@ const players = roster(t);
         );
       })}
     </ul>
+    <Credit />
   </section>
 </Base>
 

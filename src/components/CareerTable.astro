@@ -1,5 +1,6 @@
 ---
-import { money } from '../lib/data';
+import { money, stat } from '../lib/data';
+import Credit from './Credit.astro';
 import meta from '../data/season_now.json';
 import type { Player } from '../lib/players';
 interface Props {
@@ -9,7 +10,6 @@ const { player } = Astro.props;
 const now = player.now ?? null;
 const rows = [...(now ? [now] : []), ...[...player.seasons].reverse()];
 const c = player.career;
-const f1 = (x: number | null) => (x == null ? '–' : x.toFixed(1));
 ---
 
 <div class="tbl-wrap" tabindex="0" role="region" aria-label="Season stats, scrolls sideways">
@@ -42,36 +42,37 @@ const f1 = (x: number | null) => (x == null ? '–' : x.toFixed(1));
           <td>{r === now ? `${r.season} so far` : r.season}</td>
           <td class="l">{r.team}</td>
           <td>{r.gp}</td>
-          <td>{r.mpg}</td>
-          <td>{r.ppg}</td>
-          <td>{r.rpg}</td>
-          <td>{r.apg}</td>
-          <td>{r.spg}</td>
-          <td>{r.bpg}</td>
-          <td>{r.fg_pct ?? '–'}</td>
-          <td>{r.tpm}</td>
-          <td>{r.ft_pct ?? '–'}</td>
-          <td>{r.ts_pct ?? '–'}</td>
-          <td>{r.salary_M != null ? money(r.salary_M) : '–'}</td>
+          <td>{stat(r.mpg)}</td>
+          <td>{stat(r.ppg)}</td>
+          <td>{stat(r.rpg)}</td>
+          <td>{stat(r.apg)}</td>
+          <td>{stat(r.spg)}</td>
+          <td>{stat(r.bpg)}</td>
+          <td>{stat(r.fg_pct)}</td>
+          <td>{stat(r.tpm)}</td>
+          <td>{stat(r.ft_pct)}</td>
+          <td>{stat(r.ts_pct)}</td>
+          <td>{money(r.salary_M)}</td>
         </tr>
       ))}
     </tbody>
     <tfoot>
       <tr>
-        <th scope="row">Career</th>
+        <th scope="row">All seasons shown</th>
         <td class="l"></td>
         <td>{c.gp}</td>
         <td></td>
-        <td>{f1(c.ppg)}</td>
-        <td>{f1(c.rpg)}</td>
-        <td>{f1(c.apg)}</td>
-        <td>{f1(c.spg)}</td>
-        <td>{f1(c.bpg)}</td>
+        <td>{stat(c.ppg)}</td>
+        <td>{stat(c.rpg)}</td>
+        <td>{stat(c.apg)}</td>
+        <td>{stat(c.spg)}</td>
+        <td>{stat(c.bpg)}</td>
         <td colspan="5"></td>
       </tr>
     </tfoot>
   </table>
 </div>
+<Credit />
 
 <style>
   tr.now td {

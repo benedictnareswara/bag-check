@@ -1,7 +1,7 @@
 import playersRaw from '../data/players.json';
 import profilesRaw from '../data/profiles.json';
 import overridesRaw from '../../content/players.json';
-import { cards, slug, teamName, type Card } from './data';
+import { cards, slug, stat, teamName, type Card } from './data';
 
 type Season = (typeof playersRaw)[number]['seasons'][number];
 export type Photo = {
@@ -86,6 +86,12 @@ const cleanPosition = (ps: string[] = []) => {
   return known.length ? known.slice(0, 2).join(' and ') : null;
 };
 
+// Wikidata's "educated at" mixes high schools in with colleges. Keep the colleges; the last one is the most recent.
+export const collegeFrom = (places: string[] = []) =>
+  places
+    .filter((s) => /university|college|institute of technology|\btech$/i.test(s) && !/school|academy|\bprep/i.test(s))
+    .at(-1) ?? null;
+
 export function bioFor(p: Omit<Player, 'bio' | 'bioIsCustom'>): string {
   const parts: string[] = [];
   const h = feet(p.height_in);
@@ -102,11 +108,11 @@ export function bioFor(p: Omit<Player, 'bio' | 'bioIsCustom'>): string {
   const last = p.seasons[p.seasons.length - 1];
   if (last && last.gp)
     parts.push(
-      `In ${last.season} he averaged ${last.ppg} points, ${last.rpg} rebounds and ${last.apg} assists in ${last.gp} games.`,
+      `In ${last.season} he averaged ${stat(last.ppg)} points, ${stat(last.rpg)} rebounds and ${stat(last.apg)} assists in ${last.gp} games.`,
     );
   if (p.now && p.now.gp)
     parts.push(
-      `So far in ${p.now.season}, he's averaging ${p.now.ppg} points, ${p.now.rpg} rebounds and ${p.now.apg} assists in ${p.now.gp} games.`,
+      `So far in ${p.now.season}, he's averaging ${stat(p.now.ppg)} points, ${stat(p.now.rpg)} rebounds and ${stat(p.now.apg)} assists in ${p.now.gp} games.`,
     );
   return parts.join(' ');
 }
@@ -128,7 +134,7 @@ export const players: Player[] = playersRaw.map((raw) => {
     ...raw,
     now: (raw.now as Season | null) ?? null,
     position: o?.position ?? cleanPosition(f.positions),
-    college: f.colleges?.[0] ?? null,
+    college: collegeFrom(f.colleges),
     country: f.country ?? null,
     draft: f.draft_team ? { team: f.draft_team, year: f.draft_year ?? null, pick: f.draft_pick ?? null } : null,
     photo,

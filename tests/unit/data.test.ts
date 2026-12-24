@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { slug, money, pct, verdict, initials, cards, years, quotes, dots, stats } from '../../src/lib/data';
+import {
+  slug,
+  lastName,
+  money,
+  pct,
+  stat,
+  verdict,
+  initials,
+  cards,
+  years,
+  quotes,
+  dots,
+  stats,
+} from '../../src/lib/data';
 import { facts } from '../../src/lib/facts';
 
 describe('formatting helpers', () => {
@@ -20,7 +33,14 @@ describe('formatting helpers', () => {
     expect(verdict(0.4).key).toBe('flip');
     expect(verdict(0.39).key).toBe('no');
   });
-  it('builds initials', () => expect(initials('Shai Gilgeous-Alexander')).toBe('SA'));
+  it('builds initials and last names, ignoring Jr. and III', () => {
+    expect(initials('Shai Gilgeous-Alexander')).toBe('SA');
+    expect(initials('Trey Murphy III')).toBe('TM');
+    expect(initials('Nikola Jokić')).toBe('NJ');
+    expect(lastName('Jaren Jackson Jr.')).toBe('Jackson');
+  });
+  it('writes zero without a sign or unit', () => expect(money(0.2, true)).toBe('$0'));
+  it('keeps one decimal on per-game stats', () => expect(stat(26)).toBe('26.0'));
 });
 
 describe('site data', () => {
@@ -66,7 +86,7 @@ describe('fun facts', () => {
   });
 });
 
-import { players, bioFor, feet } from '../../src/lib/players';
+import { players, bioFor, collegeFrom, feet } from '../../src/lib/players';
 
 describe('player profiles', () => {
   it('has a profile for every current player and every tracked contract', () => {
@@ -79,6 +99,11 @@ describe('player profiles', () => {
   it('formats heights', () => {
     expect(feet(74)).toBe('6-2');
     expect(feet(null)).toBeNull();
+  });
+  it('never lists a high school as a college', () => {
+    expect(collegeFrom(['Stevenson High School', 'Villanova University'])).toBe('Villanova University');
+    expect(collegeFrom(['Chaminade College Preparatory School'])).toBeNull();
+    for (const p of players) expect(p.college ?? '').not.toMatch(/high school|academy/i);
   });
   it('writes a bio from facts only', () => {
     const p = players.find((x) => x.slug === 'jalen-brunson')!;

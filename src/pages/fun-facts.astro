@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Credit from '../components/Credit.astro';
 import Badge from '../components/Badge.astro';
 import { cards, playerUrl } from '../lib/data';
 import { facts } from '../lib/facts';
@@ -34,6 +35,7 @@ const list = facts();
       );
     })}
   </div>
+  <Credit />
 </Base>
 <style>
   .grid3 {
