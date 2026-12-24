@@ -135,5 +135,4 @@ export const players: Player[] = playersRaw.map((raw) => {
   };
 });
 
-export const playerBySlug = new Map(players.map((p) => [p.slug, p]));
 export const roster = (team: string) => players.filter((p) => p.active && p.team === team);

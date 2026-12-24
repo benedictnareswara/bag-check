@@ -30,7 +30,7 @@ export function why(card: Card) {
   const he = lastName(card.player);
   const drivers: Driver[] = [];
   const numbers: Stat[] = [];
-  if (!S) return { drivers, numbers, season: null as string | null };
+  if (!S) return { drivers, numbers };
 
   // 1. Pay vs production. Helps when last season's worth already covers the average remaining salary.
   const worth = S.worth_M ?? 0;
@@ -146,5 +146,5 @@ export function why(card: Card) {
       pctile: -1,
     });
   }
-  return { drivers, numbers, season: S.season };
+  return { drivers, numbers };
 }
