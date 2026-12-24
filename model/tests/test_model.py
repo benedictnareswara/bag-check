@@ -216,9 +216,10 @@ def test_this_seasons_result_narrows_as_games_run_out():
     from riskcard.midseason import season_paths
     after = np.random.default_rng(0).gamma(3, 5, 80)
     w = np.linspace(1, 2, 80)
-    early, late = season_paths(20, 0.2, after, w), season_paths(20, 0.9, after, w)
+    early, late = season_paths(20, 20, 0.2, after, w), season_paths(20, 20, 0.9, after, w)
     assert weighted_quantiles(early[:, None], w, [0.5])[0, 0] == pytest.approx(20, abs=0.1)
     assert early.std() > 2 * late.std() and early.min() >= 0
+    assert season_paths(5, 25, 0.2, after, w).std() > season_paths(5, 5, 0.2, after, w).std()   # room to come back
     assert np.corrcoef(early, after)[0, 1] > 0.2
 
 
@@ -247,3 +248,50 @@ def test_lookup_copies_the_closest_players():
     model = CompModel(pd.DataFrame(rows), features={"val_w": 1.0})
     paths = backtest.lookup(model, 0, 2013, 1, 2013 + 1)
     assert paths.shape == (model.k, 1) and (paths >= 0).all()
+
+
+def test_age_is_counted_on_february_1(tmp_path):
+    from riskcard.nba import add_bio
+    bio = tmp_path / "bio.csv"
+    bio.write_text('pid,bd,h\n1,2004-01-20,"6""7"\n2,2004-02-02,"7""0"\n')
+    rows = pd.DataFrame({"player_id": [1, 2, 3], "season": [2028, 2028, 2028], "age": [23.0, 23.0, 30.4]})
+    out = add_bio(rows, bio)
+    assert out.age.tolist() == [24, 23, 30]
+    assert out.height.tolist()[:2] == [79, 84]
+
+
+def test_named_comps_are_different_players_of_his_size():
+    from riskcard import nba
+    from riskcard.comps import CompModel
+    df = value.add_value(nba.load())
+    model = CompModel(df)
+    pid = nba.find(df, "Rudy Gobert")
+    _, comps, _ = model.project(pid, 2026, horizon=2)
+    named = model.closest(pid, 2026, comps)
+    heights = df.drop_duplicates("player_id").set_index("player_id").height
+    assert named.player_id.is_unique and len(named) == 8
+    assert heights[named.player_id].median() >= 81
+
+
+def test_similar_deals_were_known_before_the_offer():
+    from riskcard import nba, signings
+    from riskcard.comps import CompModel
+    df = value.add_value(nba.load())
+    model = CompModel(df)
+    deals = signings.load(df, pd.read_csv("data/salaries_by_season.csv"), "data/past_deals.csv", through=2026)
+    pid = nba.find(df, "Jalen Brunson")
+    near = signings.similar(model, deals, pid, 2022, 2021)
+    assert len(near) == signings.SHOWN
+    assert near.first_season.max() <= 2022 and pid not in set(near.player_id)
+
+
+def test_no_deal_starts_above_the_league_maximum():
+    """35% of the cap, or 105% of the last salary. Deals known only by their total once broke this: spread evenly,
+    Giannis Antetokounmpo's 2021 deal started at 41%."""
+    from riskcard import nba, signings
+    from riskcard.nba_names import norm_name
+    df, salaries = value.add_value(nba.load()), pd.read_csv("data/salaries_by_season.csv")
+    paid = salaries.drop_duplicates(["k", "season"]).set_index(["k", "season"]).salary
+    for d in signings.load(df, salaries, "data/past_deals.csv", through=2026).itertuples():
+        before = 100 * paid.get((norm_name(d.name), d.first_season - 1), 0) / 1e6 / signings.CAP[d.first_season]
+        assert d.pay <= max(35, 1.05 * before) + 0.1, f"{d.name} {d.first_season}: {d.pay:.1f}% of the cap"

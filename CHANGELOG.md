@@ -2,9 +2,14 @@
 
 ## Unreleased
 
-- Forecasts read this season's games, updated every week. On 370 past deals judged a third of the way into a season, that cut the Brier score from 0.210 to 0.193.
-- A second test covers deals already running, as the cards on the site are: 545 past deals, 1,442 checks, Brier score 0.126 against 0.241 for guessing the average.
-- The Scorecard shows a simple lookup on recent worth and age next to the model. On contracts it does as well, and the page says so. Claims about aging, options and fair salaries that weren't tested are gone.
+- Make an offer: pick a player and a 2027-28 contract and see the chance he's worth it at every starting salary, the chance season by season, other lengths and options, and what the 15 most similar players signed for. That middle price missed the real first salary by 3.8% of the cap on 609 past deals, against 4.2% for a simple lookup.
+- Past deals known only by their total now use what was really paid each season. Spread evenly, Giannis Antetokounmpo's 2021 deal started at 41% of the cap, over the 35% maximum.
+- Heights and birth dates now come from NBA.com rosters too (SportsDataverse). That filled in 349 missing heights, fixed ages that were a year low, and brought back 178 player-seasons that were left out for having no birth date.
+- The similar players named on a page are also closest in size, possessions, assists, rebounds and blocks, each once. Before, Rudy Gobert's closest match was Mike Dunleavy.
+- Players far below last season, usually because they're hurt, get a wider range for this season.
+- Forecasts read this season's games, updated every week. On 370 past deals judged a third of the way into a season, that cut the Brier score from 0.214 to 0.194.
+- A second test covers deals already running, as the cards on the site are: 546 past deals, 1,443 checks, Brier score 0.125 against 0.243 for guessing the average.
+- The Scorecard shows a simple lookup on recent worth and age next to the model. On contracts it does almost as well, and the page says so. Claims about aging, options and fair salaries that weren't tested are gone.
 - Players who lost last season to injury are judged on how they're playing now. Percentiles never come from a season of under 30 games.
 - All-Defensive players' pages say that the stats miss much of their defense. Pages for big, long deals with a low chance say that such chances have been too low.
 - This season's rookies on deals averaging 5% of the cap or more have a card. 173 contracts have one.

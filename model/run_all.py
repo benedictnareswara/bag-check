@@ -48,7 +48,7 @@ for c in everyone:
                   decided_through=STARTED)
     comps = []
     if "comps" in k:
-        top = k["comps"].sort_values("weight", ascending=False).head(8)
+        top = live_model.closest(pid, k["base_season"], k["comps"])
         comps = [{"name": names.get(r.player_id, str(r.player_id)), "season": season_label(int(r.season)),
                   "age": int(r.age), "similarity": int(r.similarity)} for r in top.itertuples()]
     y = k["years"]
@@ -121,9 +121,10 @@ cur = cur[cur.name.map(norm_name).isin(fa_keys)]
 fa_rows = []
 yrs = np.arange(NOW + 2, NOW + 6)                    # 2027-28 .. 2030-31
 for r in cur.itertuples():
-    t, comps, paths = live_model.project(r.player_id, STARTED, horizon=4, known_through=NOW)
+    # five seasons, as on the offer page, so both show the same forecast
+    t, comps, paths = live_model.project(r.player_id, STARTED, horizon=5, known_through=NOW)
     w = comps.weight.to_numpy()
-    M = curve(paths) * np.array([CAP[s] for s in yrs])[None, :] / 100
+    M = curve(paths[:, :4]) * np.array([CAP[s] for s in yrs])[None, :] / 100
     tot = M.sum(1)
     q = weighted_quantiles(tot[:, None], w, np.array([.1, .5, .9]))[0]
     yr1 = weighted_quantiles(M[:, [0]], w, np.array([.1, .5, .9]))[0]

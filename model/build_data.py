@@ -5,7 +5,8 @@ Sources (all public; no Basketball-Reference data):
     (made by build_from_github.py)
   * 2024-25, 2025-26 per-game totals: NBA.com LeagueDashPlayerStats dumps found in public GitHub repos
     -> data/sources/nbacom_player_pergame_*.csv
-  * Birthdates/heights: public nba_api common_player_info dumps -> data/player_bio.csv
+  * Birthdates/heights: public nba_api common_player_info dumps, and NBA.com rosters from SportsDataverse
+    (pipeline/fetch_bios.py) -> data/player_bio.csv
   * Salaries 2010-11..2024-25: ESPN salary pages (as collected in Kalifino/Bachelor_Thesis_Replication)
     -> data/sources/espn_salaries_2000_2025.csv
   * Salaries 2025-26: HoopsHype -> data/sources/hoopshype_contracts_2025-26.csv (only its 2025-26 column:
@@ -14,6 +15,7 @@ Sources (all public; no Basketball-Reference data):
 """
 import re, unicodedata
 import numpy as np, pandas as pd
+from riskcard.nba import add_bio
 
 def norm_name(s):
     s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower()
@@ -21,10 +23,6 @@ def norm_name(s):
     return re.sub(r"[^a-z]+", " ", s).strip()
 
 old = pd.read_csv("data/player_seasons_github.csv")
-bio = pd.read_csv("data/player_bio.csv")
-def height_in(h):
-    m = re.match(r"^(\d+)\D+(\d+)", str(h)); return int(m.group(1)) * 12 + int(m.group(2)) if m else np.nan
-heights = bio.assign(height=bio.h.map(height_in)).set_index("pid").height
 
 new = []
 for y in (2025, 2026):
@@ -35,7 +33,6 @@ for y in (2025, 2026):
     for c in ["MIN", "FGM", "FGA", "FG3M", "FTM", "FTA", "OREB", "DREB", "AST", "STL", "BLK", "TOV", "PF", "PTS"]:
         d[c.lower()] = r[c] * gp          # per game -> season totals
     d["pm"] = r.PLUS_MINUS * gp
-    d["height"] = d.player_id.map(heights)
     m = d["min"].clip(lower=1)
     d["usg"] = (d.fga + 0.44 * d.fta + d.tov) / m * 36
     d["ts"] = d.pts / (2 * (d.fga + 0.44 * d.fta)).replace(0, np.nan)
@@ -43,7 +40,8 @@ for y in (2025, 2026):
     d["reb_pct"] = (d.oreb + d.dreb) / m * 36
     new.append(d)
 ps = pd.concat([old] + new, ignore_index=True)
-ps = ps[ps["min"] > 0]
+ps = add_bio(ps[ps["min"] > 0])
+ps["age"] = ps.age.astype(int)
 
 # ---- salaries ----
 espn = pd.read_csv("data/sources/espn_salaries_2000_2025.csv")

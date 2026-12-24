@@ -8,7 +8,7 @@ Then the forecasts themselves are tested a third of the way into a season, about
 once using that season's games so far, once ignoring them. The formula used on a season is always fitted on the
 other seasons, and the forecasts only use seasons that were over.
 """
-import json, re, sys
+import itertools, json, sys
 import numpy as np, pandas as pd
 from riskcard import backtest as B, midseason as M, nba, value
 from riskcard.card import CAP
@@ -35,7 +35,6 @@ box = box.merge(games[["season", "team", "game", "n"]], on=["season", "team", "g
 LENGTH = games.groupby("season").n.max()
 
 history = nba.load()
-ages = history.set_index(["player_id", "season"]).age
 full = value.add_value(history)
 true_value = full.set_index(["player_id", "season"]).value_pct_cap
 
@@ -70,9 +69,8 @@ def finished(season, share):
     n = pd.Series(float(round(share * LENGTH[season])), now.index)
     done = M.finish(now, last, n, LENGTH[season], LENGTH[season - 1], coef=fit(by != season))
     who = history.sort_values("season").drop_duplicates("player_id", keep="last").set_index("player_id").reindex(done.index)
-    done = M.add_rates(done.join(who[["name", "team", "height"]])).assign(season=season, salary=np.nan)
-    done["age"] = [ages.get((p, season), ages.get((p, season - 1), np.nan) + 1) for p in done.index]
-    done = done[done.age.notna()].rename_axis("player_id").reset_index()
+    done = M.add_rates(done.join(who[["name", "team"]])).assign(season=season, salary=np.nan)
+    done = nba.add_bio(done.rename_axis("player_id").reset_index()).dropna(subset=["age"])
     return value.add_value(pd.concat([history[history.season < season], done], ignore_index=True))
 
 
@@ -83,14 +81,16 @@ for share in SHARES:
     for s in SEASONS:
         t = tables[s] if share == DECEMBER else finished(s, share)
         t = t[(t.season == s) & (t.value_pct_cap >= 1)]
-        actual = np.array([true_value.get((p, s), 0.0) for p in t.player_id])
-        miss.append(pd.DataFrame({"value": t.value_pct_cap.to_numpy(), "miss": actual - t.value_pct_cap.to_numpy(), "share": share}))
+        actual, before = (np.array([true_value.get((p, y), 0.0) for p in t.player_id]) for y in (s, s - 1))
+        miss.append(pd.DataFrame({"value": t.value_pct_cap.to_numpy(), "before": before,
+                                  "miss": actual - t.value_pct_cap.to_numpy(), "share": share}))
 miss = pd.concat(miss)
 
 
-def size(power, fade):
-    """Expected size of the miss, before scaling: grows with his value, shrinks as the season goes on."""
-    return (miss.value + 2) ** power * (1 - miss.share) ** fade
+def size(power, fade, fall):
+    """Expected size of the miss, before scaling. It grows with his value and shrinks as the season goes on. A player
+    far below last season, usually because he's hurt, can still come back, so part of the fall counts as value."""
+    return (miss.value + fall * (miss.before - miss.value).clip(lower=0) + 2) ** power * (1 - miss.share) ** fade
 
 
 def surprise(powers):
@@ -98,8 +98,9 @@ def surprise(powers):
     return np.log(z.std()) + np.log(size(*powers)).mean()          # normal likelihood, scale solved for
 
 
-power, fade = min(((p, f) for p in np.arange(0, 1.01, 0.05) for f in np.arange(0.3, 1.21, 0.05)), key=surprise)
-z = miss.miss / size(power, fade)
+grid = itertools.product(np.arange(0.3, 1.01, 0.05), np.arange(0.5, 1.21, 0.05), np.arange(0, 1.01, 0.1))
+power, fade, fall = min(grid, key=surprise)
+z = miss.miss / size(power, fade, fall)
 scale = z.std()
 quantiles = np.r_[0.005, np.linspace(0.05, 0.95, 19), 0.995]
 print("miss by share:", {k: round(float(g.std()), 2) for k, g in (z / scale).groupby(miss.share)},
@@ -109,12 +110,19 @@ print("miss by share:", {k: round(float(g.std()), 2) for k, g in (z / scale).gro
 contracts = B.all_contracts(full, pd.read_csv("data/salaries_by_season.csv"), "data/past_deals.csv")
 pay = [np.mean([100 * p / CAP[c.first_season + i] for i, p in enumerate(c.salaries_M)]) for c in contracts.itertuples()]
 contracts = contracts[np.array(pay) >= MIN_PAY]
+stops = {s: stopped(s, DECEMBER) for s in SEASONS}
 complete = CompModel(full)
 partial = {s: CompModel(t) for s, t in tables.items()}
 curves = {s: value.MarketCurve(full[full.season <= s], CAP) for s in range(2011, 2025)}
 
 
 estimate = {(r.player_id, s): r.value_pct_cap for s, t in tables.items() for r in t[t.season == s].itertuples()}
+
+
+def hurt(player, season):
+    """A regular last season who has played 40% or less of this one."""
+    now, last = stops[season]
+    return last["min"].get(player, 0) >= 1000 and now.gp.get(player, 0) <= 0.4 * round(DECEMBER * LENGTH[season])
 
 
 def forecast(kind, player, season, years):
@@ -167,10 +175,11 @@ won = pd.DataFrame(deals)[lambda d: d[0] == "over"][4].mean()
 player_scores = scores(players, "player_seasons", lambda g: {"error": round(float(g.a.mean()), 2), "inside": round(float(g.b.mean()), 3)})
 # ---- the site's cards: what is left of a deal, judged a third of the way into each season it runs ----
 constants = {"scale": round(float(scale), 3), "power": round(float(power), 2), "fade": round(float(fade), 2),
+             "fall": round(float(fall), 1),
              "quantiles": quantiles.round(3).tolist(), "z": ((z - z.median()) / scale).quantile(quantiles).round(3).tolist(),
              # how much a better finish than expected goes with a better season after
              "link": round(float(np.corrcoef(np.array(linked).T)[0, 1]), 2)}
-running, inside = [], []
+running, inside, inside_lookup, inside_hurt = [], [], [], []
 for c in contracts.itertuples():
     for s in range(c.first_season, c.first_season + c.years):
         if s not in partial:
@@ -184,14 +193,19 @@ for c in contracts.itertuples():
         if len(comps) < 30 or np.isnan(paths).any():
             continue
         simple = B.lookup(model, c.player_id, s, max(n - 1, 1), s - 1)
-        whole = lambda p, w: curve(np.c_[M.season_paths(estimate[c.player_id, s], DECEMBER, p[:, 0], w, constants), p][:, :n])
+        whole = lambda p, w: curve(np.c_[M.season_paths(estimate[c.player_id, s], true_value.get((c.player_id, s - 1), 0.0), DECEMBER, p[:, 0], w, constants), p][:, :n])
         caps, pay = np.array([CAP[x] for x in ahead]) / 100, sum(c.salaries_M[s - c.first_season:])
         w = comps.weight.to_numpy()
-        worth = whole(paths, w)
+        even = np.ones(len(simple))
+        worth, simple = whole(paths, w), whole(simple, even)
         got = curve(np.array([true_value.get((c.player_id, x), 0.0) for x in ahead]))
-        running.append((c.player_id, c.first_season, c.verified and n > 1, n, w @ (worth @ caps >= pay), (whole(simple, np.ones(len(simple))) @ caps >= pay).mean(), got @ caps >= pay))
-        band = weighted_quantiles(worth, w, np.array([.1, .9]))
-        inside += [(lo <= g <= hi) for (lo, hi), g in zip(band, got)]
+        running.append((c.player_id, c.first_season, c.verified and n > 1, n, w @ (worth @ caps >= pay), (simple @ caps >= pay).mean(), got @ caps >= pay))
+        within = lambda p, w: [lo <= g <= hi for (lo, hi), g in zip(weighted_quantiles(p, w, np.array([.1, .9])), got)]
+        hits = within(worth, w)
+        inside += hits
+        inside_lookup += within(simple, even)
+        if hurt(c.player_id, s):
+            inside_hurt += hits
 running = pd.DataFrame(running, columns=["player", "first", "long", "left", "p", "p_lookup", "won"])
 
 
@@ -206,7 +220,10 @@ out = {"share_tested": DECEMBER, "seasons": f"{min(SEASONS) - 1}-{str(min(SEASON
        "workload": fit(by > 0).round(4).tolist(), "miss": constants,
        "brier": {**deal_scores, "average": round(float(won * (1 - won)), 3)}, "next_season": player_scores,
        "running": {**judge(running), "deals": len(running[["player", "first"]].drop_duplicates()),
-                   "inside": round(float(np.mean(inside)), 3), "two_or_more_left": judge(running[running.left > 1]),
+                   "inside": round(float(np.mean(inside)), 3),
+                   "inside_lookup": round(float(np.mean(inside_lookup)), 3),
+                   "inside_hurt": {"seasons": len(inside_hurt), "inside": round(float(np.mean(inside_hurt)), 3)},
+                   "two_or_more_left": judge(running[running.left > 1]),
                    "big_and_doubtful": {"checks": len(low), "predicted": round(float(low.p.mean()), 3), "actual": round(float(low.won.mean()), 3)},
                    "calibration": [{"checks": len(g), "predicted": round(float(g.p.mean()), 3), "actual": round(float(g.won.mean()), 3)}
                                    for _, g in bins]}}

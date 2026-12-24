@@ -1,22 +1,31 @@
 ---
+// Finds a player by name and opens his page.
 import { url } from '../lib/data';
+interface Props {
+  id?: string;
+  label?: string;
+  /** List of players to search, and the address to open, with * where his slug goes. */
+  index?: string;
+  to?: string;
+}
+const { id = 'q', label = 'Search players', index = '/search.json', to = '/players/*/' } = Astro.props;
 ---
 
-<div class="search" data-search data-index={url('/search.json')} data-base={url('/players/')}>
-  <label for="q" class="sr">
-    Search players
+<div class="search" data-search data-index={url(index)} data-to={url(to)}>
+  <label for={id} class="sr">
+    {label}
   </label>
   <input
-    id="q"
+    id={id}
     type="search"
-    placeholder="Search players"
+    placeholder={label}
     autocomplete="off"
     role="combobox"
     aria-expanded="false"
-    aria-controls="q-list"
+    aria-controls={`${id}-list`}
     aria-autocomplete="list"
   />
-  <ul id="q-list" role="listbox" aria-label="Players" hidden></ul>
+  <ul id={`${id}-list`} role="listbox" aria-label="Players" hidden></ul>
 </div>
 
 <style>
@@ -73,6 +82,7 @@ import { url } from '../lib/data';
     let rows: Row[] | null = null;
     let active = -1;
     let hits: Row[] = [];
+    const address = (r: Row) => box.dataset.to!.replace('*', r[2]);
     const load = async () => {
       if (!rows) rows = await (await fetch(box.dataset.index!)).json();
       return rows!;
@@ -88,11 +98,11 @@ import { url } from '../lib/data';
         ...(hits.length
           ? hits.map((r, i) => {
               const li = document.createElement('li');
-              li.id = `q-opt-${i}`;
+              li.id = `${input.id}-opt-${i}`;
               li.setAttribute('role', 'option');
               li.setAttribute('aria-selected', String(i === active));
               const a = document.createElement('a');
-              a.href = box.dataset.base + r[2] + '/';
+              a.href = address(r);
               a.tabIndex = -1;
               const n = document.createElement('span');
               n.textContent = r[0];
@@ -112,7 +122,7 @@ import { url } from '../lib/data';
       );
       list.hidden = false;
       input.setAttribute('aria-expanded', 'true');
-      if (active >= 0) input.setAttribute('aria-activedescendant', `q-opt-${active}`);
+      if (active >= 0) input.setAttribute('aria-activedescendant', `${input.id}-opt-${active}`);
       else input.removeAttribute('aria-activedescendant');
     };
     input.addEventListener('focus', () => void load());
@@ -137,7 +147,7 @@ import { url } from '../lib/data';
         paint();
       } else if (e.key === 'Enter' && active >= 0) {
         e.preventDefault();
-        location.href = box.dataset.base + hits[active][2] + '/';
+        location.href = address(hits[active]);
       } else if (e.key === 'Escape') {
         close();
       }

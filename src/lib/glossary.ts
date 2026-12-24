@@ -40,7 +40,7 @@ export const GLOSSARY = {
   similar: {
     term: 'Players most like him',
     short: 'Past players who, at the same age, had the most similar production, role and size.',
-    long: 'We compare players at about the same age (within two years) on production and its trend, minutes, possessions used and height. Salary is not used, so a bigger contract cannot make a player look better. Their next seasons are what the possible futures are built from. The match score is out of 100.',
+    long: 'We compare players at about the same age (within two years) on production and its trend, minutes, possessions used and height. Salary is not used, so a bigger contract cannot make a player look better. Their next seasons are what the possible futures are built from. The ones we name are also the closest in assists, rebounds and blocks. The match score is out of 100.',
   },
   options: {
     term: 'Player and team options',

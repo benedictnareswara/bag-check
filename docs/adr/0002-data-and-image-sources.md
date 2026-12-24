@@ -6,6 +6,7 @@ Date: 2026-12-11. Status: accepted.
 
 - Stats: NBA.com box scores from public data dumps on GitHub. Credited, non-commercial use only.
 - Salaries: ESPN (past seasons), HoopsHype (2025-26 only) and, since December 2026, a hand-checked file of current contracts (`model/data/sources/contracts_2026-27.csv`; sources and date in its `.meta.json`). HoopsHype's robots.txt doesn't allow automated reading, so we don't fetch it.
+- Heights and birth dates: NBA.com rosters published by SportsDataverse on GitHub (CC BY 4.0), added in December 2026 for players the first source missed.
 - Player facts: Wikidata (CC0).
 - Photos: Wikimedia Commons, only CC0, public domain, CC BY or CC BY-SA, each shown with author, license and source link, and stored in this repo.
 - Not used: Basketball-Reference (its terms forbid model training), NBA logos and NBA.com photos (NBA.com terms forbid reuse), Wikipedia article text (we write our own short bios).
