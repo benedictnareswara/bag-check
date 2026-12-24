@@ -40,10 +40,11 @@ const { rows, pay, from, label } = Astro.props;
               <span class="team-chip" style={`--team:${teamColor(r.team)}`}>
                 {r.team}
               </span>
+              {r.next_option === 'RFA' && <span class="note">Restricted</span>}
             </td>
             <td>
               <strong>{money(r.start)}</strong>
-              {r.low && <span class="low">Probably low</span>}
+              {r.low && <span class="note">Probably low</span>}
             </td>
             <td class={v.key}>
               <span aria-hidden="true">{v.mark}</span> <strong>{chance(r.chance)}</strong>
@@ -67,9 +68,10 @@ const { rows, pay, from, label } = Astro.props;
     min-width: 10.5rem;
     white-space: normal;
   }
-  .low {
+  .note {
     display: block;
     color: var(--ink-2);
     font-size: 0.8125rem;
+    font-weight: 400;
   }
 </style>
