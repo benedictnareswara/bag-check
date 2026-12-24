@@ -61,7 +61,7 @@ def risk_card(model, curve, df, player_id, salaries, first_season, options=None,
         t, comps, paths = model.project(player_id, base_season, horizon=max(int(offsets.max()), 1), known_through=now)
         if base_season > now:
             this = rows.loc[base_season]
-            paths = np.c_[midseason.season_paths(this.value_pct_cap, this.share, paths[:, 0]), paths]
+            paths = np.c_[midseason.season_paths(this.value_pct_cap, this.share, paths[:, 0], comps.weight.to_numpy()), paths]
         else:
             paths = np.c_[np.full(len(paths), np.nan), paths]
         V = paths[:, offsets]                       # column 0 is the base season itself

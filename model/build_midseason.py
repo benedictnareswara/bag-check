@@ -167,7 +167,7 @@ won = pd.DataFrame(deals)[lambda d: d[0] == "over"][4].mean()
 player_scores = scores(players, "player_seasons", lambda g: {"error": round(float(g.a.mean()), 2), "inside": round(float(g.b.mean()), 3)})
 # ---- the site's cards: what is left of a deal, judged a third of the way into each season it runs ----
 constants = {"scale": round(float(scale), 3), "power": round(float(power), 2), "fade": round(float(fade), 2),
-             "quantiles": quantiles.round(3).tolist(), "z": (z / scale).quantile(quantiles).round(3).tolist(),
+             "quantiles": quantiles.round(3).tolist(), "z": ((z - z.median()) / scale).quantile(quantiles).round(3).tolist(),
              # how much a better finish than expected goes with a better season after
              "link": round(float(np.corrcoef(np.array(linked).T)[0, 1]), 2)}
 running, inside = [], []
@@ -184,11 +184,12 @@ for c in contracts.itertuples():
         if len(comps) < 30 or np.isnan(paths).any():
             continue
         simple = B.lookup(model, c.player_id, s, max(n - 1, 1), s - 1)
-        whole = lambda p: curve(np.c_[M.season_paths(estimate[c.player_id, s], DECEMBER, p[:, 0], constants), p][:, :n])
+        whole = lambda p, w: curve(np.c_[M.season_paths(estimate[c.player_id, s], DECEMBER, p[:, 0], w, constants), p][:, :n])
         caps, pay = np.array([CAP[x] for x in ahead]) / 100, sum(c.salaries_M[s - c.first_season:])
-        w, worth = comps.weight.to_numpy(), whole(paths)
+        w = comps.weight.to_numpy()
+        worth = whole(paths, w)
         got = curve(np.array([true_value.get((c.player_id, x), 0.0) for x in ahead]))
-        running.append((c.player_id, c.first_season, c.verified and n > 1, n, w @ (worth @ caps >= pay), (whole(simple) @ caps >= pay).mean(), got @ caps >= pay))
+        running.append((c.player_id, c.first_season, c.verified and n > 1, n, w @ (worth @ caps >= pay), (whole(simple, np.ones(len(simple))) @ caps >= pay).mean(), got @ caps >= pay))
         band = weighted_quantiles(worth, w, np.array([.1, .9]))
         inside += [(lo <= g <= hi) for (lo, hi), g in zip(band, got)]
 running = pd.DataFrame(running, columns=["player", "first", "long", "left", "p", "p_lookup", "won"])

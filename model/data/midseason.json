@@ -41,27 +41,27 @@
    0.995
   ],
   "z": [
-   -2.215,
-   -1.433,
-   -1.137,
-   -0.94,
-   -0.781,
-   -0.648,
-   -0.53,
-   -0.406,
-   -0.293,
-   -0.19,
-   -0.089,
-   0.0,
-   0.062,
-   0.184,
-   0.348,
-   0.515,
-   0.718,
-   0.955,
-   1.276,
-   1.77,
-   3.591
+   -2.126,
+   -1.344,
+   -1.048,
+   -0.851,
+   -0.692,
+   -0.559,
+   -0.441,
+   -0.317,
+   -0.204,
+   -0.101,
+   -0.0,
+   0.089,
+   0.151,
+   0.273,
+   0.437,
+   0.604,
+   0.807,
+   1.044,
+   1.365,
+   1.859,
+   3.68
   ],
   "link": 0.41
  },
@@ -93,7 +93,7 @@
   "brier_lookup": 0.128,
   "brier_average": 0.241,
   "deals": 545,
-  "inside": 0.783,
+  "inside": 0.778,
   "two_or_more_left": {
    "checks": 1002,
    "brier": 0.14,
@@ -101,45 +101,45 @@
    "brier_average": 0.241
   },
   "big_and_doubtful": {
-   "checks": 126,
-   "predicted": 0.197,
-   "actual": 0.333
+   "checks": 127,
+   "predicted": 0.199,
+   "actual": 0.331
   },
   "calibration": [
    {
-    "checks": 350,
+    "checks": 341,
     "predicted": 0.014,
-    "actual": 0.011
+    "actual": 0.009
    },
    {
-    "checks": 270,
-    "predicted": 0.124,
-    "actual": 0.174
+    "checks": 263,
+    "predicted": 0.125,
+    "actual": 0.171
    },
    {
-    "checks": 237,
-    "predicted": 0.29,
-    "actual": 0.333
+    "checks": 238,
+    "predicted": 0.292,
+    "actual": 0.328
    },
    {
-    "checks": 134,
-    "predicted": 0.507,
-    "actual": 0.56
+    "checks": 133,
+    "predicted": 0.503,
+    "actual": 0.519
    },
    {
-    "checks": 149,
-    "predicted": 0.702,
-    "actual": 0.671
+    "checks": 157,
+    "predicted": 0.704,
+    "actual": 0.669
    },
    {
     "checks": 165,
-    "predicted": 0.877,
-    "actual": 0.885
+    "predicted": 0.88,
+    "actual": 0.873
    },
    {
-    "checks": 135,
-    "predicted": 0.979,
-    "actual": 0.97
+    "checks": 143,
+    "predicted": 0.981,
+    "actual": 0.965
    }
   ]
  }

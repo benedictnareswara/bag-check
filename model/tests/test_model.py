@@ -212,9 +212,12 @@ def test_a_player_who_has_not_played_gets_little():
 
 
 def test_this_seasons_result_narrows_as_games_run_out():
+    from riskcard.comps import weighted_quantiles
     from riskcard.midseason import season_paths
     after = np.random.default_rng(0).gamma(3, 5, 80)
-    early, late = season_paths(20, 0.2, after), season_paths(20, 0.9, after)
+    w = np.linspace(1, 2, 80)
+    early, late = season_paths(20, 0.2, after, w), season_paths(20, 0.9, after, w)
+    assert weighted_quantiles(early[:, None], w, [0.5])[0, 0] == pytest.approx(20, abs=0.1)
     assert early.std() > 2 * late.std() and early.min() >= 0
     assert np.corrcoef(early, after)[0, 1] > 0.2
 

@@ -15,6 +15,7 @@ import {
   stats,
 } from '../../src/lib/data';
 import { facts } from '../../src/lib/facts';
+import { season } from '../../src/lib/pace';
 
 describe('formatting helpers', () => {
   it('slugs names, dropping accents', () => {
@@ -65,6 +66,15 @@ describe('site data', () => {
       expect(years.filter((y) => y.player === c.player).length).toBeGreaterThan(0);
       // A rookie has no finished season yet, only this one.
       expect(stats.filter((y) => y.player === c.player).length + c.now.gp).toBeGreaterThan(0);
+    }
+  });
+  it('shows the same worth for this season on a card and on This week', () => {
+    const pace = new Map(season.players.map((p) => [slug(p.name), p.worth_M]));
+    for (const c of cards) {
+      const now = years.find((y) => y.player === c.player && y.season === season.season);
+      const worth = pace.get(slug(c.player));
+      if (!now || worth == null || c.achilles_adjusted) continue;
+      expect(Math.abs(now.p50_M! - worth), c.player).toBeLessThan(1);
     }
   });
   it('gives every quote an https source and a known player', () => {

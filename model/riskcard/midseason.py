@@ -88,13 +88,16 @@ def load(path, history, season):
     return done.rename_axis("player_id").reset_index()
 
 
-def season_paths(value, share, after, miss=None, seed=2):
-    """Possible results for the season being played (% of cap), around its finished value: one for each path in
-    `after`, the season that follows. A better finish goes with a better season after, as often as it has before."""
+def season_paths(value, share, after, weights, miss=None, seed=2):
+    """Possible results for the season being played (% of cap), with his finished value in the middle: one for each path
+    in `after`, the season that follows. A better finish goes with a better season after, as often as it has before."""
     f = miss or json.loads(FIT.read_text())["miss"]
     k = len(after)
-    z = np.interp((np.arange(k) + 0.5) / k, f["quantiles"], f["z"])
     rank = np.argsort(np.argsort(after))
-    order = f["link"] * (rank - rank.mean()) / rank.std() + np.sqrt(1 - f["link"] ** 2) * np.random.default_rng(seed).standard_normal(k)
+    order = np.argsort(f["link"] * (rank - rank.mean()) / rank.std()
+                       + np.sqrt(1 - f["link"] ** 2) * np.random.default_rng(seed).standard_normal(k))
+    w = weights[order]
+    z = np.empty(k)
+    z[order] = np.interp((np.cumsum(w) - w / 2) / w.sum(), f["quantiles"], f["z"])
     size = f["scale"] * (value + 2) ** f["power"] * (1 - share) ** f["fade"]
-    return np.clip(value + size * z[np.argsort(np.argsort(order))], 0, None)
+    return np.clip(value + size * z, 0, None)
