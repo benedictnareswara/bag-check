@@ -23,6 +23,8 @@ export type Target = Futures & {
 
 export const targets = raw.players as Target[];
 export const deals = raw.deals as Record<string, PastDeal>;
-export const { seasons, caps_M: caps, min_M: min, test, checks } = raw;
+export const { seasons, caps_M: caps, min_M: min, too_few: tooFew, test, checks } = raw;
 const slugs = new Set(targets.map((t) => slug(t.name)));
+/** Free to sign for the first season of the offer: nothing signed for it yet, or a player option on it. */
+export const isFree = (t: Target) => t.next_M == null || t.next_option === 'PO';
 export const canOffer = (playerSlug: string) => slugs.has(playerSlug);

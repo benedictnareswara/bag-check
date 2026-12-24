@@ -83,16 +83,32 @@ def detect_contracts(df, salaries, max_len=5, through=LAST_PAID):
     return pd.DataFrame(out)
 
 
-def verified_contracts(df, path):
-    """Deals checked one by one against news reports. The file has totals, so pay is split evenly."""
+def _by_season(total, start, years, paid):
+    """What a deal worth `total` paid each season, in $M. The file of checked deals has only totals, so the seasons
+    come from the salary history when they add up to the total (within 5%, for bonuses). With only the first season
+    missing, it's what is left of the total. Otherwise the total is split evenly."""
+    pay = [paid.get(start + i, 0) / 1e6 for i in range(years)]
+    if not pay[0] and all(pay[1:]):
+        first = total - sum(pay[1:])
+        if abs(pay[1] - first) <= MAX_RAISE * first:
+            pay[0] = first
+    if all(pay) and abs(sum(pay) / total - 1) <= 0.05:
+        return [round(p, 2) for p in pay]
+    return [total / years] * years
+
+
+def verified_contracts(df, salaries, path):
+    """Deals checked one by one against news reports."""
     ids = df.drop_duplicates("player_id").assign(k=lambda d: d.name.map(norm_name)).drop_duplicates("k", keep=False)
+    paid = _salary_history(salaries, ids[["player_id", "k"]], df.groupby("player_id").season.max(), salaries.season.max())
     ids = ids.set_index("k")
     out = []
     for r in pd.read_csv(path).itertuples():
         k = norm_name(r.player)
         if k in ids.index:
-            out.append({"player_id": ids.player_id[k], "name": ids.name[k], "first_season": int(r.first_season[:4]) + 1,
-                        "years": r.years, "salaries_M": [r.total_M / r.years] * r.years, "verified": True,
+            pid, start = ids.player_id[k], int(r.first_season[:4]) + 1
+            out.append({"player_id": pid, "name": ids.name[k], "first_season": start, "years": r.years,
+                        "salaries_M": _by_season(r.total_M, start, r.years, paid.get(pid, {})), "verified": True,
                         "source": r.source})
     return pd.DataFrame(out)
 
@@ -100,7 +116,7 @@ def verified_contracts(df, path):
 def all_contracts(df, salaries, path, first=2013, last=LAST_PAID):
     """Verified deals, plus detected ones that don't overlap a verified deal of the same player. Only deals that end
     by `last` count, which by default means every season has been played."""
-    good, found = verified_contracts(df, path), detect_contracts(df, salaries, through=last)
+    good, found = verified_contracts(df, salaries, path), detect_contracts(df, salaries, through=last)
     taken = {(r.player_id, t) for r in good.itertuples() for t in range(r.first_season, r.first_season + r.years)}
     clash = [any((r.player_id, t) in taken for t in range(r.first_season, r.first_season + r.years))
              for r in found.itertuples()]

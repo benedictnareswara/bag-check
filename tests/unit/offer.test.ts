@@ -73,14 +73,15 @@ describe('offer data', () => {
     for (const t of targets) {
       const share = t.service >= 10 ? 35 : t.service >= 7 ? 30 : 25;
       expect(t.max_share).toBe(share);
-      expect(t.max_M).toBeCloseTo(Math.max((share * caps[0]) / 100, 1.05 * (t.salary_M ?? 0)), 0);
+      expect(t.max_M).toBeCloseTo(Math.max((share * caps[0]) / 100, 1.05 * (t.salary_M ?? 0), t.next_M ?? 0), 0);
     }
   });
-  it('has 80 futures over five seasons, and similar deals that are not his own', () => {
+  it('has 80 futures over five seasons, and 15 similar deals that are not his own', () => {
     for (const t of targets) {
       expect(t.worth).toHaveLength(caps.length);
       for (const season of t.worth) expect(season).toHaveLength(t.weights.length);
-      expect(t.similar.length).toBeGreaterThan(0);
+      expect(t.weights).toHaveLength(80);
+      expect(t.similar).toHaveLength(15);
       for (const id of t.similar) expect(deals[id].name).not.toBe(t.name);
     }
   });

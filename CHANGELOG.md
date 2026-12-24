@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Make an offer: pick a player and a 2027-28 contract and see the chance he's worth it at every starting salary, the chance season by season, other lengths and options, and what the 15 most similar players signed for. That middle price missed the real first salary by 4.0% of the cap on 609 past deals, against 4.3% for a simple lookup.
+- Make an offer: pick a player and a 2027-28 contract and see the chance he's worth it at every starting salary, the chance season by season, other lengths and options, and what the 15 most similar players signed for. That middle price missed the real first salary by 3.8% of the cap on 609 past deals, against 4.2% for a simple lookup.
+- Past deals known only by their total now use what was really paid each season. Spread evenly, Giannis Antetokounmpo's 2021 deal started at 41% of the cap, over the 35% maximum.
 - Heights and birth dates now come from NBA.com rosters too (SportsDataverse). That filled in 349 missing heights, fixed ages that were a year low, and brought back 178 player-seasons that were left out for having no birth date.
 - The similar players named on a page are also closest in size, possessions, assists, rebounds and blocks, each once. Before, Rudy Gobert's closest match was Mike Dunleavy.
 - Players far below last season, usually because they're hurt, get a wider range for this season.

@@ -10,6 +10,7 @@ from .card import CAP
 
 SHOWN = 15          # deals looked at
 STAR = 15           # % of the cap: from here up, similar deals run low, because few players are that good
+TOP = 24            # % of the cap: close to a maximum salary, where the lookup does as well
 AGE_WINDOW = 3      # years older or younger. There are far fewer signings than seasons, so wider than the forecast's 2
 
 
@@ -41,15 +42,18 @@ def similar(model, deals, player_id, season, known_through, k=SHOWN, recent_wort
 
 def test(model, deals, first=2017):
     """For each deal: the middle first salary of the similar deals begun before it, against what he got. % of the cap."""
-    miss, lookup, inside, stars = [], [], [], []
+    miss, lookup, inside, stars, top = [], [], [], [], []
     for c in deals[deals.first_season >= first].itertuples():
         ask = (model, deals, c.player_id, c.first_season - 1, c.first_season - 2)
         pay = similar(*ask).pay
         miss.append(abs(pay.median() - c.pay))
         lookup.append(abs(similar(*ask, recent_worth_only=True).pay.median() - c.pay))
         inside.append(pay.quantile(.25) <= c.pay <= pay.quantile(.75))
+        top.append(c.pay >= TOP)
         if pay.median() >= STAR:
             stars.append(c.pay - pay.median())
+    miss, lookup, top = np.array(miss), np.array(lookup), np.array(top)
     return {"deals": len(miss), "first": first, "miss": float(np.mean(miss)), "miss_lookup": float(np.mean(lookup)),
             "inside_middle_half": float(np.mean(inside)), "star_pay": STAR, "stars": len(stars),
-            "stars_got_more": float(np.mean(stars))}
+            "stars_got_more": float(np.mean(stars)), "top_pay": TOP, "top": int(top.sum()),
+            "top_miss": float(miss[top].mean()), "top_miss_lookup": float(lookup[top].mean())}

@@ -18,7 +18,7 @@ OUT = "../src/data/offers.json"
 NOW, STARTED = 2026, 2027
 YEARS = np.arange(STARTED + 1, STARTED + 6)
 # The most a new deal can start at: a share of the cap set by seasons in the league, or 105% of his last salary if
-# that's more. https://basketball.realgm.com/analysis/248491/CBA-Encyclopedia-Individual-Maximum-Salaries
+# that's more, or what he's already signed for then. https://basketball.realgm.com/analysis/248491/CBA-Encyclopedia-Individual-Maximum-Salaries
 # Award winners can qualify for the next share up. That isn't in the data, and the page says so.
 MAX_SHARE = ((10, 35), (7, 30), (0, 25))
 CHECKS = [("Tyler Herro", 30, 5, .05, None), ("Giannis Antetokounmpo", 58, 5, .08, "PO"), ("Austin Reaves", 45, 5, 0, "TO")]
@@ -48,7 +48,7 @@ def main():
         got = sum(float(curve(worth_then.get((deal.player_id, y), 0.0))) * CAP[y] / 100 for y in seasons)
         return round(got / sum(deal.salaries_M[: len(seasons)]), 2)
 
-    players, used = [], {}
+    players, used, too_few = [], {}, []
     # Still on the injury adjustment, which an offer can't show: see run_all.py.
     out = {norm_name(c["player"]) for c in C.load() if c["return_season"]}
     for r in now.itertuples():
@@ -60,6 +60,9 @@ def main():
         if weighted_quantiles(share[:, [0]], w, [.9])[0, 0] < C.MIN_PAY:
             continue                    # even his good case is under the smallest offer the forecast is any good for
         near = signings.similar(model, deals, r.player_id, STARTED, NOW)
+        if len(comps) < model.k or len(near) < signings.SHOWN:
+            too_few.append(r.name)      # LeBron James at 43: almost nobody has played that long
+            continue
         used.update({int(i): d for i, d in zip(near.index, near.itertuples())})
         pay, options = (contracts.get(key, {}).get(k, {}) for k in ("salary", "option"))
         service = STARTED - int(debut[r.player_id]) + 1
@@ -68,7 +71,7 @@ def main():
             "name": r.name, "team": teams.get(key, r.team), "age": int(r.age) + 1,
             "salary_M": pay.get(STARTED), "next_M": pay.get(STARTED + 1), "next_option": options.get(STARTED + 1) or "",
             "service": service, "max_share": share_max,
-            "max_M": round(max(share_max * caps[0] / 100, 1.05 * pay.get(STARTED, 0)), 1),
+            "max_M": round(max(share_max * caps[0] / 100, 1.05 * pay.get(STARTED, 0), pay.get(STARTED + 1, 0)), 1),
             "weights": (1000 * w / w.max()).round().astype(int).tolist(),
             "worth": (10 * share.T).round().astype(int).tolist(),      # by season, then path: tenths of a % of the cap
             "similar": near.index.tolist()})
@@ -88,7 +91,7 @@ def main():
         "deals": {i: {"name": names[d.player_id], "began": season_label(d.first_season),
                       "pay": round(d.pay, 1), "back": back(d), "over": d.first_season + d.years - 1 <= NOW}
                   for i, d in sorted(used.items())},
-        "test": test, "checks": checks}, open(OUT, "w"), allow_nan=False, ensure_ascii=False, separators=(",", ":"))
+        "too_few": too_few, "test": test, "checks": checks}, open(OUT, "w"), allow_nan=False, ensure_ascii=False, separators=(",", ":"))
     print(f"offers: {len(players)} players, {len(used)} of {len(deals)} past deals shown;", test)
 
 

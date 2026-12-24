@@ -283,3 +283,15 @@ def test_similar_deals_were_known_before_the_offer():
     near = signings.similar(model, deals, pid, 2022, 2021)
     assert len(near) == signings.SHOWN
     assert near.first_season.max() <= 2022 and pid not in set(near.player_id)
+
+
+def test_no_deal_starts_above_the_league_maximum():
+    """35% of the cap, or 105% of the last salary. Deals known only by their total once broke this: spread evenly,
+    Giannis Antetokounmpo's 2021 deal started at 41%."""
+    from riskcard import nba, signings
+    from riskcard.nba_names import norm_name
+    df, salaries = value.add_value(nba.load()), pd.read_csv("data/salaries_by_season.csv")
+    paid = salaries.drop_duplicates(["k", "season"]).set_index(["k", "season"]).salary
+    for d in signings.load(df, salaries, "data/past_deals.csv", through=2026).itertuples():
+        before = 100 * paid.get((norm_name(d.name), d.first_season - 1), 0) / 1e6 / signings.CAP[d.first_season]
+        assert d.pay <= max(35, 1.05 * before) + 0.1, f"{d.name} {d.first_season}: {d.pay:.1f}% of the cap"

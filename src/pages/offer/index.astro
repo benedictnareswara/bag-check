@@ -5,13 +5,20 @@ import Search from '../../components/Search.astro';
 import Share from '../../components/Share.astro';
 import { bt, model, pct, slug, url } from '../../lib/data';
 import { MAX_YEARS, RAISES } from '../../lib/offer';
-import { caps, min, seasons, test } from '../../lib/offers';
+import { caps, deals, isFree, min, seasons, targets, test, tooFew } from '../../lib/offers';
 
 const DEFAULT = 'Tyler Herro';
 const raiseLabel = (r: number) => (r === 0 ? 'Same every year' : `${pct(Math.abs(r))} ${r > 0 ? 'up' : 'down'} a year`);
 const exact = (m: number) => `$${m.toFixed(1)}M`;
 /** A share of the cap, with what it comes to in the first season of the offer. */
 const cap = (share: number) => `${share.toFixed(1)}% of the cap (${exact((share * caps[0]) / 100)})`;
+const names = new Intl.ListFormat('en');
+/** The free agents whose similar players signed for the most. */
+const price = (similar: number[]) => similar.map((id) => deals[id].pay).sort((a, b) => a - b)[similar.length >> 1];
+const free = targets
+  .filter(isFree)
+  .sort((a, b) => price(b.similar) - price(a.similar))
+  .slice(0, 8);
 const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
 ---
 
@@ -65,9 +72,7 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
                 {y}%
               </span>
             ))}
-            <div class="market" data-market>
-              <span>Half of similar deals started here</span>
-            </div>
+            <div class="market" data-market></div>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" data-svg>
               <line x1="0" x2="100" y1="0" y2="0" />
               <line x1="0" x2="100" y1="50" y2="50" />
@@ -78,8 +83,13 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
           <input type="range" step="0.1" aria-label="First salary, in millions of dollars" data-in="start" />
           <div class="x num" aria-hidden="true" data-x></div>
         </div>
-        <p class="caption">Chance he's worth the whole deal, by first salary. Drag to change it.</p>
+        <p class="caption">
+          Chance he's worth the whole deal, by first salary. Drag to change it.{' '}
+          <span data-shaded>Half of similar deals started in the shaded part.</span>
+        </p>
+      </section>
 
+      <section class="deal" aria-label="Terms">
         <div class="terms">
           <label>
             First salary, $M
@@ -119,9 +129,21 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
           </fieldset>
         </div>
         <p class="small muted" data-t="limits"></p>
+        <p class="small muted" data-t="over38"></p>
         <Share title="Make an offer" text="" path="/offer/" label="Share this offer" />
       </section>
     </div>
+
+    <p class="free">
+      Free agents and player options in 2027:{' '}
+      {free.map((t, i) => (
+        <>
+          {i > 0 && ', '}
+          <a href={url(`/offer/?p=${slug(t.name)}`)}>{t.name}</a>
+        </>
+      ))}
+      . <a href={url('/free-agency-2027/')}>All 2027 free agents</a>
+    </p>
 
     <div class="pair">
       <section class="section">
@@ -227,16 +249,20 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
       What similar players signed for is a better guide to price than that lookup, by a little. On {test.deals} deals
       since {label(test.first)}, the middle one missed the real first salary by {cap(test.miss)}, and the lookup's by{' '}
       {cap(test.miss_lookup)}. It runs low for stars: where it was {test.star_pay}% of the cap or more, the player got{' '}
-      {cap(test.stars_got_more)} more on average.
+      {cap(test.stars_got_more)} more on average. On deals starting at {test.top_pay}% of the cap or more, the lookup
+      does as well.
     </p>
     <p>
       It doesn't know luxury tax, aprons, fit or medical reports, and it sees only part of what a good defender does.
       Offers start at {exact(min)}, {bt.min_pay}% of the cap. On smaller deals the forecast was no better than guessing.
+      {tooFew.length > 0 &&
+        ` ${names.format(tooFew)} ${tooFew.length > 1 ? 'are' : 'is'} left out, because too few players have lasted that long to compare with.`}
     </p>
     <p>
       Caps after {seasons[0]} are our guess: 7% growth a year. League limits come from{' '}
       <a href="https://basketball.realgm.com/analysis/248491/CBA-Encyclopedia-Individual-Maximum-Salaries">RealGM</a>{' '}
-      and <a href="https://www.hoopsrumors.com/2025/06/nba-maximum-salaries-for-2025-26.html">Hoops Rumors</a>.
+      and Hoops Rumors (<a href="https://www.hoopsrumors.com/2025/06/nba-maximum-salaries-for-2025-26.html">maximums</a>
+      , <a href="https://www.hoopsrumors.com/2018/06/hoops-rumors-glossary-over-38-rule.html">over-38 rule</a>).
     </p>
     <Credit />
   </section>
@@ -263,8 +289,12 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
   .desk {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
     gap: var(--s5) var(--s7);
     margin-top: var(--s5);
+  }
+  .price {
+    grid-area: 1 / 2 / 3;
   }
   .answer h2 {
     font: 800 2.2rem/1.05 var(--f-display);
@@ -301,7 +331,7 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
   }
   .area {
     position: relative;
-    height: clamp(190px, 26vw, 300px);
+    height: clamp(190px, 30vw, 390px);
   }
   .y {
     position: absolute;
@@ -328,19 +358,13 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
   }
+  .free {
+    margin-top: 32px;
+  }
   .market {
     position: absolute;
     inset-block: 0;
     background: var(--paper-2);
-  }
-  .market span {
-    position: absolute;
-    top: 6px;
-    left: 8px;
-    right: 4px;
-    font-size: 0.875rem;
-    line-height: 1.2;
-    color: var(--ink-3);
   }
   .drop {
     position: absolute;
@@ -528,6 +552,9 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
       grid-template-columns: minmax(0, 1fr);
       margin-top: var(--s4);
     }
+    .price {
+      grid-area: auto;
+    }
     .pair {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -588,14 +615,14 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
           ? `He has a ${exact(t.next_M)} option for 2027-28.`
           : t.next_option === 'TO'
             ? `His team has a ${exact(t.next_M)} option for 2027-28.`
-            : `Already signed for 2027-28, at ${exact(t.next_M)}.`;
+            : `Already signed for 2027-28 at ${exact(t.next_M)}, so this is a what-if.`;
     return `${t.age} years old in 2027-28.${now} ${next}`;
   }
 
   function show(t: Shown) {
     const market = spread(t.similar.map((d) => (d.pay * caps[0]) / 100));
     const inside = (v: number) => Math.min(t.max_M, Math.max(min, Math.round(v * 10) / 10));
-    const usual: Offer = { start: inside(market[1]), years: 4, raise: 0.05, option: '' };
+    const usual: Offer = { start: inside(market[1]), years: t.age >= 35 ? 2 : 4, raise: 0.05, option: '' };
     let offer = fromLink(location.search, usual, min, t.max_M);
     const across = (v: number) => (100 * (Math.min(t.max_M, Math.max(min, v)) - min)) / (t.max_M - min);
 
@@ -607,22 +634,27 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
     $('.team-chip').style.setProperty('--team', t.color);
     write('facts', facts(t));
     const band = $('[data-market]');
+    band.hidden = $('[data-shaded]').hidden = market[2] <= min || market[0] >= t.max_M;
     band.style.left = `${across(market[0])}%`;
     band.style.width = `${across(market[2]) - across(market[0])}%`;
+    const count = t.similar.length;
+    const played = t.similar.filter((d) => d.back != null);
     write(
       'market',
-      `The middle one of these ${t.similar.length} deals started at ${exact(market[1])}, and half of them between ` +
-        `${exact(market[0])} and ${exact(market[2])}. ` +
-        `${t.similar.filter((d) => d.back != null && d.back >= 1).length} of the ` +
-        `${t.similar.filter((d) => d.back != null).length} with a season played have been worth what they cost.`,
+      `The middle one of these ${count} deals started at ${exact(market[1])}, and half of them between ` +
+        `${exact(market[0])} and ${exact(market[2])}.${market[1] > t.max_M ? " That's over his maximum." : ''} ${played.filter((d) => d.back! >= 1).length} of the ` +
+        `${played.length} with a season played have been worth what they cost.`,
     );
     const seasonsIn = t.max_share === 35 ? '10 or more' : t.max_share === 30 ? '7 to 9' : 'up to 6';
+    const why =
+      t.max_M <= (t.max_share * caps[0]) / 100 + 0.1
+        ? `${t.max_share}% of the cap for ${seasonsIn} seasons in the league`
+        : t.next_M && t.next_M >= t.max_M
+          ? 'which he already gets for 2027-28'
+          : '105% of his last salary';
     write(
       'limits',
-      `The most he can start at is ${exact(t.max_M)}` +
-        (t.max_M > (t.max_share * caps[0]) / 100 + 0.1
-          ? ', 105% of his last salary.'
-          : `, ${t.max_share}% of the cap for ${seasonsIn} seasons in the league.`) +
+      `The most he can start at is ${exact(t.max_M)}, ${why}.` +
         (t.max_share < 35 ? ' An award like All-NBA can raise that, which this page leaves out.' : '') +
         ' Only his own team can offer a fifth year or raises over 5%.',
     );
@@ -720,6 +752,13 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
           .map((i) => `${Math.round(points[i][1])}% at $${Math.round(min + ((t.max_M - min) * i) / 120)}M`)
           .join(', ')}.`,
       );
+      const lastAge = t.age + offer.years - 1;
+      write(
+        'over38',
+        offer.years >= 4 && lastAge >= 38
+          ? `He'd be ${lastAge} in the last season. The league's over-38 rule can move that pay into the earlier seasons' cap hits.`
+          : '',
+      );
       raise.value = String(offer.raise);
       const pressed = (key: string, value: string) =>
         root
@@ -776,6 +815,7 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
     .then(show)
     .catch(() => {
+      load.style.minHeight = '0';
       load.textContent = "That player didn't load, or he's one this page can't price. Search for another one above.";
     });
 </script>
