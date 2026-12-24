@@ -33,15 +33,17 @@ const slugs = new Set(targets.map((t) => slug(t.name)));
 export const isFree = (t: Target) => t.next_M == null || t.next_option === 'PO';
 export const canOffer = (playerSlug: string) => slugs.has(playerSlug);
 
-/** Every player at the price similar players signed for, highest first. `cases` is his worth over the deal. */
+/** Every player at the price similar players signed for, highest first. `similarPay` is where the middle half of
+ * similar deals started, `cases` is his worth over the deal. */
 export const priced = targets
   .map((t) => {
-    const middle = spread(t.similar.map((id) => (deals[id].pay * caps[0]) / 100))[1];
+    const [low, middle, high] = spread(t.similar.map((id) => (deals[id].pay * caps[0]) / 100));
     const offer = usualOffer(allowed(middle, min, t.max_M), t.age);
     return {
       ...t,
       page: url(`/offer/?p=${slug(t.name)}`),
       start: offer.start,
+      similarPay: [low, high],
       years: offer.years,
       total: total(offer),
       chance: judge(t, offer, caps).chance,

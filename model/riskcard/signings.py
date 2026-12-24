@@ -1,17 +1,20 @@
 """What similar players signed for.
 
-The forecast says what a player should be worth. This says what teams have paid players like him: the deals that the
-most similar players, by the same measure of similarity as the forecast, began the next season. Deals still running
-count, since their price is known even if their result isn't.
+The forecast says what a player should be worth. This says what teams have paid players like him. Teams pay for points
+and minutes too, not only for what wins games, so the deals are matched on the price a player's numbers usually bring,
+then on size and role. Deals still running count, since their price is known even if their result isn't.
 """
 import numpy as np
+import pandas as pd
 from .backtest import all_contracts
 from .card import CAP
 
 SHOWN = 15          # deals looked at
-STAR = 15           # % of the cap: from here up, similar deals run low, because few players are that good
-TOP = 24            # % of the cap: close to a maximum salary, where the lookup does as well
+TOP = 24            # % of the cap: close to a maximum salary
 AGE_WINDOW = 3      # years older or younger. There are far fewer signings than seasons, so wider than the forecast's 2
+PRICED = ["pts", "ast", "reb", "blk", "min", "worth", "age"]     # what the usual price is worked out from
+ROLE = ["height", "ast", "reb", "blk"]
+PRICE_WEIGHT = 5     # how much a gap in price counts against the same gap in size and role
 
 
 def load(df, salaries, path, through):
@@ -24,36 +27,47 @@ def load(df, salaries, path, through):
     return d[[(c.player_id, c.first_season - 1) in played for c in d.itertuples()]].reset_index(drop=True)
 
 
-def similar(model, deals, player_id, season, known_through, k=SHOWN, recent_worth_only=False):
-    """The k deals begun by `known_through` + 1 whose players, the season before, were most like him in `season`.
-    recent_worth_only is the simple lookup this is compared with."""
-    Z, _ = model._view(known_through)
-    f, i = model.feat, model.row(player_id, season)
-    d = deals[(deals.first_season <= known_through + 1) & (deals.player_id != player_id)]
-    rows = np.array([model.row(c.player_id, c.first_season - 1) for c in d.itertuples()])
-    near = np.abs(f.age.to_numpy()[rows] - f.age[i]) <= AGE_WINDOW
-    d, rows = d[near], rows[near]
-    if recent_worth_only:
-        apart = np.abs(f.val_w.to_numpy()[rows] - f.val_w[i])
+def profiles(model):
+    """Each player-season as teams see it that summer: per-game numbers over three seasons, the latest counting most,
+    with recent worth, age and height."""
+    df = model.df.assign(reb=model.df.oreb + model.df.dreb)
+    counts = ["gp", "min", "pts", "ast", "reb", "blk"]
+    recent = [df[["player_id"]].join(df[counts] * w).assign(season=df.season + k) for k, w in enumerate((5, 3, 2))]
+    total = pd.concat(recent).groupby(["player_id", "season"]).sum()
+    who = model.feat.set_index(["player_id", "season"])[["age", "height", "val_w"]].rename(columns={"val_w": "worth"})
+    return total[counts[1:]].div(total.gp.clip(lower=1), axis=0).join(who, how="inner")
+
+
+def usual_price(deals, x, pay, ridge=3.0):
+    """The first salary numbers like these usually bring: a straight-line fit on the deals given."""
+    z = (deals - deals.mean()) / deals.std()
+    fit = np.linalg.solve(z.T @ z + ridge * np.eye(z.shape[1]), z.T @ (pay - pay.mean()))
+    return pay.mean() + (x - deals.mean()) / deals.std() @ fit
+
+
+def similar(who, deals, player_id, season, begun_by, k=SHOWN, points_only=False):
+    """The k deals begun by `begun_by` whose players, the season before, were most like him in `season`.
+    points_only is the simple lookup this is compared with: points per game, at about his age."""
+    d = deals[(deals.first_season <= begun_by) & (deals.player_id != player_id)]
+    then = who.loc[list(zip(d.player_id, d.first_season - 1))].set_index(d.index)
+    him = who.loc[(player_id, season)]
+    if points_only:
+        apart = (then.pts - him.pts).abs()
     else:
-        apart = np.sqrt(((Z[rows] - Z[i]) ** 2 * model.wts).sum(1))
-    return d.iloc[np.argsort(apart, kind="stable")[:k]]
+        price = usual_price(then[PRICED], then[PRICED], d.pay)
+        gap = (price - usual_price(then[PRICED], him[PRICED], d.pay)) / price.std()
+        role = ((then[ROLE] - him[ROLE]) / then[ROLE].std()).fillna(0)
+        apart = PRICE_WEIGHT * gap ** 2 + (role ** 2).mean(axis=1)
+    return d.loc[apart[(then.age - him.age).abs() <= AGE_WINDOW].sort_values(kind="stable").index[:k]]
 
 
-def test(model, deals, first=2017):
+def test(who, deals, first=2017):
     """For each deal: the middle first salary of the similar deals begun before it, against what he got. % of the cap."""
-    miss, lookup, inside, stars, top = [], [], [], [], []
-    for c in deals[deals.first_season >= first].itertuples():
-        ask = (model, deals, c.player_id, c.first_season - 1, c.first_season - 2)
-        pay = similar(*ask).pay
-        miss.append(abs(pay.median() - c.pay))
-        lookup.append(abs(similar(*ask, recent_worth_only=True).pay.median() - c.pay))
-        inside.append(pay.quantile(.25) <= c.pay <= pay.quantile(.75))
-        top.append(c.pay >= TOP)
-        if pay.median() >= STAR:
-            stars.append(c.pay - pay.median())
-    miss, lookup, top = np.array(miss), np.array(lookup), np.array(top)
-    return {"deals": len(miss), "first": first, "miss": float(np.mean(miss)), "miss_lookup": float(np.mean(lookup)),
-            "inside_middle_half": float(np.mean(inside)), "star_pay": STAR, "stars": len(stars),
-            "stars_got_more": float(np.mean(stars)), "top_pay": TOP, "top": int(top.sum()),
-            "top_miss": float(miss[top].mean()), "top_miss_lookup": float(lookup[top].mean())}
+    d = deals[deals.first_season >= first]
+    ask = [(who, deals, c.player_id, c.first_season - 1, c.first_season - 1) for c in d.itertuples()]
+    low, middle, high = np.array([similar(*a).pay.quantile([.25, .5, .75]) for a in ask]).T
+    miss, top = (middle - d.pay).abs(), d.pay >= TOP
+    lookup = (np.array([similar(*a, points_only=True).pay.median() for a in ask]) - d.pay).abs()
+    return {"deals": len(d), "first": first, "miss": miss.mean(), "miss_lookup": lookup.mean(),
+            "inside_middle_half": d.pay.between(low, high).mean(),
+            "top_pay": TOP, "top": int(top.sum()), "top_miss": miss[top].mean(), "top_miss_lookup": lookup[top].mean()}
