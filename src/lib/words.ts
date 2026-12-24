@@ -1,5 +1,5 @@
 // Plain-language sentences for a risk card. Every card's lead must make sense on its own.
-import { dots, forPlayer, lastName, money, teamName, type Card } from './data';
+import { dots, forPlayer, lastName, longDate, money, seasonNow, teamName, type Card } from './data';
 
 const perYear = (c: Card) => {
   const [first, last] = c.seasons.split(' to ').map((s) => +s.slice(0, 4));
@@ -25,4 +25,12 @@ export function summary(c: Card) {
     middle: `In the middle case he ends up ${versusPay(c.surplus_p50_M)} over the ${c.featured ? 'deal' : 'rest of the deal'}.`,
     cases: `In a bad case (1 in 10) he's ${versusPay(c.surplus_p10_M)}. In a good case (1 in 10) he's ${versusPay(c.surplus_p90_M)}.`,
   };
+}
+
+/** Which seasons a card's forecast starts from. Null when every season of the deal has been played. */
+export function basis(c: Card) {
+  if (!c.projected_from) return null;
+  return c.projected_from === seasonNow.season
+    ? `this season's games through ${longDate(seasonNow.fetched)} and the two seasons before it`
+    : `${c.projected_from} and the two seasons before it`;
 }

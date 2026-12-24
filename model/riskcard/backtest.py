@@ -19,7 +19,7 @@ that were over when the deal began. Three things don't:
 import numpy as np
 import pandas as pd
 from .card import CAP
-from .comps import weighted_quantiles
+from .comps import range_error, weighted_quantiles
 from .nba_names import norm_name
 from .value import ROOKIE_SEASONS, MarketCurve
 
@@ -108,6 +108,34 @@ def all_contracts(df, salaries, path, first=2013, last=LAST_PAID):
     return d[(d.first_season >= first) & (d.first_season + d.years - 1 <= last)].reset_index(drop=True)
 
 
+def lookup(model, player_id, season, horizon, known_through):
+    """The benchmark: a forecast from recent worth and age alone. Take the past players within two years of his age
+    whose recent worth is closest to his, as many as the model uses, and give him the changes they went through."""
+    f, i = model.feat, model.row(player_id, season)
+    ok = ((f.age - f.age[i]).abs() <= 2) & (f.season + horizon <= known_through) & (f.player_id != player_id) & (f.min_w > 0)
+    idx = np.flatnonzero(ok)
+    idx = idx[np.argsort(np.abs(f.val_w.to_numpy()[idx] - f.val_w[i]), kind="stable")[: model.k]]
+    change = model.fut[idx][:, :horizon] - f.val_w.to_numpy()[idx][:, None]
+    return np.clip(f.val_w[i] + change, 0, None)
+
+
+def against_lookup(model, df, first=2013, min_minutes=1000, horizon=3):
+    """Model and lookup on every regular player, with a contract in the test or not. Error of the ranges, % of cap."""
+    val, errors = df.set_index(["player_id", "season"]).value_pct_cap, []
+    for r in df[(df["min"] >= min_minutes) & df.season.between(first, df.season.max() - 1)].itertuples():
+        ahead = min(horizon, df.season.max() - r.season)
+        t, comps, paths = model.project(r.player_id, r.season, horizon=ahead, known_through=r.season)
+        if len(comps) < 30 or np.isnan(paths).any():
+            continue
+        simple = lookup(model, r.player_id, r.season, ahead, r.season)
+        for h in range(ahead):
+            got = val.get((r.player_id, r.season + h + 1), 0.0)
+            errors.append((range_error(paths[:, h], comps.weight.to_numpy(), got),
+                           range_error(simple[:, h], np.ones(len(simple)), got)))
+    model_error, lookup_error = np.mean(errors, axis=0)
+    return {"forecasts": len(errors), "error": model_error, "error_lookup": lookup_error}
+
+
 def run(model, df, contracts, qs=(0.1, 0.5, 0.9)):
     """Returns (years, deals). Deals too early for a strict test (no past players whose next seasons were over by
     then) are skipped."""
@@ -128,22 +156,27 @@ def run(model, df, contracts, qs=(0.1, 0.5, 0.9)):
         seasons = np.arange(c.first_season, c.first_season + c.years)
         caps = np.array([CAP[s] for s in seasons])
         sal = np.array(c.salaries_M)
-        M = curve(paths)
-        band = weighted_quantiles(M, w, np.array(qs))
+        M, S = curve(paths), curve(lookup(model, c.player_id, base, c.years, base))
+        even = np.ones(len(S))
+        band, simple = weighted_quantiles(M, w, np.array(qs)), weighted_quantiles(S, even, np.array(qs))
         actual = curve(np.array([val.get((c.player_id, s), 0.0) for s in seasons]))
         last_mkt = curve(np.array([val.get((c.player_id, base), 0.0)]))[0]
         pay = float((100 * sal / caps).mean())
         for j, s in enumerate(seasons):
             year_rows.append({"name": c["name"], "first_season": c.first_season, "year": j + 1, "cap_M": caps[j],
                               "p10": band[j, 0], "p50": band[j, 1], "p90": band[j, 2], "actual": actual[j],
-                              "pay_pct_cap": pay, "persist": last_mkt})
+                              "pay_pct_cap": pay, "persist": last_mkt, "error": range_error(M[:, j], w, actual[j]),
+                              "error_lookup": range_error(S[:, j], even, actual[j]),
+                              "inside_lookup": simple[j, 0] <= actual[j] <= simple[j, 2]})
         surplus = (M * caps / 100).sum(1) - sal.sum()
         q = weighted_quantiles(surplus[:, None], w, np.array([.1, .5, .9]))[0]
+        surplus_lookup = (S * caps / 100).sum(1) - sal.sum()
         deal_rows.append({"name": c["name"], "first_season": c.first_season, "years": c.years,
                           "total_M": sal.sum().round(1), "pay_pct_cap": pay,
                           "p_worth_it": float((w * (surplus >= 0)).sum() / w.sum()),
                           "proj_surplus_p10": float(q[0]), "proj_surplus_p50": float(q[1]), "proj_surplus_p90": float(q[2]),
                           "actual_surplus": float((actual * caps / 100).sum() - sal.sum()),
+                          "p_lookup": float((surplus_lookup >= 0).mean()), "lookup_surplus": float(np.median(surplus_lookup)),
                           "persist_surplus": float((last_mkt * caps / 100).sum() - sal.sum()),
                           **{k: c[k] for k in ("verified", "source") if k in c}})
     years, deals = pd.DataFrame(year_rows), pd.DataFrame(deal_rows)
@@ -177,7 +210,43 @@ def skill(deals):
     brier = lambda p: float(((p - won) ** 2).mean())
     model, average = brier(deals.p_worth_it), brier(won.mean())
     return {"deals": len(deals), "brier": model, "brier_average": average,
-            "brier_repeat": brier((deals.persist_surplus >= 0).astype(float)), "skill": 1 - model / average}
+            "brier_lookup": brier(deals.p_lookup), "brier_repeat": brier((deals.persist_surplus >= 0).astype(float)), "skill": 1 - model / average}
+
+
+def by_price(deals, edges=(0, 1, 1.25, 1.5, np.inf)):
+    """Did paying more than the forecast's middle case matter? Deals grouped by pay over the worth in the middle."""
+    ratio = deals.total_M / (deals.total_M + deals.proj_surplus_p50).clip(lower=0.1)
+    groups = deals.groupby(pd.cut(ratio, edges), observed=True)
+    return [{"from": k.left, "to": k.right if np.isfinite(k.right) else None, "deals": len(g),
+             "paid_off": g.worth_it.mean(), "predicted": g.p_worth_it.mean()} for k, g in groups]
+
+
+def after_short_seasons(model, df, salaries, first=2014, max_minutes=800, was_worth=5):
+    """What became of players who had been worth `was_worth`% of the cap, then lost most of a season, and were still
+    paid the year after. Average worth (% of cap) before, after, and as forecast from the short season."""
+    val = df.set_index(["player_id", "season"]).value_pct_cap
+    paid, rows = set(zip(salaries.k, salaries.season)), []
+    for r in df[df.season.between(first, df.season.max() - 1) & (df["min"] < max_minutes)].itertuples():
+        before = max(val.get((r.player_id, r.season - i), 0.0) for i in (1, 2))
+        if before < was_worth or (norm_name(r.name), r.season + 1) not in paid:
+            continue
+        t, comps, paths = model.project(r.player_id, r.season, horizon=1, known_through=r.season)
+        rows.append((before, val.get((r.player_id, r.season + 1), 0.0), comps.weight.to_numpy() @ paths[:, 0]))
+    before, after, forecast = np.mean(rows, axis=0)
+    return {"players": len(rows), "before": before, "after": after, "forecast": forecast}
+
+
+def team_moves(df, gap=6, min_minutes=800):
+    """How worth changes when a player joins a much better or much worse team (points a game), against players who
+    stayed put. A team's margin includes his own play, so this is a rough guide."""
+    margin = df.groupby(["season", "team"]).pm.sum() / 5 / 82
+    d = df[df["min"] >= min_minutes][["player_id", "season", "team", "value_pct_cap"]]
+    d = d.assign(margin=margin.reindex(pd.MultiIndex.from_frame(d[["season", "team"]])).to_numpy())
+    d = d.merge(d.assign(season=d.season - 1), on=["player_id", "season"], suffixes=("", "_next"))
+    change, moved = d.margin_next - d.margin, d.team != d.team_next
+    worth = d.value_pct_cap_next - d.value_pct_cap
+    row = lambda keep: {"moves": int(keep.sum()), "change": worth[keep].mean()}
+    return {"gap": gap, "worse": row(moved & (change <= -gap)), "better": row(moved & (change >= gap)), "stayed": row(~moved)}
 
 
 def summarize(years, deals):
@@ -192,6 +261,9 @@ def summarize(years, deals):
             "miss_season_pct_cap": miss("p50").mean(), "miss_season_pct_cap_repeat": miss("persist").mean(),
             "miss_season_M": (miss("p50") * years.cap_M / 100).mean(),
             "miss_season_M_repeat": (miss("persist") * years.cap_M / 100).mean(),
+            "error": years.error.mean(), "error_lookup": years.error_lookup.mean(), "inside_lookup": years.inside_lookup.mean(),
             "miss_deal_M": (deals.proj_surplus_p50 - deals.actual_surplus).abs().mean(),
+            "miss_deal_M_lookup": (deals.lookup_surplus - deals.actual_surplus).abs().mean(),
+            "miss_deal_M_pay": deals.actual_surplus.abs().mean(),
             "miss_deal_M_repeat": (deals.persist_surplus - deals.actual_surplus).abs().mean(),
             "corr_surplus": deals.proj_surplus_p50.corr(deals.actual_surplus)}

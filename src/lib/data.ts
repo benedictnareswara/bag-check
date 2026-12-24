@@ -9,9 +9,11 @@ import faRaw from '../data/fa2027.json';
 import btSummaryRaw from '../data/bt_summary.json';
 import btCoverageRaw from '../data/bt_coverage.json';
 import btCalRaw from '../data/bt_calibration.json';
+import btMidseasonRaw from '../data/bt_midseason.json';
 import btDealsRaw from '../data/bt_deals.json';
 import achillesRaw from '../data/achilles.json';
 import modelRaw from '../data/model.json';
+import nowRaw from '../data/season_now.json';
 
 export type Card = (typeof cardsRaw)[number];
 /** Best chance first; the bigger middle case breaks a tie. */
@@ -25,9 +27,13 @@ export const fa2027 = [...faRaw].sort((a, b) => b.four_year_p50_M - a.four_year_
 export const bt = btSummaryRaw[0];
 export const btCoverage = btCoverageRaw;
 export const btCalibration = btCalRaw;
+/** The same test a third of the way into a season, which is where a December forecast stands. */
+export const btMidseason = btMidseasonRaw;
 export const btDeals = btDealsRaw;
 export const achilles = achillesRaw;
 export const model = modelRaw;
+/** The season being played, and the date its stats were last read. */
+export const seasonNow = nowRaw;
 /** Which contracts get a card. Used wherever the site says what it covers. */
 export const COVERAGE = `two or more seasons left and average pay of at least ${model.min_pay}% of the cap`;
 

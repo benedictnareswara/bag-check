@@ -1,147 +1,150 @@
 ---
 import Base from '../layouts/Base.astro';
-import { bt, btCoverage, btCalibration, btDeals, money, pct } from '../lib/data';
+import Calibration from '../components/Calibration.astro';
+import { bt, btCoverage, btCalibration, btDeals, btMidseason, chance, model, money, pct } from '../lib/data';
+const { running, brier: december } = btMidseason;
+const surest = running.calibration[running.calibration.length - 1];
+const least = running.calibration[0];
 const unlikely = btCalibration[0];
 const likely = btCalibration[btCalibration.length - 1];
-const CAP_NOW = 165; // $M, 2026-27
-// Calibration chart: predicted chance vs share that actually paid off, dot size by number of deals.
-const W = 420,
-  H = 420,
-  p = 64;
-const sx = (v: number) => p + v * (W - 2 * p);
-const sy = (v: number) => H - p - v * (H - 2 * p);
-const maxN = Math.max(...btCalibration.map((r) => r.deals));
-const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
+const checks = running.checks.toLocaleString('en-US');
+const n3 = (v: number) => v.toFixed(3);
+const ranges = bt.regulars;
 ---
 
 <Base
   title="Scorecard"
-  description={`How Bag Check's forecasts did on ${bt.deals} past NBA contracts, each forecast from only the seasons before it: range, calibration and accuracy.`}
+  description={`How Bag Check's forecasts did on past NBA contracts, each made only from what had happened by then, next to a simple lookup and to guessing.`}
   path="/scorecard/"
 >
   <h1>Scorecard</h1>
   <p class="lede">
-    Before trusting a forecast, check its record. We ran the model on {bt.deals} contracts that began between {bt.first}{' '}
-    and {bt.last}. Each forecast used only seasons that were over when the deal began. Then we compared it with what
-    happened.
+    Before trusting a forecast, check its record. We replayed ours on past contracts, using only what had happened by
+    then, and put it next to a simple lookup that knows just two things: a player's recent worth and his age.
   </p>
 
-  <dl class="kpis num">
-    <div>
-      <dt>Seasons inside the 8-in-10 range</dt>
-      <dd>{pct(bt.inside)}</dd>
-      <dd class="small muted note">
-        Target 80%. {pct(bt.above)} came in above, {pct(bt.below)} below.
-      </dd>
-    </div>
-    <div>
-      <dt>Brier score (lower is better)</dt>
-      <dd>{bt.brier.toFixed(3)}</dd>
-      <dd class="small muted note">
-        Always guessing the average scores {bt.brier_average.toFixed(3)}. A perfect forecast scores 0.
-      </dd>
-    </div>
-    <div>
-      <dt>Average miss per season</dt>
-      <dd>{bt.miss_season_pct_cap.toFixed(1)}% of the cap</dd>
-      <dd class="small muted note">
-        About {money((bt.miss_season_pct_cap * CAP_NOW) / 100)} today. "Last season repeats" misses by{' '}
-        {bt.miss_season_pct_cap_repeat.toFixed(1)}%.
-      </dd>
-    </div>
-  </dl>
+  <div class="tbl-wrap record" tabindex="0" role="region" aria-label="Test scores, scrolls sideways">
+    <table>
+      <thead>
+        <tr>
+          <th class="l">Test</th>
+          <th>Bag Check</th>
+          <th>Simple lookup</th>
+          <th>Guessing the average</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="rowgroup" colspan="4" class="l group">
+            Is the deal worth it? Brier score, lower is better
+          </th>
+        </tr>
+        <tr>
+          <td class="l">When it began ({bt.deals} deals)</td>
+          <td>{n3(bt.brier)}</td>
+          <td>{n3(bt.brier_lookup)}</td>
+          <td>{n3(bt.brier_average)}</td>
+        </tr>
+        <tr>
+          <td class="l">
+            Partway through, like the cards here ({running.deals} deals, {checks} checks)
+          </td>
+          <td>{n3(running.brier)}</td>
+          <td>{n3(running.brier_lookup)}</td>
+          <td>{n3(running.brier_average)}</td>
+        </tr>
+        <tr>
+          <th scope="rowgroup" colspan="4" class="l group">
+            How good are the ranges?
+          </th>
+        </tr>
+        <tr>
+          <td class="l">Seasons inside the 8-in-10 range (target 80%)</td>
+          <td>{pct(bt.inside)}</td>
+          <td>{pct(bt.inside_lookup)}</td>
+          <td></td>
+        </tr>
+        <tr>
+          <td class="l">Average error on these contracts, % of the cap</td>
+          <td>{bt.error.toFixed(2)}</td>
+          <td>{bt.error_lookup.toFixed(2)}</td>
+          <td></td>
+        </tr>
+        <tr>
+          <td class="l">Average error on every regular player, % of the cap</td>
+          <td>{ranges.error.toFixed(2)}</td>
+          <td>{ranges.error_lookup.toFixed(2)}</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>
+      <strong>On contracts, the simple lookup does as well.</strong> It takes the {model.comps} past players of his age
+      whose recent worth was closest to his and copies what happened to them. Our model's ranges are{' '}
+      {pct(1 - ranges.error / ranges.error_lookup)} more accurate across all regular players, but that edge doesn't show
+      in which deals pay off. So there's no secret formula here. What you get is every contract measured the same way,
+      with a range you can check.
+    </p>
+  </div>
 
-  <section class="section two">
-    <div>
-      <div class="section-head">
-        <h2>Calibration</h2>
+  <section class="section">
+    <div class="section-head">
+      <h2>Do the chances come true?</h2>
+    </div>
+    <div class="two">
+      <div>
+        <h3>When the deal began</h3>
+        <Calibration unit="deals" rows={btCalibration.map((r) => ({ ...r, n: r.deals }))} />
+        <p class="small">
+          The {unlikely.deals} deals given under a 20% chance paid off {pct(unlikely.actual)} of the time, and we
+          expected {pct(unlikely.predicted)}. The {likely.deals} given over 80% paid off {pct(likely.actual)} of the
+          time, and we expected {pct(likely.predicted)}.
+        </p>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Predicted chance against the share of deals that paid off.">
-        {ticks.map((t) => (
-          <g>
-            <line x1={sx(t)} x2={sx(t)} y1={sy(0)} y2={sy(1)} stroke="var(--rule)" />
-            <line x1={sx(0)} x2={sx(1)} y1={sy(t)} y2={sy(t)} stroke="var(--rule)" />
-            <text
-              x={sx(t)}
-              y={H - p + 24}
-              text-anchor="middle"
-              font-size="19"
-
-              fill="var(--ink-3)"
-            >
-              {Math.round(t * 100)}%
-            </text>
-            <text
-              x={p - 8}
-              y={sy(t) + 4}
-              text-anchor="end"
-              font-size="19"
-
-              fill="var(--ink-3)"
-            >
-              {Math.round(t * 100)}%
-            </text>
-          </g>
-        ))}
-        <line x1={sx(0)} y1={sy(0)} x2={sx(1)} y2={sy(1)} stroke="var(--ink-3)" stroke-dasharray="4 4" />
-        <text x={sx(0.62)} y={sy(0.55)} font-size="19" fill="var(--ink-3)">
-          perfect
-        </text>
-        {btCalibration.map((r) => (
-          <circle
-            cx={sx(r.predicted)}
-            cy={sy(r.actual)}
-            r={5 + 14 * Math.sqrt(r.deals / maxN)}
-            fill="var(--ink-2)"
-            fill-opacity=".75"
-            stroke="var(--paper)"
-          >
-            <title>{`Predicted ${pct(r.predicted)}, actual ${pct(r.actual)}, ${r.deals} deals`}</title>
-          </circle>
-        ))}
-        <text x={W / 2} y={H - 8} text-anchor="middle" font-size="19" fill="var(--ink-2)">
-          Predicted chance
-        </text>
-        <text transform={`translate(18 ${H / 2}) rotate(-90)`} text-anchor="middle" font-size="19" fill="var(--ink-2)">
-          Share that paid off
-        </text>
-      </svg>
-      <p class="small">
-        Dots on the line mean the chances were right. The {unlikely.deals} deals it gave under a 20% chance paid off{' '}
-        {pct(unlikely.actual)} of the time, and it expected {pct(unlikely.predicted)}. The {likely.deals} it gave over
-        80% paid off {pct(likely.actual)} of the time, and it expected {pct(likely.predicted)}.
-      </p>
-    </div>
-    <div>
-      <div class="section-head">
-        <h2>Range held, by contract year</h2>
+      <div>
+        <h3>Partway through</h3>
+        <Calibration unit="checks" rows={running.calibration.map((r) => ({ ...r, n: r.checks }))} />
+        <p class="small">
+          What was left of each deal, judged a third of the way into every season it ran, about where a December
+          forecast stands. Of the {least.checks} given under 5%, {pct(least.actual)} paid off. Of the {surest.checks}{' '}
+          given over 95%, {pct(surest.actual)} did. The same deal counts once for each of its seasons.
+        </p>
       </div>
-      <table>
-        <thead>
+    </div>
+    <p class="small muted">Dots on the line mean the chances were right. Bigger dots stand for more deals.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Range held, by contract year</h2>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Contract year</th>
+          <th class="l">Inside the 8-in-10 range</th>
+        </tr>
+      </thead>
+      <tbody>
+        {btCoverage.map((r) => (
           <tr>
-            <th>Contract year</th>
-            <th class="l">Inside the 8-in-10 range</th>
+            <td>Year {r.contract_year}</td>
+            <td class="l">
+              <span class="cov">
+                <i style={`width:${100 * r.inside_band}%`}></i>
+                <b></b>
+              </span>{' '}
+              {pct(r.inside_band)}
+            </td>
           </tr>
-        </thead>
-        <tbody>
-          {btCoverage.map((r) => (
-            <tr>
-              <td>Year {r.contract_year}</td>
-              <td class="l">
-                <span class="cov">
-                  <i style={`width:${100 * r.inside_band}%`}></i>
-                  <b></b>
-                </span>{' '}
-                {pct(r.inside_band)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p class="small muted">
-        The mark shows the 80% target. Year 5 rests on only {btCoverage[btCoverage.length - 1].seasons} seasons.
-      </p>
-    </div>
+        ))}
+      </tbody>
+    </table>
+    <p class="small muted">
+      The mark shows the 80% target. Year 5 rests on only {btCoverage[btCoverage.length - 1].seasons} seasons.
+    </p>
   </section>
 
   <section class="section">
@@ -173,29 +176,36 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
   </section>
 
   <section class="section prose">
-    <h2>Is it better than a simple rule?</h2>
+    <h2>Does pay above the middle case matter?</h2>
     <p>
-      On the yes-or-no question alone, no. We fitted a rule that knows only two things: what a player was worth last
-      season and what the deal pays. On the {bt.rule.deals} deals where it had enough history, the rule scores{' '}
-      {bt.rule.brier_rule.toFixed(3)} and the model {bt.rule.brier.toFixed(3)}, which is a tie.
+      Yes. When a team paid no more than our middle case for the whole deal, {pct(bt.by_price[0].paid_off)} of deals
+      paid off. When it paid over one and a half times that, {pct(bt.by_price[bt.by_price.length - 1].paid_off)} did.
+      Our middle case missed what a player turned out to be worth by {money(bt.miss_deal_M)} a deal on average, and what
+      the team paid missed it by {money(bt.miss_deal_M_pay)}. The lookup's middle case does as well as ours.
     </p>
+    <h2>Does this season help?</h2>
     <p>
-      The model earns its place on the questions the rule can't answer: how wide the range is each season, how a deal
-      ages, what an option is worth, and what salary would be fair before anyone names a price.
+      It does. Forecasts here read this season's games so far. On {december.deals} past deals that began the next
+      summer, the Brier score a third of the way into the season was {n3(december.so_far)}. Ignoring the season, it was{' '}
+      {n3(december.ignored)}, and once the season was over it was {n3(december.over)}.
     </p>
     <h2>Where not to trust it</h2>
     <ul>
       <li>
-        <strong>Long, famous deals.</strong> On deals of four or five years it's only a little better than guessing the
-        average. On the {bt.verified.deals} we checked against news reports, which are mostly long and large, it was no
-        better ({bt.verified.brier.toFixed(3)} against {bt.verified.brier_average.toFixed(3)}). When it gave one of
-        those under a 20% chance, {pct(bt.verified_unlikely.actual)} still paid off, and it expected{' '}
-        {pct(bt.verified_unlikely.predicted)}.
+        <strong>Long, famous deals.</strong> On the {bt.verified.deals} deals we checked against news reports, which are
+        mostly long and large, the forecast at signing was no better than guessing ({n3(bt.verified.brier)} against{' '}
+        {n3(bt.verified.brier_average)}). Low chances were too low: judged partway through, those given 5% to 40% paid
+        off {pct(running.big_and_doubtful.actual)} of the time, and we expected{' '}
+        {pct(running.big_and_doubtful.predicted)}.
       </li>
       <li>
         <strong>Small deals.</strong> On the {bt.small.deals} past deals averaging under 3% of the cap (about $5M a
-        season now), it did worse than guessing the average: a Brier score of {bt.small.brier.toFixed(3)} against{' '}
-        {bt.small.brier_average.toFixed(3)}. So deals averaging under {bt.min_pay}% of the cap get no forecast here.
+        season now), it did worse than guessing the average: {n3(bt.small.brier)} against {n3(bt.small.brier_average)}.
+        So deals averaging under {bt.min_pay}% of the cap get no forecast here.
+      </li>
+      <li>
+        <strong>Options.</strong> They're in every forecast, but not in this test, because past salaries don't show
+        them. What we say an option is worth is untested.
       </li>
       <li>
         <strong>Breakouts.</strong> More seasons beat the good case ({pct(bt.above)}) than fell below the bad case (
@@ -215,14 +225,19 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
     </p>
     <h2>Which deals are in the test</h2>
     <p>
-      {bt.verified_deals} were checked one by one against news reports. The other {bt.deals - bt.verified_deals} are
-      read from each player's salary history: a run of seasons with a steady raise counts as one deal. Tried on the
-      checked deals, that method gets the right length for two in three, makes nearly one in five too short and misses
-      the rest. A season that was bought out or opted out of is missing, because the salary history doesn't show it.
+      The deals began between {bt.first} and {bt.last}. {bt.verified_deals} were checked one by one against news
+      reports. The other {bt.deals - bt.verified_deals} are read from each player's salary history: a run of seasons
+      with a steady raise counts as one deal. Tried on the checked deals, that method gets the right length for two in
+      three, makes nearly one in five too short and misses the rest. A season that was bought out or opted out of is
+      missing, because the salary history doesn't show it.
+    </p>
+    <p>
+      The partway test needs game-by-game stats, which we have for {btMidseason.seasons}. It covers more deals because a
+      deal can enter it after its first season.
     </p>
     <p>
       Settings were chosen on half of the seasons. On the {bt.held_out.deals} deals from the other half, the Brier score
-      is {bt.held_out.brier.toFixed(3)} against {bt.held_out.brier_average.toFixed(3)} for guessing the average.
+      is {n3(bt.held_out.brier)} against {n3(bt.held_out.brier_average)} for guessing the average.
     </p>
   </section>
 
@@ -253,7 +268,7 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
               </td>
               <td>{d.years}</td>
               <td>{money(d.total_M)}</td>
-              <td>{pct(d.p_worth_it)}</td>
+              <td>{chance(d.p_worth_it)}</td>
               <td>{money(d.projected_surplus_M, true)}</td>
               <td>{money(d.actual_surplus_M, true)}</td>
               <td>
@@ -269,6 +284,16 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
   </section>
 </Base>
 <style>
+  .record {
+    margin: var(--s5) 0 var(--s4);
+  }
+  .group {
+    padding-top: var(--s4);
+    white-space: normal;
+  }
+  .two h3 {
+    margin-bottom: var(--s2);
+  }
   .prose h2 {
     margin: var(--s6) 0 var(--s2);
   }
@@ -279,37 +304,10 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
   .prose li {
     margin-bottom: var(--s2);
   }
-  .kpis {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: var(--s5);
-    margin: var(--s5) 0 0;
-  }
-  .kpis div {
-    border-top: 1px solid var(--ink);
-    padding-top: var(--s2);
-  }
-  .kpis dt {
-    font-weight: 600;
-  }
-  .kpis dd {
-    margin: 4px 0;
-    font-size: 2rem;
-    font-weight: 600;
-  }
-  .kpis dd.note {
-    font: 400 0.86rem/1.4 var(--f-body);
-  }
   .two {
     display: grid;
     gap: var(--s6);
     grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  }
-  svg {
-    width: 100%;
-    max-width: 420px;
-    height: auto;
-    display: block;
   }
   .cov {
     position: relative;

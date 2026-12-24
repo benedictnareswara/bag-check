@@ -55,6 +55,7 @@ def load(path="../content/contracts.json", salaries_path="data/salaries_by_seaso
 
 
 CURRENT = "data/sources/contracts_2026-27.csv"
+STATS_NOW = "data/sources/nbacom_player_pergame_2026-27.csv"    # this season so far, refreshed weekly
 
 
 def current(path=CURRENT):
@@ -67,7 +68,7 @@ def current(path=CURRENT):
     return out
 
 
-def current_teams(stats_path="data/sources/nbacom_player_pergame_2026-27.csv", path=CURRENT):
+def current_teams(stats_path=STATS_NOW, path=CURRENT):
     """Team by normalized name: this season's stats file first (refreshed weekly, so it follows trades),
     then the current-contracts file for players who haven't played yet."""
     teams = {k: c["team"] for k, c in current(path).items()}
@@ -100,6 +101,6 @@ def auto(df, first=2027, min_years=2, min_pay=MIN_PAY, exclude=(), path=CURRENT)
         if average_pay(salaries, first) < min_pay:
             continue
         out.append(dict(player=names[k], first_season=first, salaries=salaries,
-                        note="Rest of current contract, from 2026-27.",
+                        note="Rest of current contract",
                         options=[c["option"].get(y) for y in seasons], base_season=None, return_season=None, auto=True))
     return out

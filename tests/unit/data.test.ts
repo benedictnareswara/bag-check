@@ -63,7 +63,8 @@ describe('site data', () => {
     for (const c of cards) {
       expect(dots.filter((d) => d.player === c.player)).toHaveLength(20);
       expect(years.filter((y) => y.player === c.player).length).toBeGreaterThan(0);
-      expect(stats.filter((y) => y.player === c.player).length).toBeGreaterThan(0);
+      // A rookie has no finished season yet, only this one.
+      expect(stats.filter((y) => y.player === c.player).length + c.now.gp).toBeGreaterThan(0);
     }
   });
   it('gives every quote an https source and a known player', () => {

@@ -1,11 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import { achilles, bt, cards, model, pct } from '../lib/data';
+import { achilles, bt, btMidseason, cards, longDate, model, pct, seasonNow } from '../lib/data';
 const CODE = 'https://github.com/benedictnareswara/bag-check/blob/main/model/riskcard';
 const recovering = new Intl.ListFormat('en').format(cards.filter((c) => c.achilles_adjusted).map((c) => c.player));
 const FEATURES: [string, keyof typeof model.features][] = [
   ['Recent worth (3 seasons, weighted 5:3:2)', 'val_w'],
-  ['Last season worth', 'val_0'],
+  ['Latest season worth', 'val_0'],
   ['Change in worth from the season before', 'val_trend'],
   ['Recent minutes', 'min_w'],
   ['Impact rating', 'rate_w'],
@@ -57,6 +57,11 @@ const signed = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)}`;
       the good case (1 in 10). Missed seasons count as zero.
     </p>
     <p>
+      The forecast starts from the season being played, using his games through {longDate(seasonNow.fetched)}. We finish
+      the season for him: his minutes so far and last year say how much he'll play, and his rates this season, mixed
+      with last season's, say how well. It's updated every week.
+    </p>
+    <p>
       His own salary isn't used in the forecast. If it were, a bigger contract would make him look better, and the test
       of whether he's worth it wouldn't be fair.
     </p>
@@ -69,8 +74,15 @@ const signed = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)}`;
     </p>
     <h2>4. Injuries</h2>
     <p>
-      For players coming back from a torn Achilles (now {recovering}), every forecast is scaled by what happened to past
-      players after the same injury:
+      A season lost to injury counts against a player. That's harsh on some, but it's what the past says:{' '}
+      {bt.short_seasons.players} players who had been worth {Math.round(bt.short_seasons.before)}% of the cap lost most
+      of a season, and came back worth {bt.short_seasons.after.toFixed(1)}% on average. The model expected{' '}
+      {bt.short_seasons.forecast.toFixed(1)}%.
+    </p>
+    <p>
+      A player still on his way back from a torn Achilles (now {recovering}) is forecast from his last healthy season
+      instead, scaled by what happened to past players after the same injury. Once he has played 300 minutes this
+      season, his own games take over.
     </p>
     <div class="tbl-wrap" tabindex="0" role="region" aria-label="Scrollable table">
       <table>
@@ -218,7 +230,17 @@ const signed = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)}`;
         are the 2.5th, 7.5th, …, 97.5th percentiles. Code: <a href={`${CODE}/card.py`}>card.py</a>.
       </p>
 
-      <h3>6. How we test it</h3>
+      <h3>6. The season being played</h3>
+      <p>
+        Minutes over the rest of the season come from a regression on his minutes so far, the share of games he has
+        played, his minutes in those games and last season's minutes. Rates for the rest of the season mix this season
+        with up to 1,000 minutes of the last one. The finished season then goes through the same steps as any other. His
+        result for this season stays uncertain too: the usual miss, from {btMidseason.seasons} stopped partway, shrinks
+        as the games run out. Code: <a href={`${CODE}/midseason.py`}>midseason.py</a> and{' '}
+        <a href={`${CODE}/../build_midseason.py`}>build_midseason.py</a>.
+      </p>
+
+      <h3>7. How we test it</h3>
       <p>
         We replay history. For {bt.deals} past contracts ({bt.seasons.toLocaleString('en-US')} contract seasons), the
         matches, the regression, the scaling and the market curve only use seasons that were over when the deal began.
@@ -234,7 +256,8 @@ const signed = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)}`;
         <li>
           The Brier score for "worth it?" is {bt.brier.toFixed(3)} (lower is better), against{' '}
           {bt.brier_average.toFixed(3)} for always guessing the average. That's a skill score of {bt.skill.toFixed(2)}.
-          A fitted rule on last season's worth against pay does as well.
+          Two simple rules do as well: a lookup on recent worth and age, and a curve fitted on last season's worth
+          against pay.
         </li>
         <li>
           The average miss is {bt.miss_season_pct_cap.toFixed(1)}% of the cap a season, against{' '}
@@ -268,8 +291,11 @@ const signed = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)}`;
         high scorers who use a lot of shots. In 2025-26 it had Collin Gillespie and Devin Booker about level.
       </li>
       <li>
-        A player who missed all of last season, such as Kyrie Irving, is forecast from the season before. The missed
-        year isn't counted against him, except for an Achilles tear.
+        Worth partly follows the team, because the score while he's on court counts. Players who joined a team at least{' '}
+        {bt.team_moves.gap} points a game worse lost {Math.abs(bt.team_moves.worse.change).toFixed(1)}% of the cap in
+        worth on average ({bt.team_moves.worse.moves} moves). Those who joined one that much better gained{' '}
+        {bt.team_moves.better.change.toFixed(1)}% ({bt.team_moves.better.moves} moves). The forecast doesn't know who
+        he'll play with.
       </li>
       <li>
         Young players who suddenly jump a level are hard to foresee. {pct(bt.above)} of past seasons beat the good case.
@@ -282,9 +308,9 @@ const signed = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)}`;
     </ul>
     <h2>Data</h2>
     <p>
-      Box scores: NBA.com stats from 2010-11 to 2025-26, taken from public data dumps on GitHub. Salaries: ESPN for past
-      seasons, HoopsHype for 2025-26, and Armchair GM for current contracts, checked against ESPN and Hoops Rumors. No
-      Basketball-Reference data is used.
+      Box scores: NBA.com stats from 2010-11 to this season, taken from public data dumps on GitHub. Salaries: ESPN for
+      past seasons, HoopsHype for 2025-26, and Armchair GM for current contracts, checked against ESPN and Hoops Rumors.
+      No Basketball-Reference data is used.
     </p>
   </div>
 </Base>

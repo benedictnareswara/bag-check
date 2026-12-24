@@ -4,7 +4,7 @@ import { why } from '../lib/why';
 interface Props {
   card: Card;
 }
-const { drivers, numbers } = why(Astro.props.card);
+const { drivers, numbers, basis } = why(Astro.props.card);
 const groups = [
   { effect: 'helps', title: 'Helps the deal', mark: '▲', color: 'yes' },
   { effect: 'hurts', title: 'Hurts the deal', mark: '▼', color: 'no' },
@@ -24,7 +24,7 @@ const groups = [
         </h3>
         {g.items.map((d) => (
           <p>
-            <strong>{d.label}.</strong> {d.text}
+            <strong>{d.label}.</strong> {d.text} {d.source && <a href={d.source}>Source</a>}
           </p>
         ))}
       </div>
@@ -32,27 +32,27 @@ const groups = [
   </div>
 </section>
 
-<section class="section" aria-labelledby="game-h">
-  <h2 id="game-h">His game against the league</h2>
-  <p class="muted">
-    Last season, next to players with 1,000 or more minutes. This doesn't decide the verdict by itself.
-  </p>
-  <dl>
-    {numbers.map((n) => (
-      <div>
-        <dt>{n.label}</dt>
-        <dd>
-          {n.text}
-          {n.pctile != null && (
-            <span class="rank" aria-hidden="true">
-              <i style={`left:${n.pctile}%`} />
-            </span>
-          )}
-        </dd>
-      </div>
-    ))}
-  </dl>
-</section>
+{numbers.length > 0 && (
+  <section class="section" aria-labelledby="game-h">
+    <h2 id="game-h">His game against the league</h2>
+    <p class="muted">{basis} This doesn't decide the verdict by itself.</p>
+    <dl>
+      {numbers.map((n) => (
+        <div>
+          <dt>{n.label}</dt>
+          <dd>
+            {n.text}
+            {n.pctile != null && (
+              <span class="rank" aria-hidden="true">
+                <i style={`left:${n.pctile}%`} />
+              </span>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+)}
 
 <style>
   .groups {

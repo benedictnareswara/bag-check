@@ -6,10 +6,10 @@ player_stats.json is computed here: each carded player's last four seasons, with
 import json
 from pathlib import Path
 import pandas as pd
-from riskcard import nba, value
+from riskcard import midseason, nba, value
 from riskcard.card import CAP, season_label
 from riskcard.comps import FEATURES, CompModel
-from riskcard.contracts import MIN_PAY
+from riskcard.contracts import MIN_PAY, STATS_NOW
 
 OUT = Path("../src/data")
 R = json.load(open("outputs/results.json"))
@@ -20,12 +20,12 @@ def write(name, rows):
     (OUT / f"{name}.json").write_text(json.dumps(rows, allow_nan=False))
 
 
-write("cards", [{"player": c["player"], "team": c["team"], "featured": c["featured"], "age": c["age_now"], "note": c["note"],
+site_cards = [{"player": c["player"], "team": c["team"], "featured": c["featured"], "age": c["age_now"], "note": c["note"],
                  "seasons": f"{c['years'][0]['season']} to {c['years'][-1]['season']}", "total_M": c["total_M"],
                  "p_worth_it": round(c["p_worth_it"], 2), "surplus_p10_M": c["surplus_M"]["p10"],
                  "surplus_p50_M": c["surplus_M"]["p50"], "surplus_p90_M": c["surplus_M"]["p90"],
                  "banked_M": c["realized_surplus_M"], "projected_from": c["projected_from"] or "",
-                 "achilles_adjusted": c["injury"]} for c in cards])
+                 "achilles_adjusted": c["injury"], "now": None} for c in cards]
 write("card_years", [{"player": c["player"], "season": y["season"], "option": y["option"] or "",
                       "salary_M": y["salary"], "actual_M": y["actual"], "p10_M": y["p10"], "p50_M": y["p50"],
                       "p90_M": y["p90"], "p_worth_salary": y["p_worth_salary"]} for c in cards for y in c["years"]])
@@ -48,6 +48,8 @@ write("bt_deals", [{"deal": e["deal"], "years": e["years"], "total_M": e["total_
                     "worth_it": "yes" if e["worth_it"] else "no", "source": e["source"]} for e in B["examples"]])
 
 df = value.add_value(nba.load())
+mid = json.loads(midseason.FIT.read_text())
+write("bt_midseason", {k: mid[k] for k in ("share_tested", "seasons", "brier", "next_season", "running")})
 impact = json.loads(value.WEIGHTS.read_text())
 write("model", {"comps": CompModel(df).k, "min_pay": MIN_PAY, "features": FEATURES, "impact_weights": impact["weights"],
                 "impact_games": impact["games"], "impact_seasons": impact["seasons"],
@@ -67,21 +69,34 @@ def number(x, digits=1):
     return round(float(x), digits) if pd.notna(x) else None
 
 
+def against_league(r, regulars):
+    """Three rates the reader can check, each with his rank among regular players."""
+    stocks = lambda d: 36 * (d.stl + d.blk) / d["min"]
+    mine = stocks(r)
+    return {"ts": number(r.ts, 3), "usg": number(r.usg), "ts_pct": percentile(regulars.ts, r.ts),
+            "usg_pct": percentile(regulars.usg, r.usg), "stocks36": number(mine),
+            "stocks36_pct": percentile(stocks(regulars), mine)}
+
+
+# This season so far. Under 300 minutes his rates say little, so they stay out.
+now = midseason.add_rates(midseason.so_far(STATS_NOW)).set_index("player_id")
+regulars_now = now[now["min"] >= 1000 * now.gp.max() / 82]
+for c, card in zip(cards, site_cards):
+    pid = nba.find(now.reset_index(), c["player"]) if nba.norm_name(c["player"]) in set(now.name.map(nba.norm_name)) else None
+    if c["now"]:
+        card["now"] = c["now"] | (against_league(now.loc[pid], regulars_now) if pid and now["min"][pid] >= 300 else {"ts": None})
+write("cards", site_cards)
+
 out = []
 for c in cards:
-    mine = df[df.player_id == nba.find(df, c["player"])].sort_values("season").tail(4)
-    for r in mine.itertuples():
+    ids = df.name.map(nba.norm_name) == nba.norm_name(c["player"])
+    for _, r in df[ids].sort_values("season").tail(4).iterrows():
         league = df[df.season == r.season]
-        regulars = league[league["min"] >= 1000]
-        stocks36 = 36 * (r.stl + r.blk) / r.min
         out.append({
             "player": c["player"], "season": season_label(int(r.season)), "team": r.team,
-            "gp": int(r.gp), "mpg": number(r.min / r.gp), "ppg": number(r.pts / r.gp),
+            "gp": int(r.gp), "mpg": number(r["min"] / r.gp), "ppg": number(r.pts / r.gp),
             "rpg": number((r.oreb + r.dreb) / r.gp), "apg": number(r.ast / r.gp),
-            "ts": number(r.ts, 3), "usg": number(r.usg),
-            "ts_pct": percentile(regulars.ts, r.ts), "usg_pct": percentile(regulars.usg, r.usg),
-            "stocks36": number(stocks36),
-            "stocks36_pct": percentile(36 * (regulars.stl + regulars.blk) / regulars["min"], stocks36),
+            **against_league(r, league[league["min"] >= 1000]),
             "prod_rank": int((league.value_pct_cap > r.value_pct_cap).sum() + 1),
             "worth_M": number(curve(r.value_pct_cap) * CAP[r.season] / 100),
             "salary_M": number(r.salary / 1e6),

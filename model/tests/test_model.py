@@ -185,3 +185,62 @@ def test_rookies_do_not_set_prices():
     assert value.is_veteran(df).tolist() == [False] * 4 + [True] * 3
     old = pd.DataFrame({"player_id": [1, 2, 2], "season": [2015, 2015, 2016], "age": [25, 24, 25]})
     assert value.is_veteran(old).tolist() == [True, False, False]
+
+
+def test_finished_season_sits_between_this_season_and_last():
+    """What's left of the season is played at a mix of this season's and last season's rates; a full season is final."""
+    from riskcard import midseason as M
+    ids = range(400)
+    base = {c: 100.0 for c in M.COUNTS}
+    last = pd.DataFrame({"min": 2000.0, "gp": 70.0, **base, "pts": 1000.0}, index=ids)
+    now = pd.DataFrame({"min": 800.0, "gp": 27.0, **base, "pts": 800.0}, index=ids)
+    games = pd.Series(28.0, index=ids)
+    done = M.finish(now, last, games)
+    assert (done["min"] > 1600).all() and (done["min"] < 3000).all()
+    assert 0.5 < (done.pts / done["min"]).iloc[0] < 1.0
+    over = M.finish(now, last, pd.Series(82.0, index=ids))
+    assert over.pts.iloc[0] == pytest.approx(800) and over["min"].iloc[0] == pytest.approx(800)
+
+
+def test_a_player_who_has_not_played_gets_little():
+    from riskcard import midseason as M
+    zero = {c: 0.0 for c in M.COUNTS}
+    now = pd.DataFrame([{"min": 0.0, "gp": 0.0, **zero}, {"min": 900.0, "gp": 28.0, **zero}])
+    last = pd.DataFrame([{"min": 2500.0, "gp": 80.0, **zero}] * 2)
+    done = M.finish(now, last, pd.Series([28.0, 28.0]))
+    assert done["min"][0] < 400 < 2000 < done["min"][1]
+
+
+def test_this_seasons_result_narrows_as_games_run_out():
+    from riskcard.midseason import season_paths
+    after = np.random.default_rng(0).gamma(3, 5, 80)
+    early, late = season_paths(20, 0.2, after), season_paths(20, 0.9, after)
+    assert early.std() > 2 * late.std() and early.min() >= 0
+    assert np.corrcoef(early, after)[0, 1] > 0.2
+
+
+def test_forecasts_never_read_the_season_being_played():
+    """The comps, the regression and the prices only use seasons that are over: changing this season for everyone else
+    leaves a player's forecast alone."""
+    from riskcard import midseason, nba
+    from riskcard.comps import CompModel
+    history = nba.load()
+    now = midseason.load(contracts.STATS_NOW, history, 2027)
+    pid = nba.find(now, "Walker Kessler")
+    live = value.add_value(pd.concat([history, now], ignore_index=True))
+    other = live.copy()
+    others = (other.season == 2027) & (other.player_id != pid)
+    other.loc[others, "value_pct_cap"] = 50.0
+    a, b = (CompModel(d).project(pid, 2027, horizon=3, known_through=2026)[2] for d in (live, other))
+    np.testing.assert_allclose(a, b)
+
+
+def test_lookup_copies_the_closest_players():
+    from riskcard import backtest
+    from riskcard.comps import CompModel
+    rng = np.random.default_rng(1)
+    rows = [{"player_id": p, "season": 2011 + i, "age": 25 + i, "value_pct_cap": float(v), "min": 1500.0, "rate": 1.0, "vor": 1.0}
+            for p in range(300) for i, v in enumerate(rng.gamma(3, 3) * np.array([1, 1, 1, .5]))]
+    model = CompModel(pd.DataFrame(rows), features={"val_w": 1.0})
+    paths = backtest.lookup(model, 0, 2013, 1, 2013 + 1)
+    assert paths.shape == (model.k, 1) and (paths >= 0).all()

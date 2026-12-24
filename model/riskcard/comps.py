@@ -125,7 +125,7 @@ class CompModel:
         d += 0.25 * (f.age.to_numpy()[idx] != t.age)  # prefer exact age
         order = np.argsort(d)[: self.k]
         idx, d = idx[order], d[order]
-        sim = np.exp(-(d / max(np.median(d), 1e-6)) ** 2 / 2)
+        sim = np.exp(-(d / max(np.median(d) if len(d) else 0, 1e-6)) ** 2 / 2)
         out = f.iloc[idx][["player_id", "season", "age", "val_0", "val_w"]].copy()
         out["distance"], out["weight"] = d, sim / sim.sum()
         out["similarity"] = (100 * np.exp(-d)).round(0)
@@ -142,6 +142,13 @@ class CompModel:
         scale = np.clip(((mine + 2) / (theirs + 2)) ** self.level_power, 1 / 3, 3)
         paths = np.clip(mine + self.spread * scale * (self.fut[idx][:, :horizon] - theirs), 0, None)
         return t, comps, paths
+
+
+def range_error(paths, weights, actual):
+    """How far a whole range was from what happened (CRPS): the average distance to the result, less half the
+    average distance between paths. For a single guess it is the plain miss. Lower is better."""
+    w = weights / weights.sum()
+    return float(np.abs(paths - actual) @ w - 0.5 * (np.abs(paths[:, None] - paths[None]) @ w) @ w)
 
 
 def weighted_quantiles(values, weights, qs):

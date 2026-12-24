@@ -1,0 +1,146 @@
+{
+ "share_tested": 0.34,
+ "seasons": "2011-12 to 2023-24",
+ "workload": [
+  0.6475,
+  0.1711,
+  0.3503,
+  0.4697,
+  0.1881,
+  0.1042,
+  0.4706,
+  5.4995,
+  -0.4108,
+  -0.2849
+ ],
+ "miss": {
+  "scale": 1.459,
+  "power": 0.55,
+  "fade": 0.8,
+  "quantiles": [
+   0.005,
+   0.05,
+   0.1,
+   0.15,
+   0.2,
+   0.25,
+   0.3,
+   0.35,
+   0.4,
+   0.45,
+   0.5,
+   0.55,
+   0.6,
+   0.65,
+   0.7,
+   0.75,
+   0.8,
+   0.85,
+   0.9,
+   0.95,
+   0.995
+  ],
+  "z": [
+   -2.215,
+   -1.433,
+   -1.137,
+   -0.94,
+   -0.781,
+   -0.648,
+   -0.53,
+   -0.406,
+   -0.293,
+   -0.19,
+   -0.089,
+   0.0,
+   0.062,
+   0.184,
+   0.348,
+   0.515,
+   0.718,
+   0.955,
+   1.276,
+   1.77,
+   3.591
+  ],
+  "link": 0.41
+ },
+ "brier": {
+  "deals": 370,
+  "ignored": 0.21,
+  "over": 0.179,
+  "so_far": 0.193,
+  "average": 0.227
+ },
+ "next_season": {
+  "player_seasons": 3010,
+  "ignored": {
+   "error": 3.91,
+   "inside": 0.813
+  },
+  "over": {
+   "error": 3.27,
+   "inside": 0.826
+  },
+  "so_far": {
+   "error": 3.55,
+   "inside": 0.78
+  }
+ },
+ "running": {
+  "checks": 1442,
+  "brier": 0.126,
+  "brier_lookup": 0.128,
+  "brier_average": 0.241,
+  "deals": 545,
+  "inside": 0.783,
+  "two_or_more_left": {
+   "checks": 1002,
+   "brier": 0.14,
+   "brier_lookup": 0.142,
+   "brier_average": 0.241
+  },
+  "big_and_doubtful": {
+   "checks": 126,
+   "predicted": 0.197,
+   "actual": 0.333
+  },
+  "calibration": [
+   {
+    "checks": 350,
+    "predicted": 0.014,
+    "actual": 0.011
+   },
+   {
+    "checks": 270,
+    "predicted": 0.124,
+    "actual": 0.174
+   },
+   {
+    "checks": 237,
+    "predicted": 0.29,
+    "actual": 0.333
+   },
+   {
+    "checks": 134,
+    "predicted": 0.507,
+    "actual": 0.56
+   },
+   {
+    "checks": 149,
+    "predicted": 0.702,
+    "actual": 0.671
+   },
+   {
+    "checks": 165,
+    "predicted": 0.877,
+    "actual": 0.885
+   },
+   {
+    "checks": 135,
+    "predicted": 0.979,
+    "actual": 0.97
+   }
+  ]
+ }
+}

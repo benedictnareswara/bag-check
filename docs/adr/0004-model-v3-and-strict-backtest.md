@@ -27,9 +27,11 @@ most of defense, and the price curve mixed veterans' pay with rookie pay, which 
 
 ## Known limits
 
-On worth-it-or-not alone, a logistic fit on last season's worth against pay does as well as the model (Brier 0.188
-against 0.189 on 327 deals). The model is kept for what the rule can't give: ranges by season, aging, options and a price
-before anyone names one. On the 95 deals checked against news reports it shows no skill over guessing the average.
+On contracts, two simple rules do as well as the model: a logistic fit on last season's worth against pay (Brier 0.188
+against 0.189 on 327 deals), and a lookup that copies the 80 past players closest in recent worth and age (0.184 against
+0.185 on all 467, with the same error on the ranges). Across all regular players the model's ranges are 3% more accurate
+than the lookup's. The model stays for that and for the named comparisons, and the Scorecard shows the lookup next to it.
+On the 95 deals checked against news reports it shows no skill over guessing the average.
 
 Limiting comps to one season per past player made forecasts 1% worse, so a player can appear more than once.
 
