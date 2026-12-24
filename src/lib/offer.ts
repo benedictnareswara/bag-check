@@ -84,6 +84,18 @@ export const spread = (xs: number[]) => {
   return [0.25, 0.5, 0.75].map((q) => quantile(xs, even, q));
 };
 
+/** A first salary to a tenth of a million, inside what a player can be offered. */
+export const allowed = (start: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, Math.round(start * 10) / 10));
+
+/** The offer to open on: four years with 5% raises, or two for a player of 35 or older. */
+export const usualOffer = (start: number, age: number): Offer => ({
+  start,
+  years: age >= 35 ? 2 : 4,
+  raise: 0.05,
+  option: '',
+});
+
 /** The offer a link describes, kept inside what the page allows. */
 export function fromLink(search: string, usual: Offer, min: number, max: number): Offer {
   const q = new URLSearchParams(search);

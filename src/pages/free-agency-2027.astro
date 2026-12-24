@@ -1,95 +1,39 @@
 ---
 import Base from '../layouts/Base.astro';
 import Credit from '../components/Credit.astro';
-import { fa2027, money, teamColor } from '../lib/data';
-const max = Math.max(...fa2027.map((r) => r.four_year_p90_M));
-const x = (v: number) => (100 * v) / max;
+import FreeAgents from '../components/FreeAgents.astro';
+import { url } from '../lib/data';
+import { leftOut, priced } from '../lib/offers';
+
+const unsigned = priced.filter((r) => r.next_M == null).slice(0, 25);
+const canLeave = priced.filter((r) => r.next_option === 'PO').slice(0, 20);
 ---
 
 <Base
   title="2027 free agents"
-  description="What next summer's NBA free agents project to be worth over four seasons from 2027-28, with low, middle and high cases."
+  description="What next summer's NBA free agents could sign for, going by similar players, and the chance each one is worth it."
   path="/free-agency-2027/"
 >
   <h1>2027 free agents</h1>
   <p class="lede">
-    What each player projects to be worth over four seasons from 2027-28, before anyone signs. The numbers move with
-    this season's games. We'll freeze them when the regular season ends and grade them against the real contracts.
+    What each player could ask for, and the chance he's worth it. The first salary is the middle one of the 15 deals
+    players most like him signed. Stars often get more. Pick a name to try another price.
   </p>
-  <div class="tbl-wrap" tabindex="0" role="region" aria-label="Scrollable table">
-    <table>
-      <thead>
-        <tr>
-          <th>Player</th>
-          <th class="l">4-year value: bad, middle, good</th>
-          <th>Year 1 value</th>
-          <th>Pay now</th>
-          <th>Age in 2027-28</th>
-        </tr>
-      </thead>
-      <tbody>
-        {fa2027.map((r) => (
-          <tr>
-            <td class="player">
-              {r.player}
-              <span class="team-chip" style={`--team:${teamColor(r.team)}`}>
-                {r.team}
-              </span>
-            </td>
-            <td class="l">
-              <span
-                class="rng"
-                aria-label={`${money(r.four_year_p10_M)} to ${money(r.four_year_p90_M)}, middle ${money(r.four_year_p50_M)}`}
-              >
-                <span class="track">
-                  <i style={`left:${x(r.four_year_p10_M)}%;width:${x(r.four_year_p90_M) - x(r.four_year_p10_M)}%`}></i>
-                  <b style={`left:${x(r.four_year_p50_M)}%`}></b>
-                </span>
-                <span class="num small">
-                  {money(r.four_year_p10_M)}, <strong>{money(r.four_year_p50_M)}</strong>, {money(r.four_year_p90_M)}
-                </span>
-              </span>
-            </td>
-            <td>{money(r.y1_p50_M)}</td>
-            <td>{money(r.salary_2026_27_M)}</td>
-            <td>{r.age_2027_28}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-  <p class="small muted">1 in 10 results should be worse than the bad case, and 1 in 10 better than the good case.</p>
+  <FreeAgents rows={unsigned} pay="Pay now" from="salary_M" label="Free agents" />
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Players who can opt out</h2>
+      <p class="muted">Each has a player option for 2027-28. The last column is what it pays.</p>
+    </div>
+    <FreeAgents rows={canLeave} pay="His option" from="next_M" label="Players who can opt out" />
+  </section>
+
+  <p class="small muted">
+    Offers run four years, or two for players 35 and older, with 5% raises. 1 in 10 results should be worse than the bad
+    case, and 1 in 10 better than the good case. {leftOut} The numbers move with this season's games. We'll freeze them
+    when the regular season ends and grade them against the real contracts.{' '}
+    <a href={url('/offer/')}>How far to trust the prices</a>
+  </p>
   <Credit />
 </Base>
-<style>
-  .rng {
-    display: inline-flex;
-    gap: var(--s3);
-    align-items: center;
-  }
-  .rng .num {
-    order: -1;
-    min-width: 9.5rem;
-  }
-  .track {
-    position: relative;
-    width: 180px;
-    height: 12px;
-    background: var(--paper-2);
-    display: inline-block;
-  }
-  .track i {
-    position: absolute;
-    top: 4px;
-    height: 4px;
-    background: var(--ink-3);
-  }
-  .track b {
-    position: absolute;
-    top: 0;
-    width: 4px;
-    height: 12px;
-    background: var(--ink);
-    transform: translateX(-2px);
-  }
-</style>

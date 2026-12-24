@@ -1,0 +1,67 @@
+---
+// Free agents by what players like them signed for, with the chance each one is worth that.
+import { chance, money, teamColor, verdict } from '../lib/data';
+import type { Priced } from '../lib/offers';
+
+interface Props {
+  rows: Priced[];
+  /** Heading and contents of the last column. */
+  pay: string;
+  from: 'salary_M' | 'next_M';
+  label: string;
+}
+const { rows, pay, from, label } = Astro.props;
+---
+
+<div class="tbl-wrap" tabindex="0" role="region" aria-label={`${label}, scrolls sideways`}>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Player</th>
+        <th scope="col">First salary</th>
+        <th scope="col">Worth it?</th>
+        <th scope="col">Whole deal</th>
+        <th scope="col" class="l">
+          His worth over it: bad, middle, good
+        </th>
+        <th scope="col">Age</th>
+        <th scope="col">{pay}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => {
+        const v = verdict(r.chance);
+        const [bad, middle, good] = r.cases;
+        return (
+          <tr>
+            <td class="player">
+              <a href={r.page}>{r.name}</a>
+              <span class="team-chip" style={`--team:${teamColor(r.team)}`}>
+                {r.team}
+              </span>
+            </td>
+            <td>
+              <strong>{money(r.start)}</strong>
+            </td>
+            <td class={v.key}>
+              <span aria-hidden="true">{v.mark}</span> <strong>{chance(r.chance)}</strong>
+            </td>
+            <td>{`${money(r.total)}, ${r.years} years`}</td>
+            <td class="l">
+              {money(bad)}, <strong>{money(middle)}</strong>, {money(good)}
+            </td>
+            <td>{r.age}</td>
+            <td>{money(r[from])}</td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  td.player {
+    min-width: 10.5rem;
+    white-space: normal;
+  }
+</style>

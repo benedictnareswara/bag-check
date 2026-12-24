@@ -33,10 +33,6 @@ write("comps", [{"player": c["player"], "rank": i, "comp": m["name"], "comp_seas
                  "comp_age": m["age"], "similarity": m["similarity"]} for c in cards for i, m in enumerate(c["comps"], 1)])
 write("dots", [{"player": c["player"], "i": i, "surplus_M": v} for c in cards for i, v in enumerate(c["surplus_q20"], 1)])
 write("quotes", json.load(open("../content/quotes.json"))["quotes"])
-write("fa2027", [{"player": f["player"], "team": f["team"], "age_2027_28": f["age_next_season"],
-                  "salary_2026_27_M": f["salary_2026_27_M"], "y1_p50_M": f["y1_p50"],
-                  "four_year_p10_M": f["four_year_p10"], "four_year_p50_M": f["four_year_p50"],
-                  "four_year_p90_M": f["four_year_p90"]} for f in R["free_agents_2027"]])
 write("achilles", R["meta"]["achilles_cases"])
 
 B = R["backtest"]

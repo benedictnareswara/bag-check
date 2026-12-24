@@ -126,10 +126,10 @@ const { id = 'q', label = 'Search players', index = '/search.json', to = '/playe
       else input.removeAttribute('aria-activedescendant');
     };
     input.addEventListener('focus', () => void load());
-    input.addEventListener('input', async () => {
+    const search = async () => {
+      const all = await load();
       const q = fold(input.value);
       if (!q) return close();
-      const all = await load();
       const words = q.split(/\s+/);
       hits = all
         .filter((r) => words.every((w) => r[3].includes(w) || r[1].toLowerCase() === w))
@@ -137,17 +137,25 @@ const { id = 'q', label = 'Search players', index = '/search.json', to = '/playe
         .slice(0, 8);
       active = hits.length ? 0 : -1;
       paint();
+    };
+    let found = Promise.resolve();
+    input.addEventListener('input', () => {
+      found = search();
     });
-    input.addEventListener('keydown', (e) => {
+    input.addEventListener('keydown', async (e) => {
+      if (e.key === 'Enter') {
+        // The list may still be loading when someone types a name and presses Enter at once.
+        e.preventDefault();
+        await found;
+        if (active >= 0) location.href = address(hits[active]);
+        return;
+      }
       if (list.hidden) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
         if (!hits.length) return;
         active = (active + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length;
         paint();
-      } else if (e.key === 'Enter' && active >= 0) {
-        e.preventDefault();
-        location.href = address(hits[active]);
       } else if (e.key === 'Escape') {
         close();
       }
