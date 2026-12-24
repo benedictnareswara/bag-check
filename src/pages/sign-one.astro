@@ -1,0 +1,464 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/data';
+import { ROUNDS } from '../lib/sign-one';
+---
+
+<Base
+  title="Sign One"
+  description="A daily NBA contract game. Two real deals that started the same season for similar money. Pick the one that gave more back."
+  path="/sign-one/"
+>
+  <h1>Sign One</h1>
+  <p class="lede">
+    Two real deals, same season, similar money. Sign the player who gave more back for every dollar. {ROUNDS} rounds,
+    and a new game every day.
+  </p>
+
+  <noscript>
+    <p>
+      The game needs JavaScript. The <a href={url('/scorecard/')}>scorecard</a> lists past deals and how they ended.
+    </p>
+  </noscript>
+
+  <div class="game" data-game data-src={url('/sign-one.json')} data-page={new URL(url('/sign-one/'), Astro.site).href}>
+    <p class="load" data-load role="status">
+      Loading today's game…
+    </p>
+
+    <section data-play hidden aria-label="Round">
+      <p class="say">
+        <span class="muted" data-count></span>
+        <strong data-say role="status"></strong>
+      </p>
+      <div class="pair">
+        {[0, 1].map(() => (
+          <button type="button" class="deal" data-deal>
+            <span class="who">
+              <span class="badge" data-f="initials" aria-hidden="true" />
+              <span class="name" data-f="name" />
+            </span>
+            <span class="terms" data-f="terms" />
+            <span class="before" data-f="before" />
+            <span class="end" data-end hidden>
+              <span class="bar">
+                <span>Paid</span>
+                <i class="paid" data-bar="paid" />
+                <span data-f="paid" />
+              </span>
+              <span class="bar">
+                <span>Worth</span>
+                <i class="worth" data-bar="worth" />
+                <span data-f="worth" />
+              </span>
+              <span class="back" data-f="back" />
+            </span>
+          </button>
+        ))}
+      </div>
+      <p class="after">
+        <button type="button" class="go" data-next hidden></button>
+        <span data-model></span>
+      </p>
+    </section>
+
+    <section data-done hidden aria-labelledby="score">
+      <h2 id="score" tabindex="-1" data-score></h2>
+      <p data-beat></p>
+      <ol class="recap" data-recap></ol>
+      <p class="after">
+        <button type="button" class="go" data-share>
+          Share your result
+        </button>
+        <span role="status" data-shared></span>
+      </p>
+      <p data-record></p>
+      <p class="small muted" data-sources></p>
+      <p data-more></p>
+    </section>
+  </div>
+
+  <details class="rules">
+    <summary>How a deal is scored</summary>
+    <p>
+      "Paid" is what he signed for. "Worth" is what teams usually pay for the production he gave over those seasons, for
+      any team, with nothing for seasons he missed. $1.20 back per $1 means he gave 20% more than he was paid.
+    </p>
+    <p>
+      The model's pick comes from its forecast for the same deal, made from his stats up to the season before it
+      started. <a href={url('/scorecard/')}>The scorecard</a> shows how those forecasts did.
+    </p>
+    <p>
+      Worth is built from box scores, which miss most of what a good defender does. So players known mainly for defense,
+      like Draymond Green, aren't in the game. Neither are deals cut short by a buyout or an opt-out.
+    </p>
+    <p>
+      Stats: NBA.com. Salaries: ESPN and HoopsHype. <a href={url('/method/')}>How worth is calculated</a>.
+    </p>
+  </details>
+</Base>
+
+<style>
+  .game {
+    margin-top: var(--s5);
+    max-width: 900px;
+  }
+  .say {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s3);
+    max-width: none;
+    min-height: 1.5em;
+    font-size: 1.15rem;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s4);
+  }
+  .deal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    padding: var(--s4);
+    font: inherit;
+    text-align: left;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--ink-3);
+    border-radius: var(--r);
+    cursor: pointer;
+  }
+  .deal:hover:not([aria-disabled='true']) {
+    border-color: var(--ink);
+    background: var(--paper-2);
+  }
+  .deal[aria-disabled='true'] {
+    cursor: default;
+  }
+  .deal.picked {
+    border-color: var(--ink);
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
+  .deal.picked:focus-visible {
+    outline-offset: 2px;
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+  }
+  .name {
+    font: 800 clamp(1.35rem, 3.6vw, 2rem) / 1.05 var(--f-display);
+  }
+  .terms {
+    font-weight: 600;
+  }
+  .before {
+    color: var(--ink-2);
+  }
+  .end {
+    display: grid;
+    gap: var(--s2);
+    margin-top: var(--s2);
+  }
+  .end[hidden] {
+    display: none;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: 3.2rem 1fr 3.6rem;
+    align-items: center;
+    gap: var(--s2);
+    font-variant-numeric: tabular-nums;
+  }
+  .bar > :last-child {
+    text-align: right;
+  }
+  .bar i {
+    height: 14px;
+    width: var(--w);
+    transform-origin: left;
+    animation: grow 350ms var(--ease-out);
+  }
+  .bar .paid {
+    background: var(--ink-3);
+  }
+  .bar .worth {
+    background: var(--no);
+  }
+  .better .bar .worth {
+    background: var(--yes);
+  }
+  .back {
+    font-weight: 700;
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .after {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2) var(--s4);
+    margin: var(--s4) 0;
+    min-height: 48px;
+    max-width: none;
+  }
+  .go {
+    font: 700 1.05rem/1 var(--f-body);
+    min-height: 48px;
+    padding: 0 var(--s5);
+    color: var(--paper);
+    background: var(--ink);
+    border: 0;
+    border-radius: var(--r);
+    cursor: pointer;
+  }
+  .go:hover {
+    background: var(--ink-2);
+  }
+  #score:focus {
+    outline: none;
+  }
+  .recap {
+    padding: 0;
+    margin: var(--s4) 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+  }
+  .recap :global(li) {
+    display: grid;
+    grid-template-columns: 1.4rem 1fr;
+    padding: var(--s2) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .recap :global(.yes) {
+    color: var(--yes);
+  }
+  .recap :global(.no) {
+    color: var(--no);
+  }
+  .rules {
+    margin-top: var(--s7);
+    max-width: 68ch;
+  }
+  .rules summary {
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 40px;
+  }
+  @media (max-width: 640px) {
+    .pair {
+      grid-template-columns: 1fr;
+      gap: var(--s3);
+    }
+    .deal {
+      padding: var(--s3);
+    }
+  }
+</style>
+
+<script>
+  import {
+    ROUNDS,
+    betterOf,
+    gameNumber,
+    modelPick,
+    outlet,
+    perDollar,
+    requestedGame,
+    right,
+    roundsFor,
+    shareText,
+    streak,
+    type Deal,
+    type Results,
+    type Round,
+  } from '../lib/sign-one';
+  import { share } from '../lib/share';
+
+  type Shown = Deal & { color: string; initials: string; page: string | null };
+  type Data = { start: string; deals: Record<string, Shown>; days: Round[][] };
+
+  const KEY = 'bag-check:sign-one';
+  // Private windows can refuse storage. The game still works there, it just won't remember.
+  const load = (): Results => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    } catch {
+      return {};
+    }
+  };
+  const save = (r: Results) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(r));
+    } catch {
+      /* nothing to do */
+    }
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-game]')!;
+  const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+  const surname = (name: string) => name.split(' ').slice(1).join(' ');
+  const M = (v: number) => `$${Math.round(v)}M`;
+
+  function play(data: Data) {
+    const today = gameNumber(data.start, new Date());
+    const game = requestedGame(location.search, today);
+    const rounds = roundsFor(data.days, game).map((r) => r.map((id) => data.deals[id]) as [Shown, Shown]);
+    const modelScore = rounds.filter(([a, b]) => modelPick(a, b) === betterOf(a, b)).length;
+    const results = load();
+    const marks = (results[game] ??= []);
+    const cards = [...root.querySelectorAll<HTMLButtonElement>('[data-deal]')];
+    const next = $<HTMLButtonElement>('[data-next]');
+
+    const fill = (card: HTMLElement, d: Shown, scale: number) => {
+      const text: Record<string, string> = {
+        initials: d.initials,
+        name: d.name,
+        terms: `${M(d.paid)} over ${d.years} seasons with ${d.team}, ${d.from} to ${d.to}`,
+        before: `The season before, at ${d.age}: ${d.ppg.toFixed(1)} points, ${d.rpg.toFixed(1)} rebounds, ${d.apg.toFixed(1)} assists`,
+        paid: M(d.paid),
+        worth: M(d.worth),
+        back: `${perDollar(d)} back per $1`,
+      };
+      card.querySelectorAll<HTMLElement>('[data-f]').forEach((el) => (el.textContent = text[el.dataset.f!]));
+      card.querySelector<HTMLElement>('.badge')!.style.background = d.color;
+      card.querySelector<HTMLElement>('[data-bar="paid"]')!.style.setProperty('--w', `${(100 * d.paid) / scale}%`);
+      card.querySelector<HTMLElement>('[data-bar="worth"]')!.style.setProperty('--w', `${(100 * d.worth) / scale}%`);
+    };
+
+    const showRound = () => {
+      const pair = rounds[marks.length];
+      const scale = Math.max(...pair.flatMap((d) => [d.paid, d.worth]));
+      $('[data-count]').textContent = `Round ${marks.length + 1} of ${ROUNDS}`;
+      $('[data-say]').textContent = 'Who do you sign?';
+      $('[data-model]').textContent = '';
+      next.hidden = true;
+      cards.forEach((card, i) => {
+        fill(card, pair[i], scale);
+        card.classList.remove('picked', 'better');
+        card.removeAttribute('aria-disabled');
+        card.querySelector<HTMLElement>('[data-end]')!.hidden = true;
+      });
+      $('[data-play]').hidden = false;
+    };
+
+    const pick = (i: 0 | 1) => {
+      if (cards[i].getAttribute('aria-disabled')) return;
+      const [a, b] = rounds[marks.length];
+      const best = betterOf(a, b);
+      const model = modelPick(a, b);
+      marks.push(i === best);
+      save(results);
+      cards.forEach((card, j) => {
+        card.setAttribute('aria-disabled', 'true');
+        card.classList.toggle('picked', j === i);
+        card.classList.toggle('better', j === best);
+        card.querySelector<HTMLElement>('[data-end]')!.hidden = false;
+      });
+      const [win, lose] = best === 0 ? [a, b] : [b, a];
+      $('[data-say]').textContent =
+        `${i === best ? 'Right' : 'Wrong'}. ${surname(win.name)} gave back ${perDollar(win)} per $1, ${surname(lose.name)} ${perDollar(lose)}.`;
+      $('[data-model]').textContent =
+        `The model picked ${surname([a, b][model].name)}, ${model === best ? 'and was right' : 'and was wrong'}.`;
+      next.textContent = marks.length === ROUNDS ? 'See your score' : 'Next round';
+      next.hidden = false;
+      next.focus({ preventScroll: true });
+      next.scrollIntoView({ block: 'nearest' });
+    };
+
+    const showScore = (focus: boolean) => {
+      const mine = right(marks);
+      $('[data-play]').hidden = true;
+      $('[data-done]').hidden = false;
+      const score = $('[data-score]');
+      score.textContent = `You got ${mine} of ${ROUNDS}`;
+      $('[data-beat]').textContent =
+        mine > modelScore
+          ? `You beat the model, which got ${modelScore}.`
+          : mine === modelScore
+            ? `You tied with the model.`
+            : `The model got ${modelScore}.`;
+      $('[data-recap]').replaceChildren(
+        ...rounds.map(([a, b], i) => {
+          const [win, lose] = betterOf(a, b) === 0 ? [a, b] : [b, a];
+          const li = document.createElement('li');
+          const mark = document.createElement('span');
+          mark.className = marks[i] ? 'yes' : 'no';
+          mark.textContent = marks[i] ? '▲' : '▼';
+          mark.setAttribute('role', 'img');
+          mark.setAttribute('aria-label', marks[i] ? 'Right' : 'Wrong');
+          const line = document.createElement('span');
+          const name = (d: Shown) => {
+            if (!d.page) return d.name;
+            const link = document.createElement('a');
+            link.href = d.page;
+            link.textContent = d.name;
+            return link;
+          };
+          line.append(name(win), ` ${perDollar(win)}, `, name(lose), ` ${perDollar(lose)}`);
+          li.append(mark, line);
+          return li;
+        }),
+      );
+      const sources = new Map(rounds.flat().map((d) => [d.source, outlet(d.source)]));
+      $('[data-sources]').replaceChildren(
+        'Contract terms: ',
+        ...[...sources].flatMap(([href, text], i) => {
+          const a = Object.assign(document.createElement('a'), { href, textContent: text });
+          return i ? [', ', a] : [a];
+        }),
+      );
+      const played = Object.values(results).filter((r) => r.length === ROUNDS).length;
+      const run = streak(results, today);
+      $('[data-record]').textContent = played > 1 ? `${played} games played. ${run > 1 ? `${run} in a row.` : ''}` : '';
+      const more = $('[data-more]');
+      more.textContent = game === today ? 'The next game opens at midnight. ' : '';
+      const link = (n: number, text: string) => {
+        const a = document.createElement('a');
+        a.href = n === today ? location.pathname : `?n=${n}`;
+        a.textContent = text;
+        return a;
+      };
+      const missed = Array.from({ length: today }, (_, i) => today - i).find((n) => results[n]?.length !== ROUNDS);
+      if (missed) more.append(link(missed, missed === today ? "Play today's game" : `Play game ${missed}`));
+      if (focus) score.focus();
+    };
+
+    cards.forEach((card, i) => card.addEventListener('click', () => pick(i as 0 | 1)));
+    next.addEventListener('click', () => {
+      if (marks.length === ROUNDS) return showScore(true);
+      showRound();
+      cards[0].focus({ preventScroll: true });
+      $('[data-play]').scrollIntoView({ block: 'nearest' });
+    });
+    $('[data-share]').addEventListener('click', async () => {
+      const done = await share({
+        title: 'Sign One',
+        text: shareText(game, marks, modelScore),
+        url: `${root.dataset.page}?n=${game}`,
+      });
+      $('[data-shared]').textContent = {
+        shared: '',
+        copied: 'Copied. Paste it anywhere.',
+        failed: "Couldn't copy the result.",
+      }[done];
+    });
+
+    $('[data-load]').hidden = true;
+    if (marks.length === ROUNDS) showScore(false);
+    else showRound();
+  }
+
+  fetch(root.dataset.src!)
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then(play)
+    .catch(() => {
+      $('[data-load]').textContent = "Today's game didn't load. Check your connection and reload the page.";
+    });
+</script>

@@ -1,0 +1,54 @@
+---
+// A share button for one page. `text` is the message that travels with the link.
+interface Props {
+  title: string;
+  text: string;
+  path: string;
+  label?: string;
+}
+import { url } from '../lib/data';
+const { title, text, path, label = 'Share' } = Astro.props;
+---
+
+<span class="share">
+  <button type="button" data-share data-title={title} data-text={text} data-url={new URL(url(path), Astro.site).href}>
+    {label}
+  </button>
+  <span class="small muted" role="status"></span>
+</span>
+
+<style>
+  .share {
+    display: inline-flex;
+    gap: var(--s2);
+    align-items: center;
+  }
+  button {
+    font: 600 1rem/1 var(--f-body);
+    min-height: 40px;
+    padding: 0 var(--s4);
+    color: var(--ink);
+    background: none;
+    border: 1px solid var(--ink);
+    border-radius: var(--r);
+    cursor: pointer;
+  }
+  button:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+</style>
+
+<script>
+  import { share } from '../lib/share';
+  document.querySelectorAll<HTMLButtonElement>('[data-share]').forEach((button) => {
+    const status = button.nextElementSibling!;
+    button.addEventListener('click', async () => {
+      const { title, text, url } = button.dataset as Record<string, string>;
+      const done = await share({ title, text, url });
+      status.textContent = { shared: '', copied: 'Copied', failed: "Couldn't copy. Copy the address bar instead." }[
+        done
+      ];
+    });
+  });
+</script>
