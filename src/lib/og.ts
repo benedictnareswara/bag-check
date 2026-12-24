@@ -23,19 +23,18 @@ const fonts = [
 
 // An image can't read the site's CSS variables, so these repeat the light theme from styles.css.
 export const INK = {
-  paper: '#ffffff',
-  ink: '#111111',
-  soft: '#555555',
-  yes: '#2b7a3a',
-  flip: '#8a6100',
-  no: '#b42323',
+  paper: '#fff',
+  ink: '#14171a',
+  soft: '#5f676f',
+  yes: '#0b6b4b',
+  no: '#b3261e',
 };
 
 type Style = Record<string, string | number>;
 export type Node = { type: string; props: { style: Style; children?: (Node | string)[] | string } };
 export const box = (style: Style, children?: (Node | string)[] | string): Node => ({
   type: 'div',
-  props: { style: { display: 'flex', ...style }, children },
+  props: { style: { display: 'flex', boxSizing: 'border-box', ...style }, children },
 });
 
 /** One line of type that shrinks to fit the image instead of wrapping. */

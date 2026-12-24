@@ -1,18 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
+import Credit from '../components/Credit.astro';
 import { url } from '../lib/data';
-import { ROUNDS } from '../lib/sign-one';
 ---
 
 <Base
   title="Sign One"
   description="A daily NBA contract game. Two real deals that started the same season for similar money. Pick the one that gave more back."
   path="/sign-one/"
+  image="/og/sign-one.png"
 >
   <h1>Sign One</h1>
   <p class="lede">
-    Two real deals, same season, similar money. Sign the player who gave more back for every dollar. {ROUNDS} rounds,
-    and a new game every day.
+    Two real deals from the same season, for similar money. Sign the one that gave more back. New game every day.
   </p>
 
   <noscript>
@@ -73,10 +73,11 @@ import { ROUNDS } from '../lib/sign-one';
         <span role="status" data-shared></span>
       </p>
       <p data-record></p>
-      <p class="small muted" data-sources></p>
       <p data-more></p>
     </section>
   </div>
+
+  <Credit />
 
   <details class="rules">
     <summary>How a deal is scored</summary>
@@ -180,7 +181,7 @@ import { ROUNDS } from '../lib/sign-one';
     height: 14px;
     width: var(--w);
     transform-origin: left;
-    animation: grow 350ms var(--ease-out);
+    animation: grow 350ms ease-out;
   }
   .bar .paid {
     background: var(--ink-3);
@@ -236,14 +237,13 @@ import { ROUNDS } from '../lib/sign-one';
     padding: var(--s2) 0;
     border-bottom: 1px solid var(--rule);
   }
-  .recap :global(.yes) {
-    color: var(--yes);
-  }
-  .recap :global(.no) {
-    color: var(--no);
+  .recap :global(.terms-from) {
+    grid-column: 2;
+    font-size: 0.86rem;
+    color: var(--ink-3);
   }
   .rules {
-    margin-top: var(--s7);
+    margin-top: var(--s5);
     max-width: 68ch;
   }
   .rules summary {
@@ -320,14 +320,14 @@ import { ROUNDS } from '../lib/sign-one';
       const text: Record<string, string> = {
         initials: d.initials,
         name: d.name,
-        terms: `${M(d.paid)} over ${d.years} seasons with ${d.team}, ${d.from} to ${d.to}`,
+        terms: `${M(d.paid)} over ${d.years} seasons with ${d.team}, from ${d.from}`,
         before: `The season before, at ${d.age}: ${d.ppg.toFixed(1)} points, ${d.rpg.toFixed(1)} rebounds, ${d.apg.toFixed(1)} assists`,
         paid: M(d.paid),
         worth: M(d.worth),
         back: `${perDollar(d)} back per $1`,
       };
       card.querySelectorAll<HTMLElement>('[data-f]').forEach((el) => (el.textContent = text[el.dataset.f!]));
-      card.querySelector<HTMLElement>('.badge')!.style.background = d.color;
+      card.querySelector<HTMLElement>('.badge')!.style.setProperty('--team', d.color);
       card.querySelector<HTMLElement>('[data-bar="paid"]')!.style.setProperty('--w', `${(100 * d.paid) / scale}%`);
       card.querySelector<HTMLElement>('[data-bar="worth"]')!.style.setProperty('--w', `${(100 * d.worth) / scale}%`);
     };
@@ -402,16 +402,17 @@ import { ROUNDS } from '../lib/sign-one';
             return link;
           };
           line.append(name(win), ` ${perDollar(win)}, `, name(lose), ` ${perDollar(lose)}`);
-          li.append(mark, line);
+          const terms = document.createElement('span');
+          terms.className = 'terms-from';
+          terms.append('Contract terms: ');
+          [...new Set([win.source, lose.source])].forEach((source, k) => {
+            const link = document.createElement('a');
+            link.href = source;
+            link.textContent = outlet(source);
+            terms.append(k ? ', ' : '', link);
+          });
+          li.append(mark, line, terms);
           return li;
-        }),
-      );
-      const sources = new Map(rounds.flat().map((d) => [d.source, outlet(d.source)]));
-      $('[data-sources]').replaceChildren(
-        'Contract terms: ',
-        ...[...sources].flatMap(([href, text], i) => {
-          const a = Object.assign(document.createElement('a'), { href, textContent: text });
-          return i ? [', ', a] : [a];
         }),
       );
       const played = Object.values(results).filter((r) => r.length === ROUNDS).length;

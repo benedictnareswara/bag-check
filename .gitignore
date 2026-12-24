@@ -7,3 +7,4 @@ playwright-report/
 model/outputs/
 __pycache__/
 *.pyc
+.pytest_cache/

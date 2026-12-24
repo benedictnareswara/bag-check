@@ -1,5 +1,5 @@
 ---
-// Per season: salary (tick), forecast range 10th to 90th percentile (whisker), middle forecast (open dot), actual value (filled dot).
+// Per season: salary (line), forecast range from 10th to 90th percentile (bar), middle forecast (open dot), what he was worth (filled dot).
 interface Row {
   season: string;
   salary_M: number;
@@ -35,48 +35,27 @@ for (let g = 0; g <= hi; g += gstep) grid.push(g);
   <div class="plot">
     <div class="yaxis num" aria-hidden="true">
       {grid.map((g) => (
-        <span style={`top:${((y(g) / H) * 100).toFixed(2)}%`}>${g}M</span>
+        <span style={`top:${((y(g) / H) * 100).toFixed(2)}%`}>{g === 0 ? '$0' : `$${g}M`}</span>
       ))}
     </div>
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${name}: value by season against salary.`}>
       {grid.map((g) => (
-        <g>
-          <line x1={padL} x2={W - padR} y1={y(g)} y2={y(g)} stroke="var(--rule)" stroke-width="1" />
-        </g>
+        <line x1={padL} x2={W - padR} y1={y(g)} y2={y(g)} stroke="var(--rule)" stroke-width="1" />
       ))}
       {rows.map((r, i) => (
         <g>
           {r.p10_M != null && r.p90_M != null && (
-            <>
-              <rect
-                x={cx(i) - 14}
-                y={y(r.p90_M)}
-                width="28"
-                height={Math.max(1, y(r.p10_M) - y(r.p90_M))}
-                fill="var(--band)"
-              />
-              <line x1={cx(i)} x2={cx(i)} y1={y(r.p90_M)} y2={y(r.p10_M)} stroke="var(--accent)" stroke-width="2" />
-              <line
-                x1={cx(i) - 6}
-                x2={cx(i) + 6}
-                y1={y(r.p90_M)}
-                y2={y(r.p90_M)}
-                stroke="var(--accent)"
-                stroke-width="2"
-              />
-              <line
-                x1={cx(i) - 6}
-                x2={cx(i) + 6}
-                y1={y(r.p10_M)}
-                y2={y(r.p10_M)}
-                stroke="var(--accent)"
-                stroke-width="2"
-              />
-            </>
+            <rect
+              x={cx(i) - 16}
+              y={y(r.p90_M)}
+              width="32"
+              height={Math.max(1, y(r.p10_M) - y(r.p90_M))}
+              fill="var(--paper-3)"
+            />
           )}
           {r.p50_M != null && (
-            <circle cx={cx(i)} cy={y(r.p50_M)} r="5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.5">
-              <title>{`Most likely ${r.season}: $${r.p50_M}M`}</title>
+            <circle cx={cx(i)} cy={y(r.p50_M)} r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5">
+              <title>{`Middle case ${r.season}: $${r.p50_M}M`}</title>
             </circle>
           )}
           {r.actual_M != null && (
@@ -91,7 +70,6 @@ for (let g = 0; g <= hi; g += gstep) grid.push(g);
             y2={y(r.salary_M)}
             stroke="var(--ink)"
             stroke-width="3"
-            stroke-dasharray="6 3"
           />
         </g>
       ))}
@@ -108,7 +86,7 @@ for (let g = 0; g <= hi; g += gstep) grid.push(g);
   <figcaption class="legend small">
     <span>
       <svg width="22" height="10" aria-hidden="true">
-        <line x1="0" x2="22" y1="5" y2="5" stroke="var(--ink)" stroke-width="3" stroke-dasharray="6 3" />
+        <line x1="0" x2="22" y1="5" y2="5" stroke="var(--ink)" stroke-width="3" />
       </svg>
       Salary
     </span>
@@ -120,14 +98,13 @@ for (let g = 0; g <= hi; g += gstep) grid.push(g);
     </span>
     <span>
       <svg width="12" height="12" aria-hidden="true">
-        <circle cx="6" cy="6" r="4" fill="none" stroke="var(--accent)" stroke-width="2.5" />
+        <circle cx="6" cy="6" r="4" fill="none" stroke="var(--ink)" stroke-width="2.5" />
       </svg>
-      Most likely
+      Middle case
     </span>
     <span>
       <svg width="14" height="14" aria-hidden="true">
-        <rect x="2" y="0" width="10" height="14" fill="var(--band)" />
-        <line x1="7" x2="7" y1="0" y2="14" stroke="var(--accent)" stroke-width="2" />
+        <rect x="2" y="0" width="10" height="14" fill="var(--paper-3)" />
       </svg>
       Likely range (8 in 10)
     </span>

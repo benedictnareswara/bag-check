@@ -1,5 +1,6 @@
 ---
-import { money } from '../lib/data';
+import { forPlayer, money, stat, stats } from '../lib/data';
+import Credit from './Credit.astro';
 import meta from '../data/season_now.json';
 import type { Player } from '../lib/players';
 interface Props {
@@ -9,15 +10,16 @@ const { player } = Astro.props;
 const now = player.now ?? null;
 const rows = [...(now ? [now] : []), ...[...player.seasons].reverse()];
 const c = player.career;
-const f1 = (x: number | null) => (x == null ? '–' : x.toFixed(1));
+// "Worth" is only worked out for players who have a card, for their last few seasons.
+const worth = new Map(player.card ? forPlayer(stats, player.card.player).map((r) => [r.season, r.worth_M]) : []);
 ---
 
+<p class="small muted">
+  Per game, since 2010-11.{worth.size > 0 && ' Worth is what teams usually pay for that production.'}
+  {now && meta.fetched && ` ${now.season} is the season so far, updated ${meta.fetched}.`}
+</p>
 <div class="tbl-wrap" tabindex="0" role="region" aria-label="Season stats, scrolls sideways">
   <table>
-    <caption class="small muted">
-      Per game. Seasons since 2010-11.
-      {now && meta.fetched && ` ${now.season} is the season so far, updated ${meta.fetched}.`}
-    </caption>
     <thead>
       <tr>
         <th>Season</th>
@@ -33,6 +35,7 @@ const f1 = (x: number | null) => (x == null ? '–' : x.toFixed(1));
         <th>3PM</th>
         <th>FT%</th>
         <th>TS%</th>
+        {worth.size > 0 && <th>Worth</th>}
         <th>Salary</th>
       </tr>
     </thead>
@@ -42,51 +45,51 @@ const f1 = (x: number | null) => (x == null ? '–' : x.toFixed(1));
           <td>{r === now ? `${r.season} so far` : r.season}</td>
           <td class="l">{r.team}</td>
           <td>{r.gp}</td>
-          <td>{r.mpg}</td>
-          <td>{r.ppg}</td>
-          <td>{r.rpg}</td>
-          <td>{r.apg}</td>
-          <td>{r.spg}</td>
-          <td>{r.bpg}</td>
-          <td>{r.fg_pct ?? '–'}</td>
-          <td>{r.tpm}</td>
-          <td>{r.ft_pct ?? '–'}</td>
-          <td>{r.ts_pct ?? '–'}</td>
-          <td>{r.salary_M != null ? money(r.salary_M) : '–'}</td>
+          <td>{stat(r.mpg)}</td>
+          <td>{stat(r.ppg)}</td>
+          <td>{stat(r.rpg)}</td>
+          <td>{stat(r.apg)}</td>
+          <td>{stat(r.spg)}</td>
+          <td>{stat(r.bpg)}</td>
+          <td>{stat(r.fg_pct)}</td>
+          <td>{stat(r.tpm)}</td>
+          <td>{stat(r.ft_pct)}</td>
+          <td>{stat(r.ts_pct)}</td>
+          {worth.size > 0 && <td>{money(worth.get(r.season))}</td>}
+          <td>{money(r.salary_M)}</td>
         </tr>
       ))}
     </tbody>
     <tfoot>
       <tr>
-        <th scope="row">Career</th>
+        <th scope="row">All seasons shown</th>
         <td class="l"></td>
         <td>{c.gp}</td>
         <td></td>
-        <td>{f1(c.ppg)}</td>
-        <td>{f1(c.rpg)}</td>
-        <td>{f1(c.apg)}</td>
-        <td>{f1(c.spg)}</td>
-        <td>{f1(c.bpg)}</td>
-        <td colspan="5"></td>
+        <td>{stat(c.ppg)}</td>
+        <td>{stat(c.rpg)}</td>
+        <td>{stat(c.apg)}</td>
+        <td>{stat(c.spg)}</td>
+        <td>{stat(c.bpg)}</td>
+        <td colspan={worth.size > 0 ? 6 : 5} />
       </tr>
     </tfoot>
   </table>
 </div>
+<Credit />
 
 <style>
+  p {
+    margin-bottom: var(--s2);
+  }
   tr.now td {
     font-weight: 600;
     background: var(--paper-2);
   }
-  caption {
-    caption-side: top;
-    text-align: left;
-    padding: 8px 0;
-  }
   tfoot th,
   tfoot td {
     font-weight: 600;
-    border-top: 2px solid var(--ink);
+    border-top: 1px solid var(--ink);
     color: var(--ink);
   }
 </style>

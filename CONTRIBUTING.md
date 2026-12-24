@@ -19,7 +19,7 @@ cd model && python -m pytest -q tests
 If you change the model or anything in `content/`, rebuild the site data and commit it:
 
 ```sh
-cd model && python run_all.py && python export_page_data.py && python export_site_data.py
+cd model && python run_all.py && python export_page_data.py && python export_site_data.py && python export_sign_one.py
 ```
 
 ## Conventions

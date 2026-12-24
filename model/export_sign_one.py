@@ -32,6 +32,7 @@ ROUNDS = 5
 MAX_PAY_RATIO = 1.35          # "similar money": yearly pay within 35%
 MIN_GAP = 0.25                # returns at least 25 cents per dollar apart, so the answer isn't noise
 REST_DAYS = 3                 # a player sits out this many days after appearing
+MIN_TOTAL_M = 40              # smaller deals are mostly forgotten, and guessing isn't fun
 MAX_PAY_ERROR = 0.05          # salary records must match the signed total this closely
 
 
@@ -52,7 +53,7 @@ def load_deals(path="data/past_deals.csv", salaries_path="data/salaries_by_seaso
 def find_pairs(d):
     """Every pair of deals that makes a fair question, as {(id, id): gap in dollars returned per dollar}."""
     pairs = {}
-    for _, g in d.groupby("first_season"):
+    for _, g in d[d.signed_M >= MIN_TOTAL_M].groupby("first_season"):
         for a, b in itertools.combinations(g.sort_values("id").itertuples(), 2):
             pay_a, pay_b = a.signed_M / a.years, b.signed_M / b.years
             gap = abs(a.returned - b.returned)
@@ -65,8 +66,8 @@ def player(deal_id):
     return deal_id.rsplit("-", 1)[0]
 
 
-def schedule(pairs, previous=(), days=DAYS):
-    """Five rounds a day, easiest first. Prefers the pairs and players used least so far."""
+def schedule(pairs, money, previous=(), days=DAYS):
+    """Five rounds a day, biggest names first. Prefers the pairs and players used least so far."""
     used, seen, last_seen = Counter(), Counter(), {}
     out = []
     for day in range(days):
@@ -88,7 +89,7 @@ def schedule(pairs, previous=(), days=DAYS):
                 players |= who
         if len(today) < ROUNDS:
             raise ValueError(f"day {day + 1}: only {len(today)} rounds can be made")
-        today.sort(key=lambda p: -pairs[tuple(sorted(p))])
+        today.sort(key=lambda p: -sum(money[i] for i in p))
         used.update(tuple(sorted(p)) for p in today)
         seen.update(players)
         last_seen.update(dict.fromkeys(players, day))
@@ -108,7 +109,7 @@ def main():
 
     pairs = find_pairs(d)
     previous = json.load(open(OUT))["days"] if os.path.exists(OUT) else []
-    days = schedule(pairs, previous)
+    days = schedule(pairs, d.set_index("id").signed_M, previous)
 
     box = df.set_index(["player_id", "season"])
     shown = {i for day in days for p in day for i in p}

@@ -105,7 +105,7 @@ const FEATURES: [string, number, string][] = [
       <p>
         A <strong>market curve</strong> then turns that into dollars. For every season, we sort players by worth and by
         salary and pair them up by rank (quantile matching), then smooth the pairs into a curve that never goes down.
-        Stars get at least their raw share, because the max contract caps what they can be paid. Code:
+        Stars get at least their raw share, because the max contract caps what they can be paid. Code:{' '}
         <a href={`${CODE}/value.py`}>value.py</a>.
       </p>
 
@@ -178,12 +178,11 @@ const FEATURES: [string, number, string][] = [
       <ul>
         <li>
           Real results landed inside the 8-in-10 range {pct(bt.inside_band)} of the time (target 80%).{' '}
-          {pct(bt.below_p10)}
-          fell below and {pct(bt.above_p90)} above.
+          {pct(bt.below_p10)} fell below and {pct(bt.above_p90)} above.
         </li>
         <li>
           Brier score for "worth it?" is {bt.brier_model} (lower is better), against {bt.brier_base_rate} for always
-          guessing the base rate and {bt.brier_persistence} for "last season repeats". That's a skill score of
+          guessing the base rate and {bt.brier_persistence} for "last season repeats". That's a skill score of{' '}
           {bt.brier_skill}.
         </li>
         <li>
@@ -191,7 +190,7 @@ const FEATURES: [string, number, string][] = [
         </li>
       </ul>
       <p>
-        Every number is on the <a href="../scorecard/">scorecard</a>, and the tests run on every change in
+        Every number is on the <a href="../scorecard/">scorecard</a>, and the tests run on every change in{' '}
         <a href="https://github.com/benedictnareswara/bag-check/actions">GitHub Actions</a>.
       </p>
     </details>
@@ -218,14 +217,13 @@ const FEATURES: [string, number, string][] = [
 <style>
   .prose h2 {
     margin: var(--s6) 0 var(--s3);
-    font-size: 1.7rem;
   }
   .prose ul {
     max-width: 68ch;
     padding-left: 1.2em;
   }
   .nerd {
-    border-top: 3px solid var(--ink);
+    border-top: 1px solid var(--ink);
     margin-top: var(--s6);
     padding-top: var(--s3);
   }
@@ -237,8 +235,8 @@ const FEATURES: [string, number, string][] = [
     align-items: baseline;
   }
   .nerd .h2 {
-    font: 800 1.7rem/1.1 var(--f-display);
-    text-transform: uppercase;
+    font-size: 1.45rem;
+    font-weight: 700;
   }
   .nerd h3 {
     margin: var(--s5) 0 var(--s2);

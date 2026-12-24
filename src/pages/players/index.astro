@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { url, teamColor, initials, TEAMS } from '../../lib/data';
+import Credit from '../../components/Credit.astro';
+import Badge from '../../components/Badge.astro';
+import { url, stat, TEAMS } from '../../lib/data';
 import { players, feet } from '../../lib/players';
 const rows = [...players].sort((a, b) => a.name.split(' ').slice(-1)[0].localeCompare(b.name.split(' ').slice(-1)[0]));
 const teams = Object.keys(TEAMS).sort();
@@ -65,9 +67,7 @@ const last = (p: (typeof players)[number]) => p.seasons[p.seasons.length - 1];
                       decoding="async"
                     />
                   ) : (
-                    <span class="badge" style={`background:${teamColor(p.team)}`} aria-hidden="true">
-                      {initials(p.name)}
-                    </span>
+                    <Badge name={p.name} team={p.team} />
                   )}
                   {p.name}
                 </a>
@@ -77,38 +77,36 @@ const last = (p: (typeof players)[number]) => p.seasons[p.seasons.length - 1];
               <td>{feet(p.height_in) ?? '–'}</td>
               <td class="l">{p.position ?? '–'}</td>
               <td>{s?.gp}</td>
-              <td>{s?.ppg}</td>
-              <td>{s?.rpg}</td>
-              <td>{s?.apg}</td>
+              <td>{stat(s?.ppg)}</td>
+              <td>{stat(s?.rpg)}</td>
+              <td>{stat(s?.apg)}</td>
             </tr>
           );
         })}
       </tbody>
     </table>
   </div>
+  <Credit salaries={false} />
 </Base>
 
 <style>
-  .tools {
-    display: flex;
-    gap: var(--s3) var(--s4);
-    align-items: end;
-    flex-wrap: wrap;
-    margin: var(--s5) 0 var(--s4);
-  }
   .tools label {
     display: grid;
     gap: 4px;
     font-weight: 600;
   }
-  select {
-    font: 1rem var(--f-body);
-    padding: 9px 10px;
-    border: 1px solid var(--ink);
-    background: var(--paper);
-    color: var(--ink);
-    border-radius: var(--r);
-    min-height: 40px;
+  .tools {
+    align-items: end;
+  }
+  .player a {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+  }
+  .player :global(.badge) {
+    width: 32px;
+    height: 40px;
+    font-size: 0.9rem;
   }
   .thumb {
     width: 32px;

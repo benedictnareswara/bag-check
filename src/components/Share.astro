@@ -14,7 +14,7 @@ const { title, text, path, label = 'Share' } = Astro.props;
   <button type="button" data-share data-title={title} data-text={text} data-url={new URL(url(path), Astro.site).href}>
     {label}
   </button>
-  <span class="small muted" role="status"></span>
+  <span class="small" role="status"></span>
 </span>
 
 <style>
@@ -25,17 +25,16 @@ const { title, text, path, label = 'Share' } = Astro.props;
   }
   button {
     font: 600 1rem/1 var(--f-body);
-    min-height: 40px;
-    padding: 0 var(--s4);
-    color: var(--ink);
+    min-height: 32px;
+    padding: 0 var(--s3);
+    color: inherit;
     background: none;
-    border: 1px solid var(--ink);
+    border: 1px solid currentColor;
     border-radius: var(--r);
     cursor: pointer;
   }
   button:hover {
-    background: var(--ink);
-    color: var(--paper);
+    text-decoration: underline;
   }
 </style>
 

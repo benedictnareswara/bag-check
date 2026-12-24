@@ -16,20 +16,25 @@ def test_every_listed_deal_matches_the_salary_records():
     assert deals.id.is_unique
 
 
-def test_schedule_gives_five_rounds_with_different_players(pairs):
-    for day in game.schedule(pairs, days=30):
+@pytest.fixture(scope="module")
+def money(pairs):
+    return {i: 40 + n for n, i in enumerate(sorted({i for p in pairs for i in p}))}
+
+
+def test_schedule_gives_five_rounds_with_different_players(pairs, money):
+    for day in game.schedule(pairs, money, days=30):
         assert len({i for p in day for i in p}) == 2 * game.ROUNDS
 
 
-def test_schedule_does_not_change_between_runs(pairs):
-    first = game.schedule(pairs, days=30)
-    assert game.schedule(pairs, previous=first, days=30) == first
+def test_schedule_does_not_change_between_runs(pairs, money):
+    first = game.schedule(pairs, money, days=30)
+    assert game.schedule(pairs, money, previous=first, days=30) == first
 
 
-def test_schedule_replaces_only_rounds_that_stop_qualifying(pairs):
-    first = game.schedule(pairs, days=10)
+def test_schedule_replaces_only_rounds_that_stop_qualifying(pairs, money):
+    first = game.schedule(pairs, money, days=10)
     gone = tuple(sorted(first[4][2]))
-    second = game.schedule({p: g for p, g in pairs.items() if p != gone}, previous=first, days=10)
+    second = game.schedule({p: g for p, g in pairs.items() if p != gone}, money, previous=first, days=10)
     kept = [p for day in first for p in day if tuple(sorted(p)) != gone]
     assert all(p in [q for day in second for q in day] for p in kept)
     assert gone not in [tuple(sorted(p)) for day in second for p in day]

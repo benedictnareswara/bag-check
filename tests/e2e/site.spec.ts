@@ -17,6 +17,7 @@ const pages = [
   'about/',
   'glossary/',
   'contracts/',
+  'sign-one/',
   'players/jaylen-brown/',
 ];
 
@@ -54,7 +55,7 @@ test('board filters by verdict and search', async ({ page }) => {
 
 test('page does not scroll sideways at 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  for (const p of ['', 'players/jalen-brunson/', 'players/shai-gilgeous-alexander/', 'teams/hou/']) {
+  for (const p of ['', 'sign-one/', 'players/jalen-brunson/', 'players/shai-gilgeous-alexander/', 'teams/hou/']) {
     await page.goto(p);
     const wide = await page.evaluate(() => {
       const w = document.documentElement.clientWidth;

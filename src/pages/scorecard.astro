@@ -59,7 +59,7 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
               y={H - p + 24}
               text-anchor="middle"
               font-size="19"
-              font-family="var(--f-num)"
+
               fill="var(--ink-3)"
             >
               {Math.round(t * 100)}%
@@ -69,7 +69,7 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
               y={sy(t) + 4}
               text-anchor="end"
               font-size="19"
-              font-family="var(--f-num)"
+
               fill="var(--ink-3)"
             >
               {Math.round(t * 100)}%
@@ -77,7 +77,7 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
           </g>
         ))}
         <line x1={sx(0)} y1={sy(0)} x2={sx(1)} y2={sy(1)} stroke="var(--ink-3)" stroke-dasharray="4 4" />
-        <text x={sx(0.62)} y={sy(0.55)} font-size="19" fill="var(--ink-3)" font-family="var(--f-body)">
+        <text x={sx(0.62)} y={sy(0.55)} font-size="19" fill="var(--ink-3)">
           perfect
         </text>
         {btCalibration.map((r) => (
@@ -85,23 +85,17 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
             cx={sx(r.predicted)}
             cy={sy(r.actual)}
             r={5 + 14 * Math.sqrt(r.deals / maxN)}
-            fill="var(--accent)"
+            fill="var(--ink-2)"
             fill-opacity=".75"
             stroke="var(--paper)"
           >
             <title>{`Predicted ${pct(r.predicted)}, actual ${pct(r.actual)}, ${r.deals} deals`}</title>
           </circle>
         ))}
-        <text x={W / 2} y={H - 8} text-anchor="middle" font-size="19" fill="var(--ink-2)" font-family="var(--f-body)">
+        <text x={W / 2} y={H - 8} text-anchor="middle" font-size="19" fill="var(--ink-2)">
           Predicted chance
         </text>
-        <text
-          transform={`translate(18 ${H / 2}) rotate(-90)`}
-          text-anchor="middle"
-          font-size="19"
-          fill="var(--ink-2)"
-          font-family="var(--f-body)"
-        >
+        <text transform={`translate(18 ${H / 2}) rotate(-90)`} text-anchor="middle" font-size="19" fill="var(--ink-2)">
           Share that paid off
         </text>
       </svg>
@@ -166,8 +160,10 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
               <td>{pct(d.p_worth_it)}</td>
               <td>{money(d.projected_surplus_M, true)}</td>
               <td>{money(d.actual_surplus_M, true)}</td>
-              <td class:list={['verdict', d.worth_it === 'yes' ? 'yes' : 'no']}>
-                {d.worth_it === 'yes' ? '▲ Yes' : '▼ No'}
+              <td>
+                <span class:list={['verdict', d.worth_it === 'yes' ? 'yes' : 'no']}>
+                  {d.worth_it === 'yes' ? '▲ Yes' : '▼ No'}
+                </span>
               </td>
             </tr>
           ))}
@@ -184,14 +180,11 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
     margin: var(--s5) 0 0;
   }
   .kpis div {
-    border-left: 3px solid var(--wood);
-    padding-left: var(--s3);
+    border-top: 1px solid var(--ink);
+    padding-top: var(--s2);
   }
   .kpis dt {
-    font: 700 0.8125rem/1.2 var(--f-body);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-3);
+    font-weight: 600;
   }
   .kpis dd {
     margin: 4px 0;
@@ -224,7 +217,7 @@ const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
   .cov i {
     position: absolute;
     inset: 0 auto 0 0;
-    background: var(--accent);
+    background: var(--ink-3);
   }
   .cov b {
     position: absolute;
