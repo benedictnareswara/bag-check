@@ -202,9 +202,9 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
           </tbody>
         </table>
         <p>
-          An option moves the money more than the chance. A player leaves when he's worth more than the last year pays,
-          so the team loses its best seasons. A team option cuts its worst ones. Past salaries don't show options, so
-          these two columns are untested.
+          A player opts out when he's worth more than the last year pays, so the team loses its best seasons. The chance
+          can still rise, because the deal ends before his worth can drop. A team option cuts the worst seasons. Past
+          salaries don't show options, so these two columns are untested.
         </p>
       </section>
     </div>
@@ -655,7 +655,9 @@ const label = (endYear: number) => `${endYear - 1}-${String(endYear).slice(2)}`;
     write(
       'limits',
       `The most he can start at is ${exact(t.max_M)}, ${why}.` +
-        (t.max_share < 35 ? ' An award like All-NBA can raise that, which this page leaves out.' : '') +
+        (t.max_share < 35 && t.max_M < 0.35 * caps[0] - 0.1
+          ? ' An award like All-NBA can raise that, which this page leaves out.'
+          : '') +
         ' Only his own team can offer a fifth year or raises over 5%.',
     );
     $('[data-deals]').replaceChildren(
