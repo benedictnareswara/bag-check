@@ -848,7 +848,9 @@ const teams = Object.fromEntries(
             : '';
       // A fifth year, or raises or cuts over 5%, take the Bird rights only his own team can have.
       const ownOnly = offer.years > 4 || Math.abs(offer.raise) > 0.05;
-      const allowance = ownOnly ? "Other teams can't offer these terms, only up to four years with raises or cuts of 5%. " : '';
+      const allowance = ownOnly
+        ? "Other teams can't offer these terms, only up to four years with raises or cuts of 5%. "
+        : '';
       const names = (list: { team: string }[]) =>
         new Intl.ListFormat('en').format(list.map(({ team }) => others[team].name));
       write(
