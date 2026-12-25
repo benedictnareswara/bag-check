@@ -3,6 +3,11 @@
 ## Unreleased
 
 - Bag Check has a shorter address, https://thebagcheck.github.io/. Old links forward to the same page.
+- The weekly update reads stats from SportsDataverse, which publishes them daily under an open license, and compares them with two other copies. Teams come from NBA.com rosters, so trades and players who were cut show within a week.
+- The update checks the new numbers before saving them, tries again on Tuesday and Wednesday if Monday fails, and opens an issue that says what went wrong. Until it's fixed the site keeps the last good numbers.
+- "As of" dates are the day the stats were published, not the day we fetched them.
+- Every page says how fresh its stats and contracts are.
+- Contracts added for Jae'Sean Tate and Jonathan Isaac. Walter Clayton Jr. is out: Memphis cut him, and he's on a two-way deal in Dallas.
 - The 2027 free agents page marks restricted free agents, whose teams can match an offer.
 - The offer page shows what a deal does to the team's 2027-28 payroll, against the luxury tax line and both aprons, and which other teams would have the cap room to pay it. It also says when his own team could match an offer, and when other teams can't offer the terms.
 - The Scorecard has a new test, the largest one: what became of 2,138 offers at the price similar players got.

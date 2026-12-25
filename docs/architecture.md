@@ -6,7 +6,7 @@ Bag Check is a static website. Everything is computed ahead of time, so the live
 content/            Editable content (admin view): contracts, quotes, bios, photo overrides
 model/              Python forecasting model (risk cards, backtest, 2027 free agents)
   data/             Box scores and salaries used by the model
-pipeline/           Scheduled data fetches (player profiles, photos)
+pipeline/           The weekly update: fetches, checks and alerts (docs/weekly-update.md)
 src/data/           JSON produced by the model, read by the site at build time
 src/                Astro site: pages, components, styles
 public/admin/       Admin view (Sveltia CMS)

@@ -182,6 +182,29 @@
   ],
   "wikidata": "Q17403499"
  },
+ "1626168": {
+  "colleges": [
+   "Arsenal Technical High School",
+   "University of Kentucky"
+  ],
+  "country": "United States",
+  "draft_pick": null,
+  "draft_team": "Utah Jazz",
+  "draft_year": null,
+  "photo": {
+   "author": "Zafer",
+   "file": "players/1626168.webp",
+   "height": 500,
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Trey_Lyles_0_Real_Madrid_Baloncesto_Euroleague_20260409_(4).jpg",
+   "width": 333
+  },
+  "positions": [
+   "power forward"
+  ],
+  "wikidata": "Q17513432"
+ },
  "1626171": {
   "colleges": [
    "Hall High School",
@@ -297,6 +320,27 @@
   ],
   "wikidata": "Q19605398"
  },
+ "1626209": {
+  "colleges": [],
+  "country": "Croatia",
+  "draft_pick": null,
+  "draft_team": "Orlando Magic",
+  "draft_year": null,
+  "photo": {
+   "author": "Zafer",
+   "file": "players/1626209.webp",
+   "height": 500,
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Mario_Hezonja_11_Real_Madrid_Baloncesto_Euroleague_20260409_(4)_(cropped).jpg",
+   "width": 389
+  },
+  "positions": [
+   "small forward",
+   "shooting guard"
+  ],
+  "wikidata": "Q2024753"
+ },
  "1626220": {
   "colleges": [
    "Harker Heights High School",
@@ -319,6 +363,31 @@
    "small forward"
   ],
   "wikidata": "Q26106945"
+ },
+ "1627732": {
+  "colleges": [
+   "Whitefriars College Inc",
+   "Montverde Academy",
+   "Box Hill Senior Secondary College",
+   "Louisiana State University"
+  ],
+  "country": "Australia",
+  "draft_pick": null,
+  "draft_team": "Philadelphia 76ers",
+  "draft_year": null,
+  "photo": {
+   "author": "Leaf8613",
+   "file": "players/1627732.webp",
+   "height": 500,
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Ben_Simmons_for_the_Brooklyn_Nets_(cropped).jpg",
+   "width": 325
+  },
+  "positions": [
+   "small forward"
+  ],
+  "wikidata": "Q18638003"
  },
  "1627734": {
   "colleges": [
@@ -572,6 +641,29 @@
   ],
   "wikidata": "Q19664817"
  },
+ "1627777": {
+  "colleges": [
+   "Tilton School",
+   "Iowa State University"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Indiana Pacers",
+  "draft_year": null,
+  "photo": {
+   "author": "Max Goldberg",
+   "file": "players/1627777.webp",
+   "height": 500,
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Big_12_Championship_(25772775155)_(cropped)_-_Georges_Niang.jpg",
+   "width": 375
+  },
+  "positions": [
+   "power forward"
+  ],
+  "wikidata": "Q17466552"
+ },
  "1627780": {
   "colleges": [
    "Westwind Preparatory Academy",
@@ -681,6 +773,29 @@
    "small forward"
   ],
   "wikidata": "Q25757154"
+ },
+ "1627832": {
+  "colleges": [
+   "Auburn High School",
+   "Wichita State University"
+  ],
+  "country": "United States",
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "photo": {
+   "author": "Erik Drost",
+   "file": "players/1627832.webp",
+   "height": 500,
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Fred_VanVleet_(51915270294)_(cropped).jpg",
+   "width": 379
+  },
+  "positions": [
+   "point guard"
+  ],
+  "wikidata": "Q16236628"
  },
  "1627884": {
   "colleges": [
@@ -2286,6 +2401,28 @@
    "shooting guard"
   ],
   "wikidata": "Q33113645"
+ },
+ "1629605": {
+  "colleges": [
+   "University of Central Florida"
+  ],
+  "country": "Senegal",
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "photo": {
+   "author": "Erik Drost",
+   "file": "players/1629605.webp",
+   "height": 500,
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Tacko_Fall_(51688247084).jpg",
+   "width": 333
+  },
+  "positions": [
+   "center"
+  ],
+  "wikidata": "Q18921708"
  },
  "1629610": {
   "colleges": [
@@ -6357,6 +6494,24 @@
   "positions": [],
   "wikidata": "Q100956580"
  },
+ "1631215": {
+  "colleges": [],
+  "country": "Senegal",
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "photo": {
+   "author": "Zafer",
+   "file": "players/1631215.webp",
+   "height": 500,
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Khalifa_Diop_18_Saski_Baskonia_Euroleague_20250326_(4).jpg",
+   "width": 333
+  },
+  "positions": [],
+  "wikidata": "Q85533121"
+ },
  "1631216": {
   "colleges": [
    "Montverde Academy",
@@ -7482,6 +7637,27 @@
   "positions": [],
   "wikidata": "Q100884789"
  },
+ "1641759": {
+  "colleges": [
+   "Montverde Academy",
+   "University of Texas at Austin"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Boston Celtics",
+  "draft_year": 2026,
+  "photo": {
+   "author": "L. Manzari",
+   "file": "players/1641759.webp",
+   "height": 451,
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Dillon_Mitchell.jpg",
+   "width": 400
+  },
+  "positions": [],
+  "wikidata": "Q112118511"
+ },
  "1641761": {
   "colleges": [
    "North Dakota State University",
@@ -8140,9 +8316,9 @@
  },
  "1642261": {
   "colleges": [
-   "University of Tennessee",
    "Northeastern Junior College",
-   "University of Northern Colorado"
+   "University of Northern Colorado",
+   "University of Tennessee"
   ],
   "country": null,
   "draft_pick": null,
@@ -8549,6 +8725,26 @@
   "positions": [],
   "wikidata": "Q106436690"
  },
+ "1642284": {
+  "colleges": [
+   "University of Connecticut"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Cleveland Cavaliers",
+  "draft_year": 2026,
+  "photo": {
+   "author": "The White House",
+   "file": "players/1642284.webp",
+   "height": 194,
+   "license": "Public domain",
+   "license_url": null,
+   "source_url": "https://commons.wikimedia.org/wiki/File:Alex_Karaban_White_House_(cropped).jpg",
+   "width": 144
+  },
+  "positions": [],
+  "wikidata": "Q117405118"
+ },
  "1642285": {
   "colleges": [
    "Loyola University Maryland"
@@ -8661,6 +8857,27 @@
    "point guard"
   ],
   "wikidata": "Q105925605"
+ },
+ "1642350": {
+  "colleges": [
+   "University of Arkansas",
+   "University of Missouri"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "San Antonio Spurs",
+  "draft_year": 2026,
+  "photo": {
+   "author": "Gamecock Central",
+   "file": "players/1642350.webp",
+   "height": 450,
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Trevon_Brazile.jpg",
+   "width": 400
+  },
+  "positions": [],
+  "wikidata": "Q123575811"
  },
  "1642352": {
   "colleges": [
@@ -9000,6 +9217,24 @@
   "positions": [],
   "wikidata": "Q100905772"
  },
+ "1642394": {
+  "colleges": [],
+  "country": "Spain",
+  "draft_pick": null,
+  "draft_team": "Los Angeles Clippers",
+  "draft_year": 2026,
+  "photo": {
+   "author": "TigerNet.com",
+   "file": "players/1642394.webp",
+   "height": 464,
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Baba_Miller_2024.jpg",
+   "width": 400
+  },
+  "positions": [],
+  "wikidata": "Q110255266"
+ },
  "1642396": {
   "colleges": [
    "University of Mississippi",
@@ -9286,6 +9521,26 @@
   ],
   "wikidata": "Q84554649"
  },
+ "1642578": {
+  "colleges": [],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "positions": [],
+  "wikidata": "Q134469180"
+ },
+ "1642615": {
+  "colleges": [
+   "Indiana State University"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "positions": [],
+  "wikidata": "Q100870181"
+ },
  "1642843": {
   "colleges": [
    "Nokomis Regional High School",
@@ -9316,6 +9571,15 @@
   "draft_pick": null,
   "draft_team": null,
   "draft_year": null,
+  "photo": {
+   "author": "Petsbikes",
+   "file": "players/1642844.webp",
+   "height": 500,
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Dylan_Harper_in_2026_(cropped).jpg",
+   "width": 375
+  },
   "positions": [],
   "wikidata": "Q120753257"
  },
@@ -9627,6 +9891,27 @@
   "positions": [],
   "wikidata": "Q114453793"
  },
+ "1642865": {
+  "colleges": [
+   "University of Alabama at Birmingham",
+   "University of Michigan"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Golden State Warriors",
+  "draft_year": 2026,
+  "photo": {
+   "author": "TonyTheTiger",
+   "file": "players/1642865.webp",
+   "height": 500,
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source_url": "https://commons.wikimedia.org/wiki/File:20260211_Yaxel_Lendeborg_13.jpg",
+   "width": 333
+  },
+  "positions": [],
+  "wikidata": "Q131991030"
+ },
  "1642866": {
   "colleges": [],
   "country": "France",
@@ -9854,6 +10139,15 @@
   "positions": [],
   "wikidata": "Q124478464"
  },
+ "1642881": {
+  "colleges": [],
+  "country": "Serbia",
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "positions": [],
+  "wikidata": "Q121677887"
+ },
  "1642882": {
   "colleges": [],
   "country": null,
@@ -9938,6 +10232,35 @@
   "positions": [],
   "wikidata": "Q106818605"
  },
+ "1642889": {
+  "colleges": [
+   "University of Alabama"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Philadelphia 76ers",
+  "draft_year": 2026,
+  "positions": [],
+  "wikidata": "Q131443650"
+ },
+ "1642892": {
+  "colleges": [],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Memphis Grizzlies",
+  "draft_year": 2026,
+  "photo": {
+   "author": "TigerNet.com",
+   "file": "players/1642892.webp",
+   "height": 210,
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Bennett_Stirtz.jpg",
+   "width": 400
+  },
+  "positions": [],
+  "wikidata": "Q133066148"
+ },
  "1642905": {
   "colleges": [],
   "country": "People's Republic of China",
@@ -10000,6 +10323,27 @@
   },
   "positions": [],
   "wikidata": "Q126948927"
+ },
+ "1642912": {
+  "colleges": [
+   "North Mecklenburg High School",
+   "Duke University"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Brooklyn Nets",
+  "draft_year": 2026,
+  "photo": {
+   "author": "TigerNet.com",
+   "file": "players/1642912.webp",
+   "height": 500,
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Isaiah_Evans.jpg",
+   "width": 348
+  },
+  "positions": [],
+  "wikidata": "Q124691154"
  },
  "1642914": {
   "colleges": [
@@ -10084,6 +10428,15 @@
   },
   "positions": [],
   "wikidata": "Q106818762"
+ },
+ "1642927": {
+  "colleges": [],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "positions": [],
+  "wikidata": "Q107343485"
  },
  "1642928": {
   "colleges": [
@@ -10395,6 +10748,24 @@
   "positions": [],
   "wikidata": "Q109671580"
  },
+ "1643022": {
+  "colleges": [],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "photo": {
+   "author": "Rh723",
+   "file": "players/1643022.webp",
+   "height": 500,
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Jaden_Akins_G-League_2026_(cropped).jpg",
+   "width": 329
+  },
+  "positions": [],
+  "wikidata": "Q133250414"
+ },
  "1643024": {
   "colleges": [],
   "country": null,
@@ -10441,6 +10812,15 @@
   "draft_year": null,
   "positions": [],
   "wikidata": "Q135274714"
+ },
+ "1643113": {
+  "colleges": [],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "positions": [],
+  "wikidata": "Q136387903"
  },
  "1643133": {
   "colleges": [],
@@ -10504,6 +10884,807 @@
   "draft_year": null,
   "positions": [],
   "wikidata": "Q106818058"
+ },
+ "1643265": {
+  "colleges": [
+   "University of Tennessee",
+   "University of Arkansas"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "photo": {
+   "author": "edwarddallas",
+   "file": "players/1643265.webp",
+   "height": 500,
+   "license": "Public domain",
+   "license_url": null,
+   "source_url": "https://commons.wikimedia.org/wiki/File:Jonas_Aidoo.jpg",
+   "width": 382
+  },
+  "positions": [],
+  "wikidata": "Q125132516"
+ },
+ "1643407": {
+  "colleges": [
+   "Brigham Young University"
+  ],
+  "country": "United States",
+  "draft_pick": null,
+  "draft_team": "Washington Wizards",
+  "draft_year": 2026,
+  "photo": {
+   "author": "imanisvision",
+   "file": "players/1643407.webp",
+   "height": 486,
+   "license": "CC BY 3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:AJ_Dybantsa_2024.jpg",
+   "width": 400
+  },
+  "positions": [
+   "forward"
+  ],
+  "wikidata": "Q120562122"
+ },
+ "1643408": {
+  "colleges": [],
+  "country": "United States",
+  "draft_pick": null,
+  "draft_team": "Utah Jazz",
+  "draft_year": 2026,
+  "photo": {
+   "author": "HoopDiamonds",
+   "file": "players/1643408.webp",
+   "height": 500,
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:7th_grade_Darryn_peterson_AAU_game_full_body.jpg",
+   "width": 341
+  },
+  "positions": [],
+  "wikidata": "Q122973705"
+ },
+ "1643409": {
+  "colleges": [],
+  "country": "United States",
+  "draft_pick": null,
+  "draft_team": "Memphis Grizzlies",
+  "draft_year": 2026,
+  "photo": {
+   "author": "CIarke",
+   "file": "players/1643409.webp",
+   "height": 500,
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Boozer_%E2%80%93_Clemson_%E2%80%93_February_14_2026_(cropped).png",
+   "width": 233
+  },
+  "positions": [],
+  "wikidata": "Q117336594"
+ },
+ "1643410": {
+  "colleges": [
+   "Holy Innocents' Episcopal School"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Chicago Bulls",
+  "draft_year": 2026,
+  "positions": [
+   "power forward"
+  ],
+  "wikidata": "Q132067715"
+ },
+ "1643411": {
+  "colleges": [],
+  "country": "United States",
+  "draft_pick": null,
+  "draft_team": "Sacramento Kings",
+  "draft_year": 2026,
+  "photo": {
+   "author": "Inside Arkansas",
+   "file": "players/1643411.webp",
+   "height": 500,
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Darius_Acuff_2025_(cropped).png",
+   "width": 349
+  },
+  "positions": [
+   "point guard"
+  ],
+  "wikidata": "Q130749172"
+ },
+ "1643412": {
+  "colleges": [],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Atlanta Hawks",
+  "draft_year": 2026,
+  "positions": [],
+  "wikidata": "Q136773915"
+ },
+ "1643413": {
+  "colleges": [
+   "Shawnee Mission Northwest High School",
+   "University of Illinois Urbana-Champaign"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Los Angeles Clippers",
+  "draft_year": 2026,
+  "photo": {
+   "author": "Maybemintz",
+   "file": "players/1643413.webp",
+   "height": 354,
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:JonathanMintzKeatonWagler.jpg",
+   "width": 400
+  },
+  "positions": [],
+  "wikidata": "Q137424776"
+ },
+ "1643414": {
+  "colleges": [],
+  "country": "United States",
+  "draft_pick": null,
+  "draft_team": "Brooklyn Nets",
+  "draft_year": 2026,
+  "positions": [],
+  "wikidata": "Q132127812"
+ },
+ "1643415": {
+  "colleges": [],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Milwaukee Bucks",
+  "draft_year": 2026,
+  "photo": {
+   "author": "MGoBlog",
+   "file": "players/1643415.webp",
+   "height": 494,
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Brayden_Burries.jpg",
+   "width": 400
+  },
+  "positions": [],
+  "wikidata": "Q132150978"
+ },
+ "1643416": {
+  "colleges": [],
+  "country": "United States",
+  "draft_pick": null,
+  "draft_team": "Boston Celtics",
+  "draft_year": 2026,
+  "positions": [],
+  "wikidata": "Q130549258"
+ },
+ "1643417": {
+  "colleges": [],
+  "country": "United States",
+  "draft_pick": null,
+  "draft_team": "Miami Heat",
+  "draft_year": 2026,
+  "photo": {
+   "author": "MGoBlog",
+   "file": "players/1643417.webp",
+   "height": 500,
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Nate_Ament.jpg",
+   "width": 301
+  },
+  "positions": [],
+  "wikidata": "Q130550618"
+ },
+ "1643418": {
+  "colleges": [
+   "University of Tennessee",
+   "Baylor University"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "New York Knicks",
+  "draft_year": 2026,
+  "positions": [],
+  "wikidata": "Q136766193"
+ },
+ "1643419": {
+  "colleges": [],
+  "country": "Germany",
+  "draft_pick": null,
+  "draft_team": "Charlotte Hornets",
+  "draft_year": 2026,
+  "photo": {
+   "author": "Pajicz",
+   "file": "players/1643419.webp",
+   "height": 400,
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Hannes_Steinbach_at_the_2024_U18_EuroBasket.jpg",
+   "width": 400
+  },
+  "positions": [
+   "power forward"
+  ],
+  "wikidata": "Q130381739"
+ },
+ "1643509": {
+  "colleges": [
+   "University of Arkansas"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Sacramento Kings",
+  "draft_year": 2026,
+  "positions": [],
+  "wikidata": "Q130550619"
+ },
+ "1643510": {
+  "colleges": [],
+  "country": "Mexico",
+  "draft_pick": null,
+  "draft_team": "Detroit Pistons",
+  "draft_year": 2026,
+  "positions": [
+   "forward"
+  ],
+  "wikidata": "Q125555225"
+ },
+ "1643512": {
+  "colleges": [
+   "Santa Clara University"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Toronto Raptors",
+  "draft_year": 2026,
+  "positions": [
+   "forward"
+  ],
+  "wikidata": "Q137888885"
+ },
+ "1643515": {
+  "colleges": [
+   "Texas Tech University"
+  ],
+  "country": "Germany",
+  "draft_pick": null,
+  "draft_team": "Charlotte Hornets",
+  "draft_year": 2026,
+  "photo": {
+   "author": "Runnareport",
+   "file": "players/1643515.webp",
+   "height": 500,
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Christian_Anderson_Jr._March_Madness.jpg",
+   "width": 246
+  },
+  "positions": [],
+  "wikidata": "Q133691210"
+ },
+ "1643516": {
+  "colleges": [
+   "University of Illinois Urbana-Champaign"
+  ],
+  "country": "United States",
+  "draft_pick": null,
+  "draft_team": "Dallas Mavericks",
+  "draft_year": 2026,
+  "photo": {
+   "author": "TonyTheTiger",
+   "file": "players/1643516.webp",
+   "height": 500,
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source_url": "https://commons.wikimedia.org/wiki/File:20260211_Morez_Johnson_Jr._05.jpg",
+   "width": 333
+  },
+  "positions": [],
+  "wikidata": "Q126956900"
+ },
+ "1643517": {
+  "colleges": [
+   "Xavier University"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Chicago Bulls",
+  "draft_year": 2026,
+  "positions": [],
+  "wikidata": "Q130363048"
+ },
+ "1643520": {
+  "colleges": [],
+  "country": "United States",
+  "draft_pick": null,
+  "draft_team": "Dallas Mavericks",
+  "draft_year": 2026,
+  "photo": {
+   "author": "MGoBlog",
+   "file": "players/1643520.webp",
+   "height": 454,
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Koa_Peat.jpg",
+   "width": 400
+  },
+  "positions": [],
+  "wikidata": "Q118289236"
+ },
+ "1643530": {
+  "colleges": [],
+  "country": "Spain",
+  "draft_pick": null,
+  "draft_team": "Oklahoma City Thunder",
+  "draft_year": 2026,
+  "photo": {
+   "author": "TonyTheTiger",
+   "file": "players/1643530.webp",
+   "height": 500,
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Aday_Mara_(Michigan_Wolverines_men%27s_basketball_player)_during_February_11,_2026_game_against_the_Northwestern_Wildcats_at_Welsh-Ryan_Arena_in_Evanston,_Illinois_(05).jpg",
+   "width": 333
+  },
+  "positions": [
+   "center"
+  ],
+  "wikidata": "Q109314187"
+ },
+ "1643536": {
+  "colleges": [
+   "Stanford University"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Oklahoma City Thunder",
+  "draft_year": 2026,
+  "positions": [],
+  "wikidata": "Q137890940"
+ },
+ "1643538": {
+  "colleges": [
+   "Saint Mary's College of California",
+   "Liberty High School",
+   "Iowa State University"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Minnesota Timberwolves",
+  "draft_year": 2026,
+  "positions": [],
+  "wikidata": "Q137757868"
+ },
+ "1643542": {
+  "colleges": [
+   "University of Connecticut"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Denver Nuggets",
+  "draft_year": 2026,
+  "photo": {
+   "author": "MGoBlog",
+   "file": "players/1643542.webp",
+   "height": 500,
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Tarris_Reed.jpg",
+   "width": 238
+  },
+  "positions": [
+   "center"
+  ],
+  "wikidata": "Q125338142"
+ },
+ "1643544": {
+  "colleges": [
+   "St. John's University",
+   "University of Kansas"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Atlanta Hawks",
+  "draft_year": 2026,
+  "photo": {
+   "author": "Kevindudes",
+   "file": "players/1643544.webp",
+   "height": 342,
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Zuby_Ejiofor.jpg",
+   "width": 265
+  },
+  "positions": [],
+  "wikidata": "Q133280048"
+ },
+ "1643547": {
+  "colleges": [],
+  "country": "Spain",
+  "draft_pick": null,
+  "draft_team": "Los Angeles Lakers",
+  "draft_year": 2026,
+  "photo": {
+   "author": "Deriman Arca",
+   "file": "players/1643547.webp",
+   "height": 500,
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Sergio_de_Larrea_con_la_selecci%C3%B3n_espa%C3%B1ola.jpg",
+   "width": 329
+  },
+  "positions": [],
+  "wikidata": "Q118630678"
+ },
+ "1643548": {
+  "colleges": [
+   "Oregon State University",
+   "University of California, Los Angeles"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Brooklyn Nets",
+  "draft_year": 2026,
+  "photo": {
+   "author": "The Stratman",
+   "file": "players/1643548.webp",
+   "height": 320,
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Tyler_Bilodeau_Attempts_to_Get_Past_the_Screen_(cropped2).png",
+   "width": 270
+  },
+  "positions": [],
+  "wikidata": "Q133277046"
+ },
+ "1643551": {
+  "colleges": [],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "San Antonio Spurs",
+  "draft_year": 2026,
+  "photo": {
+   "author": "MGoBlog",
+   "file": "players/1643551.webp",
+   "height": 442,
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Ja%27Kobi_Gillespie.jpg",
+   "width": 400
+  },
+  "positions": [
+   "point guard"
+  ],
+  "wikidata": "Q133502702"
+ },
+ "1643552": {
+  "colleges": [
+   "Westfield High School",
+   "Purdue University"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Chicago Bulls",
+  "draft_year": 2026,
+  "positions": [],
+  "wikidata": "Q115522167"
+ },
+ "1643553": {
+  "colleges": [
+   "Xavier University"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Oklahoma City Thunder",
+  "draft_year": 2026,
+  "photo": {
+   "author": "Governor Eric Holcomb",
+   "file": "players/1643553.webp",
+   "height": 466,
+   "license": "Public domain",
+   "license_url": null,
+   "source_url": "https://commons.wikimedia.org/wiki/File:Ryan_Conwell.jpg",
+   "width": 400
+  },
+  "positions": [],
+  "wikidata": "Q133286646"
+ },
+ "1643555": {
+  "colleges": [
+   "University of Southern Mississippi"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "New Orleans Pelicans",
+  "draft_year": 2026,
+  "positions": [],
+  "wikidata": "Q106818330"
+ },
+ "1643558": {
+  "colleges": [
+   "University of Arizona",
+   "University of Alabama"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Toronto Raptors",
+  "draft_year": 2026,
+  "photo": {
+   "author": "Gamecock Central",
+   "file": "players/1643558.webp",
+   "height": 422,
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Jaden_Bradley_(cropped).jpg",
+   "width": 400
+  },
+  "positions": [],
+  "wikidata": "Q116186159"
+ },
+ "1643567": {
+  "colleges": [],
+  "country": "Israel",
+  "draft_pick": null,
+  "draft_team": "Sacramento Kings",
+  "draft_year": 2026,
+  "positions": [
+   "shooting guard"
+  ],
+  "wikidata": "Q125132702"
+ },
+ "1643568": {
+  "colleges": [
+   "Northwestern University"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "New York Knicks",
+  "draft_year": 2026,
+  "photo": {
+   "author": "TonyTheTiger",
+   "file": "players/1643568.webp",
+   "height": 500,
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source_url": "https://commons.wikimedia.org/wiki/File:20260211_Nick_Martinelli_crop.jpg",
+   "width": 375
+  },
+  "positions": [],
+  "wikidata": "Q131863928"
+ },
+ "1643570": {
+  "colleges": [
+   "Ohio State University"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "New York Knicks",
+  "draft_year": 2026,
+  "positions": [],
+  "wikidata": "Q123467310"
+ },
+ "1643576": {
+  "colleges": [
+   "Blue Ridge School",
+   "Syracuse University",
+   "Duke University"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "San Antonio Spurs",
+  "draft_year": 2026,
+  "photo": {
+   "author": "TigerNet.com",
+   "file": "players/1643576.webp",
+   "height": 404,
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Maliq_Brown.jpg",
+   "width": 400
+  },
+  "positions": [
+   "small forward"
+  ],
+  "wikidata": "Q123248782"
+ },
+ "1643588": {
+  "colleges": [
+   "Virginia Commonwealth University",
+   "Virginia Tech"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Dallas Mavericks",
+  "draft_year": 2026,
+  "positions": [],
+  "wikidata": "Q137895262"
+ },
+ "1643589": {
+  "colleges": [
+   "University of North Carolina at Chapel Hill",
+   "Virginia Tech",
+   "Vanderbilt University"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Phoenix Suns",
+  "draft_year": 2026,
+  "positions": [],
+  "wikidata": "Q137895516"
+ },
+ "1643590": {
+  "colleges": [],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Orlando Magic",
+  "draft_year": 2026,
+  "photo": {
+   "author": "MGoBlog",
+   "file": "players/1643590.webp",
+   "height": 500,
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Felix_Okpara.jpg",
+   "width": 348
+  },
+  "positions": [],
+  "wikidata": "Q126362601"
+ },
+ "1643591": {
+  "colleges": [],
+  "country": "United States",
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "photo": {
+   "author": "edwarddallas",
+   "file": "players/1643591.webp",
+   "height": 500,
+   "license": "Public domain",
+   "license_url": null,
+   "source_url": "https://commons.wikimedia.org/wiki/File:Tobe_Awaka.jpg",
+   "width": 217
+  },
+  "positions": [],
+  "wikidata": "Q133567052"
+ },
+ "1643595": {
+  "colleges": [
+   "IMG Academy",
+   "Gettysburg Area High School",
+   "Syracuse University"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "positions": [
+   "shooting guard"
+  ],
+  "wikidata": "Q123248762"
+ },
+ "1643621": {
+  "colleges": [],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "photo": {
+   "author": "MGoBlog",
+   "file": "players/1643621.webp",
+   "height": 441,
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Tre_Donaldson.jpg",
+   "width": 400
+  },
+  "positions": [],
+  "wikidata": "Q131367543"
+ },
+ "1643624": {
+  "colleges": [],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": "Denver Nuggets",
+  "draft_year": 2026,
+  "positions": [],
+  "wikidata": "Q118557694"
+ },
+ "1643633": {
+  "colleges": [
+   "Gonzaga University",
+   "University of Wyoming"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "positions": [],
+  "wikidata": "Q106818239"
+ },
+ "1643637": {
+  "colleges": [
+   "Providence College",
+   "Ball State University",
+   "University of Central Florida"
+  ],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "positions": [],
+  "wikidata": "Q137892280"
+ },
+ "1643640": {
+  "colleges": [],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "photo": {
+   "author": "Kevindudes",
+   "file": "players/1643640.webp",
+   "height": 381,
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Ernest_Udeh_Jr.jpg",
+   "width": 237
+  },
+  "positions": [],
+  "wikidata": "Q116868834"
+ },
+ "1643717": {
+  "colleges": [],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "positions": [],
+  "wikidata": "Q133464761"
+ },
+ "1643721": {
+  "colleges": [],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "positions": [],
+  "wikidata": "Q133698150"
+ },
+ "1643738": {
+  "colleges": [],
+  "country": null,
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "positions": [],
+  "wikidata": "Q133189498"
+ },
+ "1643813": {
+  "colleges": [
+   "Providence College"
+  ],
+  "country": "Guinea",
+  "draft_pick": null,
+  "draft_team": null,
+  "draft_year": null,
+  "photo": {
+   "author": "Ken Jancef",
+   "file": "players/1643813.webp",
+   "height": 415,
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Alpha_Diallo.jpg",
+   "width": 400
+  },
+  "positions": [],
+  "wikidata": "Q88518316"
  },
  "200768": {
   "colleges": [
@@ -10927,6 +12108,30 @@
   ],
   "wikidata": "Q973121"
  },
+ "202681": {
+  "colleges": [
+   "St. Patrick High School",
+   "Montclair Kimberley Academy",
+   "Duke University"
+  ],
+  "country": "United States",
+  "draft_pick": null,
+  "draft_team": "Cleveland Cavaliers",
+  "draft_year": null,
+  "photo": {
+   "author": "Erik Drost",
+   "file": "players/202681.webp",
+   "height": 500,
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Kyrie_Irving_-_51831823383.jpg",
+   "width": 333
+  },
+  "positions": [
+   "point guard"
+  ],
+  "wikidata": "Q348618"
+ },
  "202685": {
   "colleges": [],
   "country": "Lithuania",
@@ -11130,6 +12335,30 @@
    "shooting guard"
   ],
   "wikidata": "Q897000"
+ },
+ "203081": {
+  "colleges": [
+   "St. Joseph Notre Dame High School",
+   "Oakland High School",
+   "Weber State University"
+  ],
+  "country": "United States",
+  "draft_pick": null,
+  "draft_team": "Portland Trail Blazers",
+  "draft_year": 2012,
+  "photo": {
+   "author": "nikk_la",
+   "file": "players/203081.webp",
+   "height": 418,
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Damian_Lillard.jpg",
+   "width": 375
+  },
+  "positions": [
+   "point guard"
+  ],
+  "wikidata": "Q622308"
  },
  "203083": {
   "colleges": [

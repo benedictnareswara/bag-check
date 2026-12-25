@@ -56,6 +56,7 @@ def load(path="../content/contracts.json", salaries_path="data/salaries_by_seaso
 
 CURRENT = "data/sources/contracts_2026-27.csv"
 STATS_NOW = "data/sources/nbacom_player_pergame_2026-27.csv"    # this season so far, refreshed weekly
+ROSTERS = "data/sources/rosters_2026-27.csv"         # who is on which team, refreshed weekly
 WAIVED = "data/sources/dead_money_2027-28.csv"      # what teams still owe players they waived or bought out
 
 # What a 2027-28 payroll is held against, in $M. The tax line is the league's own projection:
@@ -77,15 +78,12 @@ def current(path=CURRENT):
     return out
 
 
-def current_teams(stats_path=STATS_NOW, path=CURRENT):
-    """Team by normalized name: this season's stats file first (refreshed weekly, so it follows trades),
-    then the current-contracts file for players who haven't played yet."""
+def current_teams(roster_path=ROSTERS, path=CURRENT):
+    """Team by normalized name, for everyone on an NBA roster or under contract. Rosters are refreshed weekly, so they
+    follow trades. The contracts file is only for a player no roster lists."""
     teams = {k: c["team"] for k, c in current(path).items()}
-    try:
-        now = pd.read_csv(stats_path, usecols=["PLAYER_NAME", "TEAM_ABBREVIATION"])
-    except FileNotFoundError:
-        return teams
-    teams.update(zip(now.PLAYER_NAME.map(norm_name), now.TEAM_ABBREVIATION))
+    now = pd.read_csv(roster_path)
+    teams.update(zip(now.player.map(norm_name), now.team))
     return teams
 
 

@@ -14,7 +14,7 @@ Date: 2026-12-11. Status: accepted.
 ## Update (December 2026): this season's stats
 
 stats.nba.com blocks cloud servers and timed out on the owner's home network, so we don't call it. Instead
-`pipeline/fetch_season_dump.py` downloads public CSV copies of NBA.com's league player stats (per game) that other
-projects keep on GitHub, checks them (columns, player count, per-game minutes, games played) and keeps the most up to
-date copy. The source repository and fetch date are saved next to the file. These stats are shown as "so far" on
-player pages; the model only uses complete seasons.
+`pipeline/fetch_stats.py` reads the season table that SportsDataverse publishes on GitHub every day (CC BY 4.0). Copies
+kept by two other projects stand in when it's missing, and are compared with it when it isn't. On December 24, 2026 the
+first copy matched ours on every number for all 504 players. The rosters come from SportsDataverse too, so trades reach
+the site with the next update. See [the weekly update](../weekly-update.md).

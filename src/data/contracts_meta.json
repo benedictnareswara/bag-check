@@ -1,7 +1,7 @@
 {
  "season": "2026-27",
  "as_of": "2026-12-24",
- "contracts": 434,
+ "contracts": 435,
  "checked_against_espn": 328,
  "sources": [
   {
@@ -63,6 +63,21 @@
    "name": "Oklahoma City Thunder",
    "url": "https://www.nba.com/thunder/news/peavy-261024",
    "used_for": "Micah Peavy left out: his deal is a two-way"
+  },
+  {
+   "name": "Hoops Rumors via Yardbarker",
+   "url": "https://www.yardbarker.com/nba/articles/rockets_re_sign_jaesean_tate_to_one_year_contract/s1_14822_44093893",
+   "used_for": "Jae'Sean Tate"
+  },
+  {
+   "name": "Hoops Rumors via Yardbarker",
+   "url": "https://www.yardbarker.com/nba/articles/magic_to_re_sign_jonathan_isaac/s1_14822_44016155",
+   "used_for": "Jonathan Isaac"
+  },
+  {
+   "name": "Yardbarker",
+   "url": "https://www.yardbarker.com/nba/articles/mavericks_signing_walter_clayton_jr_to_two_way_contract/s1_17810_44457090",
+   "used_for": "Walter Clayton Jr. taken out: Memphis cut him and he's on a two-way in Dallas"
   }
  ]
 }
