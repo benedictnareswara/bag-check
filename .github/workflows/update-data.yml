@@ -27,7 +27,7 @@ jobs:
       run:
         shell: bash # stops when any part of a pipe fails
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Skip if this week's update is already done
         id: due
         run: |
