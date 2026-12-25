@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Opening from '../components/Opening.astro';
 import Credit from '../components/Credit.astro';
 import FreeAgents from '../components/FreeAgents.astro';
 import { pct, url } from '../lib/data';
@@ -14,12 +15,13 @@ const canLeave = priced.filter((r) => r.next_option === 'PO').slice(0, 20);
   description="What next summer's NBA free agents could sign for, going by similar players, and the chance each one is worth it."
   path="/free-agency-2027/"
 >
-  <h1>2027 free agents</h1>
-  <p class="lede">
-    What each player could ask for if he gets a multi-year deal, and the chance he's worth it. The first salary is the
-    middle one of the 15 deals players most like him signed. It's a rough guide, so the range half of them started in is
-    there too. Pick a name to try another price.
-  </p>
+  <Opening slot="band" title="2027 free agents">
+    <p class="lede">
+      What each player could ask for if he gets a multi-year deal, and the chance he's worth it. The first salary is the
+      middle one of the 15 deals players most like him signed. It's a rough guide, so the range half of them started in
+      is there too. Pick a name to try another price.
+    </p>
+  </Opening>
   <FreeAgents rows={unsigned} pay="Pay now" from="salary_M" label="Free agents" />
   <p class="small muted">
     Restricted: his team can match any offer he takes, as long as it makes him a qualifying offer first.

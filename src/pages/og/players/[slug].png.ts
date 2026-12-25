@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { cards, dots, forPlayer, money, slug, teamColor, verdict, type Card } from '../../../lib/data';
-import { box, headline, image, INK } from '../../../lib/og';
+import { box, image, INK } from '../../../lib/og';
 
 export const getStaticPaths = () => cards.map((card) => ({ params: { slug: slug(card.player) }, props: { card } }));
 
@@ -11,11 +11,10 @@ export const GET: APIRoute = ({ props }) => {
     .sort((a, b) => Number(b) - Number(a));
   const good = futures.filter(Boolean).length;
   const v = verdict(card.p_worth_it);
-  return image(teamColor(card.team), [
-    headline(card.player),
-    box({ marginTop: 18, color: INK.soft }, `${card.team}, ${money(card.total_M)}, ${card.seasons}`),
+  return image(teamColor(card.team), card.player, [
+    box({ color: INK.soft }, `${card.team}, ${money(card.total_M)}, ${card.seasons}`),
     box(
-      { marginTop: 60, gap: 14 },
+      { marginTop: 40, gap: 14 },
       futures.map((ok) =>
         box({
           width: 40,

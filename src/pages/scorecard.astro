@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Opening from '../components/Opening.astro';
 import Calibration from '../components/Calibration.astro';
 import { chances } from '../lib/offers';
 import { bt, btCoverage, btCalibration, btDeals, btMidseason, chance, model, money, pct, url } from '../lib/data';
@@ -21,11 +22,12 @@ const sure = chances.by_chance[chances.by_chance.length - 1];
   description={`How Bag Check's forecasts did on past NBA contracts, each made only from what had happened by then, next to a simple lookup and to guessing.`}
   path="/scorecard/"
 >
-  <h1>Scorecard</h1>
-  <p class="lede">
-    Before trusting a forecast, check its record. We replayed ours on past contracts, using only what had happened by
-    then, and put it next to a simple lookup that knows just two things: a player's recent worth and his age.
-  </p>
+  <Opening slot="band" title="Scorecard">
+    <p class="lede">
+      Before trusting a forecast, check its record. We replayed ours on past contracts, using only what had happened by
+      then, and put it next to a simple lookup that knows just two things: a player's recent worth and his age.
+    </p>
+  </Opening>
 
   <div class="tbl-wrap record" tabindex="0" role="region" aria-label="Test scores, scrolls sideways">
     <table>

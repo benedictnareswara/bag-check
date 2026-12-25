@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New look, like a TV basketball broadcast. Pages open in a dark arena with the title in heavy slanted capitals. Player and team pages carry the team's two colours, the home page introduces the five best chances like a starting lineup, and each contract row starts with a team plate.
+- Large photos are tinted in the colour of the player's current team, because many show an old jersey.
+- Player pages open with points, rebounds and assists. Rosters list the players with the most minutes first and use short positions (SG/SF).
+- Amounts over $1,000M are written in billions.
 - The weekly update reads stats from SportsDataverse, which publishes them daily under an open license, and compares them with two other copies. Teams come from NBA.com rosters, so trades and players who were cut show within a week.
 - The update checks the new numbers before saving them, tries again on Tuesday and Wednesday if Monday fails, and opens an issue that says what went wrong. Until it's fixed the site keeps the last good numbers.
 - "As of" dates are the day the stats were published, not the day we fetched them.

@@ -1,6 +1,6 @@
 ---
 // Players with two dollar figures and a bar for the difference between them.
-import { money, playerUrl, slug, teamColor } from '../lib/data';
+import { money, playerUrl, slug, teamStyle } from '../lib/data';
 import { playerBySlug } from '../lib/players';
 import type { Pace } from '../lib/pace';
 interface Props {
@@ -34,10 +34,10 @@ const { id, title, rows, columns, from, max } = Astro.props;
         return (
           <tr>
             <td class="player">
-              {playerBySlug.has(slug(p.name)) ? <a href={playerUrl(p.name)}>{p.name}</a> : p.name}
-              <span class="team-chip" style={`--team:${teamColor(p.team)}`}>
+              <span class="plate" style={teamStyle(p.team)}>
                 {p.team}
               </span>
+              {playerBySlug.has(slug(p.name)) ? <a href={playerUrl(p.name)}>{p.name}</a> : p.name}
             </td>
             <td>{money(from(p))}</td>
             <td>{money(p.worth_M)}</td>

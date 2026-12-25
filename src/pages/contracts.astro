@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Opening from '../components/Opening.astro';
 import Board from '../components/Board.astro';
 import Credit from '../components/Credit.astro';
 import { cards, COVERAGE, longDate, url } from '../lib/data';
@@ -12,12 +13,13 @@ const rows = [...cards].sort((a, b) => b.surplus_p50_M - a.surplus_p50_M);
   description={`The ${cards.length} NBA contracts with ${COVERAGE}, with the chance each one is worth it.`}
   path="/contracts/"
 >
-  <h1>All {cards.length} contracts</h1>
-  <p class="lede">
-    Every NBA contract with {COVERAGE}, with the most worth over pay first. The model hasn't shown it can judge smaller
-    deals, so <a href={url('/scorecard/')}>we leave them out</a>. Words you don't know are in the{' '}
-    <a href={url('/glossary/')}>glossary</a>.
-  </p>
+  <Opening slot="band" title={`All ${cards.length} contracts`}>
+    <p class="lede">
+      Every NBA contract with {COVERAGE}, with the most worth over pay first. The model hasn't shown it can judge
+      smaller deals, so <a href={url('/scorecard/')}>we leave them out</a>. Words you don't know are in the{' '}
+      <a href={url('/glossary/')}>glossary</a>.
+    </p>
+  </Opening>
   <Board rows={rows} />
   <p class="small muted">Contracts as of {longDate(meta.as_of)}.</p>
   <Credit />

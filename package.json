@@ -17,8 +17,8 @@
     "check:cms": "node scripts/check-cms-config.mjs"
   },
   "dependencies": {
-    "@fontsource/big-shoulders-display": "^5.3.1",
-    "@fontsource/source-sans-3": "^5.3.2",
+    "@fontsource/sofia-sans-extra-condensed": "^5.3.1",
+    "@fontsource/sofia-sans-semi-condensed": "^5.3.1",
     "astro": "^7.5.0",
     "satori": "^0.67.1",
     "sharp": "^0.35.6"

@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { cards, COVERAGE, TEAMS, teamUrl, teamColor, money } from '../../lib/data';
+import Opening from '../../components/Opening.astro';
+import { cards, COVERAGE, TEAMS, teamUrl, teamStyle, money } from '../../lib/data';
 import { roster } from '../../lib/players';
 const teams = Object.keys(TEAMS)
   .map((t) => {
@@ -21,8 +22,9 @@ const teams = Object.keys(TEAMS)
   description="All 30 NBA teams: rosters, and the chance each longer contract pays off."
   path="/teams/"
 >
-  <h1>Teams</h1>
-  <p class="lede">All 30 teams. Each page has the roster and every contract with {COVERAGE}.</p>
+  <Opening slot="band" title="Teams">
+    <p class="lede">All 30 teams. Each page has the roster and every contract with {COVERAGE}.</p>
+  </Opening>
   <div class="tbl-wrap" tabindex="0" role="region" aria-label="Teams, scrolls sideways">
     <table>
       <thead>
@@ -38,12 +40,10 @@ const teams = Object.keys(TEAMS)
         {teams.map((x) => (
           <tr>
             <td class="player">
-              <a href={teamUrl(x.t)}>
-                <span class="team-chip" style={`--team:${teamColor(x.t)}`} aria-hidden="true">
-                  {x.t}
-                </span>
-                {TEAMS[x.t].name}
-              </a>
+              <span class="plate" style={teamStyle(x.t)} aria-hidden="true">
+                {x.t}
+              </span>
+              <a href={teamUrl(x.t)}>{TEAMS[x.t].name}</a>
             </td>
             <td>{x.players}</td>
             <td>{x.n || '–'}</td>
@@ -55,11 +55,3 @@ const teams = Object.keys(TEAMS)
     </table>
   </div>
 </Base>
-
-<style>
-  td.player .team-chip {
-    width: 2.6rem;
-    margin: 0 var(--s2) 0 0;
-    text-align: center;
-  }
-</style>

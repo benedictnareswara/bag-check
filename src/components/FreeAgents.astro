@@ -1,6 +1,6 @@
 ---
 // Free agents by what players like them signed for, with the chance each one is worth that.
-import { chance, money, teamColor, verdict } from '../lib/data';
+import { chance, money, teamStyle, verdict } from '../lib/data';
 import type { Priced } from '../lib/offers';
 
 interface Props {
@@ -36,10 +36,10 @@ const { rows, pay, from, label } = Astro.props;
         return (
           <tr>
             <td class="player">
-              <a href={r.page}>{r.name}</a>
-              <span class="team-chip" style={`--team:${teamColor(r.team)}`}>
+              <span class="plate" style={teamStyle(r.team)}>
                 {r.team}
               </span>
+              <a href={r.page}>{r.name}</a>
               {r.next_option === 'RFA' && <span class="note">Restricted</span>}
             </td>
             <td>
@@ -73,5 +73,17 @@ const { rows, pay, from, label } = Astro.props;
     color: var(--ink-2);
     font-size: 0.8125rem;
     font-weight: 400;
+  }
+  .player .note {
+    display: inline;
+    margin-left: var(--s1);
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .player .note {
+      grid-column: 2;
+      align-self: start;
+      margin: 0;
+    }
   }
 </style>

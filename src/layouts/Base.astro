@@ -1,12 +1,13 @@
 ---
-import '@fontsource/big-shoulders-display/800';
-import '@fontsource/source-sans-3/400';
-import '@fontsource/source-sans-3/600';
-import '@fontsource/source-sans-3/700';
+import '@fontsource/sofia-sans-extra-condensed/900';
+import '@fontsource/sofia-sans-extra-condensed/900-italic';
+import '@fontsource/sofia-sans-semi-condensed/400';
+import '@fontsource/sofia-sans-semi-condensed/600';
+import '@fontsource/sofia-sans-semi-condensed/700';
 import '../styles.css';
-import bs800 from '@fontsource/big-shoulders-display/files/big-shoulders-display-latin-800-normal.woff2?url';
-import ss600 from '@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff2?url';
-import ss400 from '@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2?url';
+import display from '@fontsource/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-900-italic.woff2?url';
+import text600 from '@fontsource/sofia-sans-semi-condensed/files/sofia-sans-semi-condensed-latin-600-normal.woff2?url';
+import text400 from '@fontsource/sofia-sans-semi-condensed/files/sofia-sans-semi-condensed-latin-400-normal.woff2?url';
 import { longDate, url } from '../lib/data';
 import Search from '../components/Search.astro';
 import stats from '../data/season_now.json';
@@ -51,7 +52,7 @@ const isCurrent = (p: string) =>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{full}</title>
     <meta name="description" content={description} />
-    {[bs800, ss400, ss600].map((f) => (
+    {[display, text400, text600].map((f) => (
       <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />
     ))}
     <link rel="canonical" href={canonical} />

@@ -21,7 +21,7 @@ import {
   money,
   chance,
   teamName,
-  teamColor,
+  teamStyle,
   teamUrl,
   lastName,
   stat,
@@ -45,6 +45,11 @@ const forecastFrom = card && basis(card);
 const sorted = [...ds].sort((a, b) => a - b);
 const CODE = 'https://github.com/benedictnareswara/bag-check/blob/main/model/riskcard';
 const ln = lastName(player.name);
+const at = player.name.indexOf(ln);
+const first = player.name.slice(0, at).trim();
+const suffix = player.name.slice(at + ln.length).trim();
+// The longest unbroken part of the last name sets how big it can be on a phone.
+const longest = Math.max(...ln.split(/[\s-]/).map((part) => part.length + 1));
 const offer = canOffer(player.slug) && url(`/offer/?p=${player.slug}`);
 const recent = player.now ?? player.seasons.at(-1);
 const desc = card
@@ -67,31 +72,58 @@ const ld = {
   jsonLd={ld}
   image={card ? `/og/players/${player.slug}.png` : undefined}
 >
-  <div slot="band" class="band" style={`--team:${teamColor(player.team)}`}>
+  <div slot="band" class="arena" style={teamStyle(player.team)}>
     <header class="wrap">
-      <PlayerPhoto player={player} />
-      <div class="who">
-        {!player.active && 'Last played for the '}
-        <a href={teamUrl(player.team)}>{teamName(player.team)}</a>
-        <h1>{player.name}</h1>
-        {card && (
-          <p class="deal num">
-            {money(card.total_M)}, <span>{card.seasons}</span>
+      <div class="intro">
+        <PlayerPhoto player={player} />
+        <div class="who">
+          <p class="team">
+            {!player.active && 'Last played for the '}
+            <a href={teamUrl(player.team)}>{teamName(player.team)}</a>
           </p>
-        )}
-        <p>{describe(player)}</p>
-        {card && <p class="note small">{card.note}</p>}
+          <h1 style={`--letters:${longest};--beside:${player.photo ? 730 : 460}px`}>
+            {first && <span>{first} </span>}
+            {ln}
+            {suffix && <span> {suffix}</span>}
+          </h1>
+          {recent && (
+            <p class="line num">
+              <span>
+                <strong>{stat(recent.ppg)}</strong> PPG
+              </span>
+              <span>
+                <strong>{stat(recent.rpg)}</strong> RPG
+              </span>
+              <span>
+                <strong>{stat(recent.apg)}</strong> APG
+              </span>
+              <span>{recent.season}</span>
+            </p>
+          )}
+          <p>{describe(player)}</p>
+          {card && <p class="note small">{card.note}</p>}
+        </div>
       </div>
       {card && (
         <div class="score">
-          <span>
-            Chance it's worth it
-            <Term id="verdict" />
-          </span>
           <strong>
             <BigChance p={card.p_worth_it} />
           </strong>
-          <Verdict p={card.p_worth_it} />
+          <div>
+            <span>
+              Chance it's worth it
+              <Term id="verdict" />
+            </span>
+            <Verdict p={card.p_worth_it} />
+          </div>
+        </div>
+      )}
+      {card && (
+        <div class="under">
+          <p class="bug">
+            <strong>{money(card.total_M)}</strong>
+            <span>{card.seasons}</span>
+          </p>
           <div class="send">
             <Share
               title={`${player.name} contract`}
@@ -287,48 +319,114 @@ const ld = {
 </Base>
 
 <style>
-  .band .wrap {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: var(--s4) var(--s5);
-    padding-top: var(--s5);
-    padding-bottom: var(--s5);
+  .arena {
+    overflow: hidden;
   }
-  .band p {
+  .arena .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s7);
+  }
+  .arena p {
     margin: 0;
   }
-  .who h1 {
-    margin: var(--s1) 0 var(--s2);
+  /* The slab runs from the left edge of the window and ends in the team's trim, cut on the slant. */
+  .intro {
+    position: relative;
+    z-index: 0;
+    display: flex;
+    align-items: end;
+    gap: var(--s6);
+    min-height: 340px;
+    padding-right: 90px;
+    color: #fff;
+    animation: slide 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .band .deal {
-    font-size: 1.25rem;
+  .intro::before,
+  .intro::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 -100vw;
+    transform: skewX(-10deg);
+    background: var(--team);
+  }
+  .intro::before {
+    right: -12px;
+    background: var(--trim);
+  }
+  @keyframes slide {
+    from {
+      transform: translateX(-60px);
+    }
+  }
+  .who {
+    align-self: center;
+    padding: var(--s5) 0;
+  }
+  .team {
+    font-size: 1.1rem;
     font-weight: 600;
   }
-  .deal span {
-    white-space: nowrap;
+  .who h1 {
+    margin: var(--s2) 0 var(--s3);
+    /* What the photo and the chance leave free, at about 0.42em a letter. */
+    font-size: min(7.4rem, (min(100vw, var(--wrap)) - var(--beside)) / var(--letters) / 0.42);
+    line-height: 0.8;
+    overflow-wrap: normal;
+  }
+  .who h1 span {
+    display: block;
+    font-size: 0.46em;
+    line-height: 0.95;
+  }
+  .arena .line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--s4);
+    margin-bottom: var(--s2);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .line strong {
+    font: italic 900 2.2rem/1 var(--f-display);
   }
   .note::first-letter {
     text-transform: uppercase;
   }
   .score {
+    align-self: center;
+  }
+  .score strong {
+    display: block;
+    font: italic 900 clamp(6rem, 14vw, 10.5rem) / 0.78 var(--f-display);
+    margin-bottom: var(--s4);
+  }
+  .score div {
     display: grid;
-    align-content: start;
-    justify-items: end;
+    gap: 2px;
+    font-size: 1.1rem;
+  }
+  /* The verdict is white here, so the mark carries the meaning. */
+  .arena :global(.verdict) {
+    color: inherit;
+    font-size: 1.25rem;
+  }
+  .under {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3) var(--s5);
+    padding: var(--s4) 0;
   }
   .send {
     display: flex;
     flex-wrap: wrap;
-    justify-content: end;
     align-items: center;
     gap: var(--s2) var(--s4);
-    margin-top: var(--s3);
-  }
-  .score strong {
-    font: 800 clamp(4rem, 9vw, 6.5rem) / 1 var(--f-display);
-  }
-  /* The band is the team's colour, so the verdict is white here and the mark carries the meaning. */
-  .band :global(.verdict) {
-    color: inherit;
   }
   .futures-row {
     display: grid;
@@ -337,6 +435,8 @@ const ld = {
     align-items: center;
   }
   .futures-row h2 {
+    font: 700 1.6rem/1.2 var(--f-body);
+    text-transform: none;
     margin-bottom: var(--s3);
   }
   .futures-row p {
@@ -412,32 +512,56 @@ const ld = {
       grid-template-columns: minmax(0, 1fr);
     }
   }
-  @media (max-width: 640px) {
-    .band .wrap {
-      grid-template-columns: auto 1fr;
+  @media (max-width: 900px) {
+    .arena .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .intro {
+      min-height: 0;
+      gap: var(--s4);
+      padding-right: 0;
+    }
+    .intro::before,
+    .intro::after {
+      right: -100vw;
+      transform: none;
+    }
+    .intro::before {
+      bottom: -5px;
+    }
+    .arena .line {
+      column-gap: var(--s2);
+      font-size: 0.8125rem;
+    }
+    .line strong {
+      font-size: 1.75rem;
+    }
+    .who {
+      padding: var(--s4) 0;
+    }
+    .who h1 {
+      font-size: min(4rem, (100vw - 184px) / var(--letters) * 2.5);
     }
     .score {
-      grid-column: 1 / -1;
-      grid-template-columns: auto 1fr;
+      display: flex;
       align-items: center;
-      justify-items: start;
-      column-gap: var(--s3);
+      gap: var(--s4);
+      padding-top: var(--s5);
     }
     .score strong {
-      grid-row: 1 / 3;
-      font-size: 4.2rem;
+      margin: 0;
+      font-size: 6rem;
     }
-    .score span:first-child {
-      grid-column: 2;
-      align-self: end;
+  }
+  @media (max-width: 370px) {
+    .score {
+      gap: var(--s3);
     }
-    .score :global(.verdict) {
-      grid-column: 2;
-      align-self: start;
+    .score strong {
+      font-size: 4.6rem;
     }
-    .send {
-      grid-column: 1 / -1;
-      justify-content: start;
+    .score div {
+      font-size: 1rem;
     }
   }
 </style>

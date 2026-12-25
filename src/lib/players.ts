@@ -82,6 +82,17 @@ const POS: Record<string, string> = {
   'power forward': 'forward',
   center: 'center',
 };
+/** "shooting guard and small forward" as a box score has it: SG/SF. */
+export const shortPosition = (position: string | null) =>
+  position
+    ?.split(' and ')
+    .map((p) =>
+      p
+        .split(' ')
+        .map((word) => word[0].toUpperCase())
+        .join(''),
+    )
+    .join('/');
 const cleanPosition = (ps: string[] = []) => {
   const known = ps.map((p) => p.toLowerCase()).filter((p) => p in POS || p === 'guard' || p === 'forward');
   // "forward" adds nothing next to "power forward".

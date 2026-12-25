@@ -1,0 +1,38 @@
+---
+// How every page without a team of its own begins: the title in the arena, over a strip of all 30 teams' colours.
+// Use it in the layout's "band" slot.
+import { TEAMS } from '../lib/data';
+interface Props {
+  title: string;
+}
+const teams = Object.values(TEAMS);
+const stripes = (pick: (t: (typeof teams)[number]) => string) =>
+  `linear-gradient(100deg, ${teams.map((t, i) => `${pick(t)} ${(100 * i) / 30}% ${(100 * (i + 1)) / 30}%`).join(', ')})`;
+const strip = `${stripes((t) => t.trim)} top / 100% 4px no-repeat, ${stripes((t) => t.color)}`;
+---
+
+<div class="arena">
+  <div class="wrap">
+    <h1>{Astro.props.title}</h1>
+    <slot />
+  </div>
+  <div class="strip" aria-hidden="true" style={`background:${strip}`} />
+</div>
+
+<style>
+  .wrap {
+    padding-top: var(--s6);
+    padding-bottom: var(--s5);
+  }
+  .wrap :global(.lede) {
+    margin: var(--s4) 0 0;
+    color: var(--chalk-2);
+  }
+  .wrap :global(.search) {
+    max-width: 320px;
+    margin-top: var(--s4);
+  }
+  .strip {
+    height: 14px;
+  }
+</style>
