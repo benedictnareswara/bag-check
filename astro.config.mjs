@@ -1,9 +1,11 @@
 import { defineConfig } from 'astro/config';
+import { SITE_URL } from './site.mjs';
 
-// GitHub Pages project site: https://benedictnareswara.github.io/bag-check/
+const { origin, pathname } = new URL(SITE_URL);
+
 export default defineConfig({
-  site: 'https://benedictnareswara.github.io',
-  base: '/bag-check',
+  site: origin,
+  base: pathname,
   trailingSlash: 'ignore',
   // Keep scripts and styles in files so the Content Security Policy can forbid inline code.
   build: { inlineStylesheets: 'never' },

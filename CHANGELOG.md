@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Bag Check has a shorter address, https://thebagcheck.github.io/. Old links forward to the same page.
 - The weekly update reads stats from SportsDataverse, which publishes them daily under an open license, and compares them with two other copies. Teams come from NBA.com rosters, so trades and players who were cut show within a week.
 - The update checks the new numbers before saving them, tries again on Tuesday and Wednesday if Monday fails, and opens an issue that says what went wrong. Until it's fixed the site keeps the last good numbers.
 - "As of" dates are the day the stats were published, not the day we fetched them.

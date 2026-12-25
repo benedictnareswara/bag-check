@@ -1,8 +1,8 @@
+import { SITE_URL } from '../../site.mjs';
 import { TEAMS } from '../lib/data';
 import { players } from '../lib/players';
 
-export function GET({ site }: { site: URL }) {
-  const base = new URL('/bag-check/', site).href;
+export function GET() {
   const paths = [
     '',
     'players/',
@@ -21,6 +21,6 @@ export function GET({ site }: { site: URL }) {
     ...players.map((p) => `players/${p.slug}/`),
     ...Object.keys(TEAMS).map((t) => `teams/${t.toLowerCase()}/`),
   ];
-  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `  <url><loc>${base}${p}</loc></url>`).join('\n')}\n</urlset>\n`;
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`).join('\n')}\n</urlset>\n`;
   return new Response(body, { headers: { 'Content-Type': 'application/xml' } });
 }

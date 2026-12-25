@@ -19,7 +19,8 @@ docs/               This file and decision records (docs/adr)
 1. Data and content change (weekly data job, or an edit in the admin view).
 2. CI runs the model tests, rebuilds the forecasts and checks `src/data` is in sync.
 3. CI type-checks, lints, runs unit and data tests, builds the site, checks links, runs end-to-end and accessibility tests in Chromium and WebKit, and checks Lighthouse budgets.
-4. Only if every check passes, the build is deployed to GitHub Pages. A failed check leaves the live site unchanged.
+4. Only if every check passes, CI pushes the build to [thebagcheck/thebagcheck.github.io](https://github.com/thebagcheck/thebagcheck.github.io), which serves it. A failed check leaves the live site unchanged.
+5. Once the new address shows that build, CI updates the pages at the first address, which forward old links. [address.md](address.md) covers both.
 
 ## Quality targets
 

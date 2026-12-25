@@ -5,11 +5,16 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { load as loadYaml } from 'js-yaml';
 import Ajv from 'ajv';
+import { SITE_URL } from '../site.mjs';
 
 const pkgDir = path.join('node_modules', '@sveltia', 'cms');
 const schema = JSON.parse(readFileSync(path.join(pkgDir, 'schema/sveltia-cms.json'), 'utf8'));
 const config = loadYaml(readFileSync('public/admin/config.yml', 'utf8'));
 const errors = [];
+
+for (const k of ['site_url', 'display_url']) {
+  if (config[k] !== SITE_URL) errors.push(`${k} is ${config[k]}, but site.mjs says ${SITE_URL}`);
+}
 
 const ajv = new Ajv({ allErrors: true, strict: false, validateFormats: false, logger: false });
 if (!ajv.validate(schema, config)) {

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:redirects": "node scripts/build-redirects.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint .",

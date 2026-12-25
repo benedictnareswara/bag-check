@@ -80,13 +80,59 @@ jobs:
         run: npm run test:e2e -- --trace off
       - name: Lighthouse budgets
         run: npm run lhci
+      - name: Pages that forward old links
+        run: npm run build:redirects
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: site
+          path: dist
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
-          path: dist
+          path: dist-redirects
 
-  deploy:
+  publish:
     needs: checks
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: site
+      url: https://thebagcheck.github.io/
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site
+      - name: Push the build to thebagcheck.github.io
+        working-directory: site
+        env:
+          SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
+        run: |
+          if [ -z "$SITE_TOKEN" ]; then
+            echo "::error::The SITE_TOKEN secret is missing. docs/address.md says how to make it."
+            exit 1
+          fi
+          touch .nojekyll
+          echo "$GITHUB_SHA $GITHUB_RUN_ID" > version.txt
+          git init -q -b main
+          git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+            commit -q -m "Build of $GITHUB_REPOSITORY@$GITHUB_SHA"
+          git push -q --force "https://x-access-token:$SITE_TOKEN@github.com/thebagcheck/thebagcheck.github.io.git" main
+      - name: Wait until the address shows this build
+        run: |
+          for _ in $(seq 40); do
+            if [ "$(curl -s "https://thebagcheck.github.io/version.txt?$GITHUB_RUN_ID")" = "$GITHUB_SHA $GITHUB_RUN_ID" ]; then exit 0; fi
+            sleep 15
+          done
+          echo "::error::thebagcheck.github.io did not show this build within 10 minutes."
+          exit 1
+
+  # The first address, benedictnareswara.github.io/bag-check. It forwards only once the new one works.
+  forward:
+    needs: publish
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -104,7 +150,7 @@ jobs:
 
   # The weekly update starts this workflow itself, so nobody is watching it.
   report:
-    needs: [model, checks, deploy]
+    needs: [model, checks, publish]
     if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -119,6 +165,6 @@ jobs:
         run: |
           : > failed.md
           if [[ "${{ contains(needs.*.result, 'failure') }}" == true ]]; then
-            echo "The new data was saved but a check failed, so the site still shows the last good version. [Full log]($RUN)" > failed.md
+            echo "The new data was saved but a check or the publish step failed, so the site still shows the last good version. [Full log]($RUN)" > failed.md
           fi
           pipeline/issue.sh "New data isn't live" failed.md
