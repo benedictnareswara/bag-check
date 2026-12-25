@@ -59,7 +59,7 @@ const signed = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)}`;
       the good case (1 in 10). Missed seasons count as zero.
     </p>
     <p>
-      The forecast starts from the season being played, using his games through {longDate(seasonNow.fetched)}. We finish
+      The forecast starts from the season being played, using his games through {longDate(seasonNow.as_of)}. We finish
       the season for him: his minutes so far and last year say how much he'll play, and his rates this season, mixed
       with last season's, say how well. It's updated every week.
     </p>

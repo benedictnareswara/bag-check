@@ -101,3 +101,24 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # The weekly update starts this workflow itself, so nobody is watching it.
+  report:
+    needs: [model, checks, deploy]
+    if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open an issue if the new data didn't go live, close it if it did
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          : > failed.md
+          if [[ "${{ contains(needs.*.result, 'failure') }}" == true ]]; then
+            echo "The new data was saved but a check failed, so the site still shows the last good version. [Full log]($RUN)" > failed.md
+          fi
+          pipeline/issue.sh "New data isn't live" failed.md

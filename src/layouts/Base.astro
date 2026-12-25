@@ -8,8 +8,10 @@ import '../styles.css';
 import display from '@fontsource/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-900-italic.woff2?url';
 import text600 from '@fontsource/sofia-sans-semi-condensed/files/sofia-sans-semi-condensed-latin-600-normal.woff2?url';
 import text400 from '@fontsource/sofia-sans-semi-condensed/files/sofia-sans-semi-condensed-latin-400-normal.woff2?url';
-import { url } from '../lib/data';
+import { longDate, url } from '../lib/data';
 import Search from '../components/Search.astro';
+import stats from '../data/season_now.json';
+import contracts from '../data/contracts_meta.json';
 
 interface Props {
   title: string;
@@ -98,6 +100,10 @@ const isCurrent = (p: string) =>
         <p>
           Stats: <a href="https://www.nba.com/stats">NBA.com</a>, through public copies on GitHub. Salaries: ESPN for
           past seasons, HoopsHype for 2025-26, Armchair GM for current contracts.
+        </p>
+        <p>
+          Stats as of {longDate(stats.as_of)}, refreshed every week of the season. Contracts as of{' '}
+          {longDate(contracts.as_of)}.
         </p>
         <p>
           <a href={url('/method/')}>How it works</a> · <a href={url('/glossary/')}>Glossary</a> ·{' '}
