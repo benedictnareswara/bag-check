@@ -6,7 +6,7 @@ Sources (all public; no Basketball-Reference data):
   * 2024-25, 2025-26 per-game totals: NBA.com LeagueDashPlayerStats dumps found in public GitHub repos
     -> data/sources/nbacom_player_pergame_*.csv
   * Birthdates/heights: public nba_api common_player_info dumps, and NBA.com rosters from SportsDataverse
-    (pipeline/fetch_bios.py) -> data/player_bio.csv
+    (pipeline/fetch_rosters.py) -> data/player_bio.csv
   * Salaries 2010-11..2024-25: ESPN salary pages (as collected in Kalifino/Bachelor_Thesis_Replication)
     -> data/sources/espn_salaries_2000_2025.csv
   * Salaries 2025-26: HoopsHype -> data/sources/hoopshype_contracts_2025-26.csv (only its 2025-26 column:

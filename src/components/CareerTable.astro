@@ -16,7 +16,7 @@ const worth = new Map(player.card ? forPlayer(stats, player.card.player).map((r)
 
 <p class="small muted">
   Per game, since 2010-11.{worth.size > 0 && ' Worth is what teams usually pay for that production.'}
-  {now && ` ${now.season} is as of ${longDate(meta.fetched)}.`}
+  {now && ` ${now.season} is as of ${longDate(meta.as_of)}.`}
 </p>
 <div class="tbl-wrap" tabindex="0" role="region" aria-label="Season stats, scrolls sideways">
   <table>

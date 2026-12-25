@@ -29,7 +29,7 @@ def r1(x):
     return None if pd.isna(x) else round(float(x), 1)
 
 
-# This season so far (public per-game dump, see pipeline/fetch_season_dump.py). Display only: the model
+# This season so far (public per-game dump, see pipeline/fetch_stats.py). Display only: the model
 # waits for complete seasons.
 NOW_SEASON = "2026-27"
 now_path = f"data/sources/nbacom_player_pergame_{NOW_SEASON}.csv"

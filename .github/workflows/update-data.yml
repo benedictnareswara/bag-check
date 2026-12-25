@@ -1,11 +1,11 @@
 name: Update data
 
+# What this updates, when, and what happens when something fails: docs/weekly-update.md
 on:
   schedule:
-    - cron: '17 3 * * 1' # Mondays 03:17 UTC
+    # After SportsDataverse's daily upload, with Sunday's games in it. Tuesday and Wednesday only run if Monday failed.
+    - cron: '23 15 * * 1-3'
   workflow_dispatch:
-  push:
-    branches: ['data/**']
 
 permissions:
   contents: write
@@ -16,29 +16,55 @@ concurrency:
   group: update-data-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  SEASON: 2026-27
+  GH_TOKEN: ${{ github.token }}
+
 jobs:
   update:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash # stops when any part of a pipe fails
     steps:
       - uses: actions/checkout@v4
+      - name: Skip if this week's update is already done
+        id: due
+        run: |
+          as_of=$(jq -r .as_of "model/data/sources/nbacom_player_pergame_$SEASON.meta.json")
+          days=$(( ($(date +%s) - $(date -d "$as_of" +%s)) / 86400 ))
+          echo "Stats are $days days old" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [[ $GITHUB_EVENT_NAME == schedule && $days -lt 4 ]]; then echo "run=false"; else echo "run=true"; fi >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
+        if: steps.due.outputs.run == 'true'
         with:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: |
             model/requirements.txt
             pipeline/requirements.txt
-      - run: pip install -r model/requirements.txt -r pipeline/requirements.txt
-      - name: Fetch this season's stats so far (public NBA.com data dumps on GitHub)
-        continue-on-error: true
-        run: python pipeline/fetch_season_dump.py 2026-27 | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Fill in heights and birth dates of new players (NBA.com rosters from SportsDataverse)
-        continue-on-error: true
-        run: python pipeline/fetch_bios.py | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Report contracts that look out of date
-        continue-on-error: true
-        run: python pipeline/check_contracts.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@v4
+        if: steps.due.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        if: steps.due.outputs.run == 'true'
+        run: |
+          pip install -r model/requirements.txt -r pipeline/requirements.txt
+          npm ci
+      - name: Fetch this season's stats
+        if: steps.due.outputs.run == 'true'
+        id: stats
+        run: python pipeline/fetch_stats.py "$SEASON" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" stats.log
+      - name: Fetch rosters, heights and birth dates
+        if: steps.due.outputs.run == 'true'
+        id: rosters
+        continue-on-error: true # last week's rosters still work
+        run: python pipeline/fetch_rosters.py 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" rosters.log
       - name: Rebuild forecasts and player list
+        if: steps.due.outputs.run == 'true'
+        id: rebuild
         working-directory: model
         run: |
           mkdir -p outputs
@@ -49,22 +75,51 @@ jobs:
           python export_season_pace.py
           python export_offers.py
       - name: Fetch player facts and photos (Wikidata, Wikimedia Commons)
-        run: python pipeline/fetch_profiles.py | tee -a "$GITHUB_STEP_SUMMARY"
+        if: steps.due.outputs.run == 'true'
+        id: profiles
+        continue-on-error: true # so do last week's photos
+        run: python pipeline/fetch_profiles.py 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" profiles.log
+      - name: Check the new numbers before saving them
+        if: steps.due.outputs.run == 'true'
+        id: check
+        run: |
+          python pipeline/check_update.py 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" check.log
+          (cd model && python -m pytest -q tests) 2>&1 | tee -a check.log
+          npm test 2>&1 | tee -a check.log
+          npm run build 2>&1 | tail -20 | tee -a check.log
       - name: Commit changes
+        if: steps.due.outputs.run == 'true'
         id: commit
         run: |
           git add src/data public/players model/data/sources model/data/player_bio.csv
           if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          git -c user.name="bag-check-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "chore(data): weekly data refresh"
-          git push
+          git config user.name "bag-check-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(data): weekly data refresh"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - name: Run checks and deploy the new data
         if: steps.commit.outputs.changed == 'true'
+        run: gh workflow run ci.yml --ref "$GITHUB_REF_NAME"
+      - name: List contracts to look up
+        if: steps.due.outputs.run == 'true' && github.ref == 'refs/heads/main'
+        run: |
+          python pipeline/check_contracts.py contracts.md | tee -a "$GITHUB_STEP_SUMMARY"
+          pipeline/issue.sh "Contracts to look up" contracts.md
+      - name: Open an issue if something failed, close it if not
+        if: always() && steps.due.outputs.run == 'true' && github.ref == 'refs/heads/main'
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run ci.yml --ref "${GITHUB_REF_NAME}"
-      - name: Open an issue if the update failed
-        if: failure() && github.event_name == 'schedule'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh issue create --title "Weekly data update failed" --body "See ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          STEPS: ${{ toJSON(steps) }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          : > failed.md
+          for step in $(jq -r 'to_entries[] | select(.value.outcome == "failure") | .key' <<< "$STEPS"); do
+            printf '**%s** failed:\n\n```\n%s\n```\n\n' "$step" "$(tail -15 "$step.log" 2>/dev/null || true)" >> failed.md
+          done
+          if [[ ${{ job.status }} != success && ! -s failed.md ]]; then echo "The update stopped." > failed.md; fi
+          if [[ -s failed.md ]]; then
+            if [[ ${{ job.status }} == success ]]; then what="The rest of the site was updated."; else what="The site still shows the last good update."; fi
+            printf '%s [Full log](%s)\n' "$what" "$RUN" >> failed.md
+          fi
+          pipeline/issue.sh "Weekly update needs a look" failed.md
