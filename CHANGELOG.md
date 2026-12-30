@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed two tests that stopped the first weekly update: they only passed on the dates they were written with.
+- Contracts: Karl-Anthony Towns's extension is in. DeMar DeRozan, Drew Peterson and Gary Trent Jr. are out, after Denver, Chicago and Milwaukee let them go.
+- The contract check also names players another team signed after a release.
 - New look, like a TV basketball broadcast. Pages open in a dark arena with the title in heavy slanted capitals. Player and team pages carry the team's two colours, the home page introduces the five best chances like a starting lineup, and each contract row starts with a team plate.
 - Large photos are tinted in the colour of the player's current team, because many show an old jersey.
 - Player pages open with points, rebounds and assists. Rosters list the players with the most minutes first and use short positions (SG/SF).

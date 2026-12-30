@@ -64,10 +64,11 @@ def run_fetch(monkeypatch, tmp_path, copy, day, today):
 
 @pytest.fixture
 def saved(tmp_path):
-    """tmp_path with the older of our two files as the current one, as of December 14."""
-    for part in ("csv", "meta.json"):
-        source = SOURCES / f"nbacom_player_pergame_2026-27.prev.{part}"
-        (tmp_path / f"nbacom_player_pergame_2026-27.{part}").write_bytes(source.read_bytes())
+    """tmp_path with the older of our two files as the current one. Its date is set here, because the weekly update
+    moves the real one on and these tests run inside it."""
+    source = SOURCES / "nbacom_player_pergame_2026-27.prev.csv"
+    (tmp_path / "nbacom_player_pergame_2026-27.csv").write_bytes(source.read_bytes())
+    (tmp_path / "nbacom_player_pergame_2026-27.meta.json").write_text('{"as_of": "2026-12-14"}')
     return tmp_path
 
 
@@ -93,22 +94,25 @@ def test_failures_leave_last_weeks_file_alone(monkeypatch, saved):
     assert path.read_text() == old and len(list(saved.iterdir())) == 2
 
 
-def test_rosters_look_complete():
+def test_rosters_look_complete(stats):
     with open(SOURCES / "rosters_2026-27.csv", newline="") as f:
         players = list(csv.DictReader(f))
     assert fetch_rosters.problem(players) is None
     assert "odd roster sizes" in fetch_rosters.problem([p for p in players if p["team"] != "NYK"])
-    team = {p["player"]: p["team"] for p in players}
-    assert (team["Jalen Brunson"], team["Victor Wembanyama"], team["Cade Cunningham"]) == ("NYK", "SAS", "DET")
+    # The team ids are read right if nearly everyone is where the stats have him. A few were traded since their last game.
+    same = [p["team"] == stats[int(p["player_id"])]["TEAM_ABBREVIATION"] for p in players if int(p["player_id"]) in stats]
+    assert sum(same) > 0.85 * len(same)
 
 
 def test_contract_report_names_only_what_needs_doing():
-    row = lambda player, two_way="0": {"player": player, "team": "NYK", "two_way": two_way, "how_acquired": "Signed"}
-    contracts = {k: {"player": k, "team": "NYK"} for k in ("signed player", "waived player", "sent down")}
-    rosters = [row("Signed Player"), row("Sent Down", "1"), row("New Player"), row("Two Way", "1"), row("Left Out")]
-    signed, gone, two_way = check_contracts.compare(contracts, rosters, ["Left Out"])
+    row = lambda player, two_way="0", team="NYK", how="Signed on 12/25/26": {
+        "player": player, "team": team, "two_way": two_way, "how_acquired": how}
+    contracts = {k: {"player": k, "team": "NYK"} for k in ("signed player", "waived player", "sent down", "cut and signed", "traded")}
+    rosters = [row("Cut And Signed", team="POR"), row("Traded", team="POR", how="Traded from NYK on 12/16/26"), row("Signed Player"), row("Sent Down", "1"), row("New Player"), row("Two Way", "1"), row("Left Out")]
+    signed, gone, moved, two_way = check_contracts.compare(contracts, rosters, ["Left Out"])
     assert [r["player"] for r in signed] == ["New Player"]
     assert [c["player"] for c in gone] == ["waived player"]
+    assert [r["player"] for r in moved] == ["Cut And Signed"]
     assert [r["player"] for r in two_way] == ["Sent Down"]
     day = datetime.date(2026, 12, 24)
     assert check_contracts.report({}, [], [], day, day) == ""
