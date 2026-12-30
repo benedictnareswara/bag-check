@@ -1,7 +1,7 @@
 {
  "season": "2026-27",
- "as_of": "2026-12-24",
- "contracts": 435,
+ "as_of": "2026-12-30",
+ "contracts": 432,
  "checked_against_espn": 328,
  "sources": [
   {
@@ -78,6 +78,21 @@
    "name": "Yardbarker",
    "url": "https://www.yardbarker.com/nba/articles/mavericks_signing_walter_clayton_jr_to_two_way_contract/s1_17810_44457090",
    "used_for": "Walter Clayton Jr. taken out: Memphis cut him and he's on a two-way in Dallas"
+  },
+  {
+   "name": "Bleacher Report",
+   "url": "https://bleacherreport.com/articles/25549219-karl-anthony-towns-knicks-contract-details-revealed-after-landing-220m-extension",
+   "used_for": "Karl-Anthony Towns's extension. 2028-29 follows from the other three seasons and the $220M total"
+  },
+  {
+   "name": "Denver Nuggets",
+   "url": "https://www.nba.com/nuggets/news/nuggets-waive-demar-derozan",
+   "used_for": "DeMar DeRozan taken out: waived"
+  },
+  {
+   "name": "Hoops Rumors via Yardbarker",
+   "url": "https://www.yardbarker.com/nba/articles/bulls_waiving_drew_peterson/s1_14822_44756924",
+   "used_for": "Drew Peterson taken out: waived, and his deal wasn't guaranteed"
   }
  ]
 }

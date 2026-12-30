@@ -75,7 +75,6 @@ player_id,player,team,two_way,how_acquired
 1627741,Buddy Hield,CHI,0,Traded from CHA on 09/27/26
 1643410,Caleb Wilson,CHI,0,#4 Pick in 2026 Draft
 1629651,Nic Claxton,CHI,0,Traded from BKN on 07/10/26
-1641809,Drew Peterson,CHI,0,Signed on 09/25/26
 1631159,Leonard Miller,CHI,0,Traded from MIN on 02/05/26
 1628380,Zach Collins,CHI,0,Traded from SAS on 02/03/25
 1641824,Matas Buzelis,CHI,0,#11 Pick in 2024 Draft
@@ -110,18 +109,17 @@ player_id,player,team,two_way,how_acquired
 1631124,Julian Strawther,DEN,0,Draft Rights Traded from IND on 06/23/23
 1628963,Marvin Bagley III,DEN,0,Signed on 07/15/26
 1626145,Tyus Jones,DEN,0,Signed on 03/05/26
-1627884,Derrick Jones Jr.,DEN,0,Traded from LAC on 12/16/26
 1642350,Trevon Brazile,DEN,0,#35 Pick in 2026 Draft
-1627739,Kris Dunn,DEN,0,Traded from LAC on 12/16/26
 1629060,Rui Hachimura,DEN,0,Traded from LAC on 12/16/26
 1642948,Ryan Nembhard,DEN,1,Signed on 09/30/26
-201942,DeMar DeRozan,DEN,0,Signed on 09/08/26
 1643813,Alpha Diallo,DEN,0,Signed on 07/13/26
 1643624,Bryce Hopkins,DEN,1,#49 Pick in 2026 Draft
 1641747,DaRon Holmes II,DEN,0,Draft Rights Traded from PHX on 06/26/24
 203999,Nikola Jokić,DEN,0,#41 Pick in 2014 Draft
 1642461,Spencer Jones,DEN,0,Signed on 07/30/24
+1627739,Kris Dunn,DEN,0,Traded from LAC on 12/16/26
 1629661,Cameron Johnson,DEN,0,Traded from BKN on 07/08/25
+1627884,Derrick Jones Jr.,DEN,0,Traded from LAC on 12/16/26
 1627750,Jamal Murray,DEN,0,#7 Pick in 2016 Draft
 1627780,Gary Payton II,GSW,0,Traded from POR on 02/09/23
 1642865,Yaxel Lendeborg,GSW,0,#11 Pick in 2026 Draft
@@ -213,7 +211,6 @@ player_id,player,team,two_way,how_acquired
 1630579,Jericho Sims,MIL,0,Traded from NYK on 02/06/25
 1643415,Brayden Burries,MIL,0,#10 Pick in 2026 Draft
 1626167,Myles Turner,MIL,0,Signed on 07/06/25
-1629018,Gary Trent Jr.,MIL,0,Signed on 07/20/24
 1642276,Kel'el Ware,MIL,0,Traded from MIA on 07/06/26
 1629639,Tyler Herro,MIL,0,Traded from MIA on 07/06/26
 1627747,Caris LeVert,MIL,0,Traded from DET on 07/08/26
@@ -355,6 +352,7 @@ player_id,player,team,two_way,how_acquired
 1629630,Ja Morant,POR,0,Traded from MEM on 06/29/26
 1642910,John Tonje,POR,1,Signed on 07/24/26
 201950,Jrue Holiday,POR,0,Traded from BOS on 07/07/25
+1629018,Gary Trent Jr.,POR,0,Signed on 12/25/26
 1630166,Deni Avdija,POR,0,Traded from WAS on 07/06/24
 1630695,Micah Potter,POR,0,Awarded on Waivers on 07/10/26
 1642382,Branden Carlson,POR,0,Signed on 07/01/26
@@ -438,7 +436,6 @@ player_id,player,team,two_way,how_acquired
 1642419,Jamison Battle,TOR,0,Signed on 07/16/24
 1643265,Jonas Aidoo,UTA,1,Signed on 09/25/26
 1631127,Harrison Ingram,UTA,1,Signed on 07/25/26
-1641723,Kobe Bufkin,UTA,1,Signed on 10/23/26
 1642271,Kyle Filipowski,UTA,0,#32 Pick in 2024 Draft
 1641718,Keyonte George,UTA,0,#16 Pick in 2023 Draft
 1630182,Josh Green,UTA,0,Traded from MIN on 08/29/26
@@ -451,6 +448,7 @@ player_id,player,team,two_way,how_acquired
 1643408,Darryn Peterson,UTA,0,#2 Pick in 2026 Draft
 1628374,Lauri Markkanen,UTA,0,Traded from CLE on 09/03/22
 1630560,Cam Thomas,UTA,0,Signed on 11/30/26
+1642935,Chucky Hepburn,UTA,1,Signed on 12/26/26
 1641729,Brice Sensabaugh,UTA,0,#28 Pick in 2023 Draft
 203994,Jusuf Nurkić,UTA,0,Traded from CHA on 06/29/25
 1628964,Mo Bamba,UTA,0,Signed on 02/26/26

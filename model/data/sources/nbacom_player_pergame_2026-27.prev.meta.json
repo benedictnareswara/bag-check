@@ -1,8 +1,8 @@
 {
  "season": "2026-27",
- "source_repo": "vuksannemanja-sketch/nba-quant-engine",
- "source_url": "https://raw.githubusercontent.com/vuksannemanja-sketch/nba-quant-engine/HEAD/data/players_2026-27_base.csv",
- "players": 493,
- "max_games": 26,
- "as_of": "2026-12-14"
+ "source_repo": "sportsdataverse/sportsdataverse-data",
+ "source_url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_season_stats/player_season_stats_2027.csv",
+ "players": 504,
+ "max_games": 32,
+ "as_of": "2026-12-24"
 }

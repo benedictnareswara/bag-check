@@ -34,7 +34,7 @@ If the jump is real, for example after a change to the model, rebuild `src/data`
 
 ## Contracts
 
-`pipeline/check_contracts.py` compares the contracts file with the rosters every Monday. The "Contracts to look up" issue lists players on a standard deal with no contract on file, players no team lists any more, and players now on a two-way deal. It can't see an extension, because the player stays where he is. Check the [Hoops Rumors extension tracker](https://www.hoopsrumors.com/2026/07/2026-27-nba-contract-extension-tracker.html) for those.
+`pipeline/check_contracts.py` compares the contracts file with the rosters every Monday. The "Contracts to look up" issue lists players on a standard deal with no contract on file, players no team lists any more, players another team signed after a release, and players now on a two-way deal. It can't see an extension, because the player stays where he is. Check the [Hoops Rumors extension tracker](https://www.hoopsrumors.com/2026/07/2026-27-nba-contract-extension-tracker.html) for those.
 
 To clear a name:
 
